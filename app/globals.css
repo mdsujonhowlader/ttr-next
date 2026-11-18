@@ -12,7 +12,7 @@
       transform: translateX(0%);
     }
     100% {
-      transform: translateX(-100%);
+      transform: translateX(-50%);
     }
   }
 }
@@ -362,6 +362,15 @@ html:not(.dark) .site-theme {
   border-color: var(--border);
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .btn-brand:hover {
   background: color-mix(in oklch, var(--primary), white 14%);
 }
@@ -393,9 +402,56 @@ html:not(.dark) .site-theme {
   animation: blink-soft 1.8s ease-in-out infinite;
 }
 
+.pixel-wordmark {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(
+    0 0 28px color-mix(in srgb, var(--field-lit) 16%, transparent)
+  );
+}
+
+.pixel-wordmark-cell {
+  opacity: 0;
+  shape-rendering: crispEdges;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    pixel-reveal 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    pixel-flicker 5s ease-in-out infinite;
+}
+
+@keyframes pixel-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pixel-flicker {
+  0%,
+  100% {
+    fill-opacity: 1;
+  }
+  50% {
+    fill-opacity: 0.68;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-pixels,
-  .blink-soft {
+  .blink-soft,
+  .animate-loop-scroll,
+  .pixel-wordmark-cell {
     animation: none;
+  }
+
+  .pixel-wordmark-cell {
+    opacity: 1;
   }
 }

@@ -53,9 +53,9 @@ export default async function ServicesPage() {
             description="Pick one service or bring us the whole problem. Each engagement gets the same senior attention."
           />
 
-          <div className="mt-10 border-t" style={{ borderColor: "var(--border)" }}>
-            {services.length > 0 ? (
-              services.map((service, index) => (
+          {services.length > 0 ? (
+            <div className="mt-10 grid gap-4 sm:grid-cols-2">
+              {services.map((service, index) => (
                 <ServiceCard
                   key={service.id}
                   id={service.id}
@@ -64,11 +64,13 @@ export default async function ServicesPage() {
                   shortdescription={service.shortdescription}
                   iconUrl={service.iconId?.url}
                 />
-              ))
-            ) : (
-              <p className="section-subtitle py-8">No services available yet.</p>
-            )}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="panel mt-10">
+              <p className="section-subtitle">No services available yet.</p>
+            </div>
+          )}
         </div>
       </section>
 

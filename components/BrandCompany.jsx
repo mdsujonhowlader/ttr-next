@@ -10,11 +10,11 @@ const logos = [
   "/company/smarterservices.png",
 ];
 
-function LogoRow({ hidden = false }) {
+function LogoRow({ duplicate = false }) {
   return (
     <div
-      className={`flex shrink-0 items-center gap-10 pr-10 ${hidden ? "" : "animate-loop-scroll"}`}
-      aria-hidden={hidden || undefined}
+      className="flex shrink-0 items-center gap-10 pr-10"
+      aria-hidden={duplicate || undefined}
     >
       {logos.map((src, i) => (
         <div
@@ -44,9 +44,11 @@ export default function BrandCompany() {
           <span className="label-mono">Trusted by teams that ship</span>
         </div>
       </div>
-      <div className="flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-        <LogoRow />
-        <LogoRow hidden />
+      <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+        <div className="flex w-max animate-loop-scroll will-change-transform">
+          <LogoRow />
+          <LogoRow duplicate />
+        </div>
       </div>
     </section>
   );
