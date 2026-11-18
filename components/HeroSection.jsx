@@ -1,3 +1,4 @@
+import HeroOrbit from "@/components/site/HeroOrbit";
 import HeroTechBar from "@/components/site/HeroTechBar";
 import PixelWordmark from "@/components/site/PixelWordmark";
 import { ArrowUpRight } from "lucide-react";
@@ -19,6 +20,8 @@ export default function HeroSection() {
             "radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--field-lit) 16%, transparent), transparent 42%), radial-gradient(circle at 50% 22%, color-mix(in srgb, var(--field-crest) 10%, transparent), transparent 34%), linear-gradient(to bottom, transparent 55%, var(--background) 100%)",
         }}
       />
+
+      <HeroOrbit />
 
       <div className="site-container relative flex flex-1 flex-col items-center justify-center py-4 text-center sm:py-6">
         <Link
