@@ -1,80 +1,84 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 
 export default function ProjectCard({ project }) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="group block"
+      className="group block border transition-colors"
+      style={{ borderColor: "var(--border)" }}
     >
-      <div className="relative overflow-hidden rounded-2xl bg-card transition-all duration-500 hover:shadow-xl hover:shadow-primary/10 hover:-translate-y-1">
-        {/* Image Container */}
-        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-          {project.projectImage ? (
-            <Image
-              src={project.projectImage}
-              alt={project.projectName}
-              fill
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-            />
-          ) : (
-            <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-              No Image
-            </div>
-          )}
-          
-          {/* Overlay Gradient */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-          
-          {/* Hover Arrow */}
-          <div className="absolute top-4 right-4 size-10 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
-            <ArrowUpRight className="size-4 text-foreground" />
-          </div>
-        </div>
-
-        {/* Content */}
-        <div className="p-5 space-y-3">
-          {/* Category Badge */}
-          <Badge 
-            variant="secondary" 
-            className="text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+      <div
+        className="relative aspect-[4/3] overflow-hidden"
+        style={{ background: "var(--muted)" }}
+      >
+        {project.projectImage ? (
+          <Image
+            src={project.projectImage}
+            alt={project.projectName}
+            fill
+            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div
+            className="flex h-full items-center justify-center font-mono text-xs"
+            style={{ color: "var(--muted-foreground)" }}
           >
-            {project.category}
-          </Badge>
+            No image
+          </div>
+        )}
 
-          {/* Title */}
-          <h3 className="text-lg font-bold font-display text-foreground group-hover:text-primary transition-colors leading-tight">
-            {project.projectName}
-          </h3>
+        <span
+          className="absolute top-3 right-3 flex size-8 items-center justify-center border opacity-0 transition-opacity group-hover:opacity-100"
+          style={{
+            borderColor: "var(--primary)",
+            background: "var(--background)",
+            color: "var(--primary)",
+          }}
+        >
+          <ArrowUpRight className="size-4" />
+        </span>
+      </div>
 
-          {/* Tags */}
-          {project.tags?.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {project.tags.slice(0, 3).map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium"
-                >
-                  {tag}
-                </span>
-              ))}
-              {project.tags.length > 3 && (
-                <span className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full text-muted-foreground">
-                  +{project.tags.length - 3}
-                </span>
-              )}
-            </div>
-          )}
+      <div className="p-4">
+        <p className="label-mono">{project.category}</p>
+        <h3
+          className="mt-2 font-sans text-base font-semibold tracking-tight transition-colors group-hover:text-[var(--primary)]"
+          style={{ color: "var(--foreground)" }}
+        >
+          {project.projectName}
+        </h3>
+        <p
+          className="mt-2 font-mono text-[11px] leading-5"
+          style={{ color: "var(--muted-foreground)" }}
+        >
+          {project.projectShortDesc}
+        </p>
 
-          {/* Description */}
-          <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
-            {project.projectShortDesc}
-          </p>
-        </div>
+        {project.tags?.length > 0 ? (
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {project.tags.slice(0, 3).map((tag) => (
+              <span
+                key={tag}
+                className="border px-2 py-0.5 font-mono text-[10px]"
+                style={{ borderColor: "var(--border)", color: "var(--muted-foreground)" }}
+              >
+                {tag}
+              </span>
+            ))}
+            {project.tags.length > 3 ? (
+              <span
+                className="font-mono text-[10px]"
+                style={{ color: "var(--muted-foreground)" }}
+              >
+                +{project.tags.length - 3}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     </Link>
   );

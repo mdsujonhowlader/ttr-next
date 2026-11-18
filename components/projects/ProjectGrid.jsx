@@ -1,55 +1,47 @@
 "use client";
 
-import { motion } from "motion/react";
-import ProjectCard from "./ProjectCard";
 import { FolderOpen } from "lucide-react";
+import { motion } from "motion/react";
 
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.08,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: [0.25, 0.1, 0.25, 1] },
-  },
-};
+import ProjectCard from "./ProjectCard";
 
 export default function ProjectGrid({ projects }) {
   if (!projects || projects.length === 0) {
     return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="flex flex-col items-center justify-center py-20 text-center"
-      >
-        <div className="size-16 rounded-full bg-muted flex items-center justify-center mb-4">
-          <FolderOpen className="size-7 text-muted-foreground" />
-        </div>
-        <p className="text-muted-foreground font-medium">No projects found</p>
-        <p className="text-sm text-muted-foreground/70 mt-1">
-          Try adjusting your filters or search query
+      <div className="panel py-20 text-center">
+        <FolderOpen className="mx-auto size-7" style={{ color: "var(--muted-foreground)" }} />
+        <p className="mt-4 font-sans text-sm font-medium" style={{ color: "var(--foreground)" }}>
+          No projects found
         </p>
-      </motion.div>
+        <p className="font-mono text-xs" style={{ color: "var(--muted-foreground)" }}>
+          Try adjusting your filters or search query.
+        </p>
+      </div>
     );
   }
 
   return (
     <motion.div
-      variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+      variants={{
+        hidden: {},
+        visible: { transition: { staggerChildren: 0.05 } },
+      }}
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
       {projects.map((project, index) => (
-        <motion.div key={project.slug || project.id || index} variants={itemVariants}>
+        <motion.div
+          key={project.slug || project.id || index}
+          variants={{
+            hidden: { opacity: 0, y: 10 },
+            visible: {
+              opacity: 1,
+              y: 0,
+              transition: { duration: 0.4, ease: "easeOut" },
+            },
+          }}
+        >
           <ProjectCard project={project} />
         </motion.div>
       ))}

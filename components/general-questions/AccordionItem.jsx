@@ -1,30 +1,34 @@
-import { cn } from "@/lib/utils";
+"use client";
 
-export default function AccordionItem({ ques, onToggle, openAcc }) {
-  const isOpen = openAcc === ques.id;
+import { Plus } from "lucide-react";
 
+export default function AccordionItem({ ques, onToggle, isOpen, index }) {
   return (
-    <div className="max-w-3xl mx-auto transform translate-y-1.5 transition-transform duration-300 my-4">
-      <div
+    <div className="border-b" style={{ borderColor: "var(--border)" }}>
+      <button
+        type="button"
         onClick={onToggle}
-        className={cn(
-          " rounded-t-lg border-gray-200 bg-slate-100 text-slate-900 p-4 flex justify-between items-center cursor-pointer",
-          "dark:bg-zinc-900 border-t dark:border-t-slate-600  dark:text-white"
-        )}
+        aria-expanded={isOpen}
+        className="flex w-full items-center gap-4 py-5 text-left transition-colors hover:bg-[var(--muted)]"
       >
-        <h3>{ques.question}</h3>
-        <span className="font-bold">{isOpen ? "-" : "+"}</span>
-      </div>
+        <span className="font-mono text-xs" style={{ color: "var(--primary)" }}>
+          {String(index).padStart(2, "0")}
+        </span>
+        <span className="flex-1 font-sans text-sm font-medium sm:text-base" style={{ color: "var(--foreground)" }}>
+          {ques.question}
+        </span>
+        <Plus
+          className={`size-4 transition-transform duration-200 ${isOpen ? "rotate-45" : ""}`}
+          style={{ color: isOpen ? "var(--primary)" : "var(--muted-foreground)" }}
+        />
+      </button>
 
-      <div
-        className={cn(
-          "overflow-hidden transition-all duration-500 ease-in-out",
-          isOpen
-            ? "max-h-40 p-4 bg-slate-50 dark:bg-zinc-800  shadow-sm"
-            : "max-h-0"
-        )}
-      >
-        <p className="leading-relaxed">{ques.answer}</p>
+      <div className={`grid transition-all duration-200 ${isOpen ? "grid-rows-[1fr] pb-5 opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+        <div className="overflow-hidden pl-8">
+          <p className="font-mono text-xs leading-6" style={{ color: "var(--muted-foreground)" }}>
+            {ques.answer}
+          </p>
+        </div>
       </div>
     </div>
   );

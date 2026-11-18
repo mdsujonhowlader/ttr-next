@@ -3,8 +3,14 @@ import bcrypt from "bcryptjs";
 
 const AdminSchema = new Schema(
   {
-    email: { type: String, required: true },
-    password: { type: String, required: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    password: { type: String, required: true, select: false },
   },
   { collection: "admin" }
 );

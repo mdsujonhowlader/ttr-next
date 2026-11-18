@@ -1,21 +1,27 @@
-import BlogCard from "./BlogCard";
 import { PenTool } from "lucide-react";
 
+import BlogCard from "./BlogCard";
+
 export default function BlogList({ blogs }) {
-  if (blogs.length === 0) {
+  if (!blogs?.length) {
     return (
-      <div className="col-span-full text-center py-20">
-        <div className="w-20 h-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-          <PenTool className="w-10 h-10 text-muted-foreground" />
-        </div>
-        <h3 className="text-xl font-medium text-foreground mb-2">No Blogs Yet</h3>
-        <p className="text-muted-foreground">Check back soon for our latest articles!</p>
+      <div className="panel py-20 text-center">
+        <PenTool className="mx-auto size-7" style={{ color: "var(--muted-foreground)" }} />
+        <h3
+          className="mt-4 font-sans text-sm font-medium"
+          style={{ color: "var(--foreground)" }}
+        >
+          No blogs yet
+        </h3>
+        <p className="font-mono text-xs" style={{ color: "var(--muted-foreground)" }}>
+          Check back soon for our latest articles.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {blogs.map((blog) => (
         <BlogCard key={blog.id} blog={blog} />
       ))}

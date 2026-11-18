@@ -1,11 +1,17 @@
 "use client";
 import { Button } from "@headlessui/react";
 import { LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { logoutAdmin } from "@/actions/loginAction";
+
 export default function LogoutAdminButton() {
+  const router = useRouter();
+
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    window.location.href = "/login";
+    const result = await logoutAdmin();
+    if (result.success) router.push("/login");
   }
+
   return (
     <Button
       onClick={handleLogout}

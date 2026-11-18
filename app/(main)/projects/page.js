@@ -1,11 +1,13 @@
-export const metadata = {
-  title: "Projects - The Tech Resolver",
-  description: "A curated collection of work across digital products, web applications, and brand experiences.",
-};
-
 import { getAllProjects } from "@/actions/projectsAction";
+import ContactCta from "@/components/site/ContactCta";
 import ProjectHero from "@/components/projects/ProjectHero";
 import ProjectsClient from "./ProjectsClient";
+
+export const metadata = {
+  title: "Projects - The Tech Resolver",
+  description:
+    "A curated collection of work across digital products, web applications, and brand experiences.",
+};
 
 export const dynamic = "force-dynamic";
 
@@ -15,18 +17,27 @@ export default async function ProjectsPage() {
   const allTags = [...new Set(projects.flatMap((p) => p.tags || []))].sort();
 
   return (
-    <div className="min-h-screen">
+    <>
       <ProjectHero
         totalProjects={projects.length}
         totalCategories={categories.length}
       />
-      <section className="max-w-6xl mx-auto px-4 pb-32">
-        <ProjectsClient
-          projects={projects}
-          categories={categories}
-          allTags={allTags}
-        />
+
+      <section className="section-block">
+        <div className="site-container">
+          <ProjectsClient
+            projects={projects}
+            categories={categories}
+            allTags={allTags}
+          />
+        </div>
       </section>
-    </div>
+
+      <ContactCta
+        eyebrow="Your project"
+        title="Let's build the next one"
+        description="Tell us what you're making. We'll bring the design, engineering and momentum."
+      />
+    </>
   );
 }

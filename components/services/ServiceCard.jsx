@@ -1,40 +1,41 @@
-"use client";
-import { DefaultServiceIcon } from "@/utils/svg-util";
-import { motion } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-export default function ServiceCard({ title, shortdescription, iconUrl, id }) {
+import { DefaultServiceIcon } from "@/utils/svg-util";
+
+export default function ServiceCard({ title, shortdescription, iconUrl, id, index }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, translateY: 50 }}
-      whileInView={{ opacity: 1, translateY: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8 }}
-      className="bg-white shadow-xs p-4 rounded-lg border border-gray-200 transition-colors duration-300 hover:border-primary mt-2 dark:bg-black dark:border-gray-800 "
+    <Link
+      href={`/services/${id}`}
+      className="group grid gap-4 border-b px-3 py-6 transition-colors sm:grid-cols-[48px_1fr_1.2fr_24px] sm:items-center"
+      style={{ borderColor: "var(--border)" }}
     >
-      <div className="flex flex-col justify-between items-start space-y-4">
-        {iconUrl ? (
-          <Image
-            src={iconUrl}
-            alt={`${title} icon`}
-            width={24}
-            height={24}
-            className="object-contain "
-          />
-        ) : (
-          <DefaultServiceIcon />
-        )}
-        <h3 className="text-xl font-semibold tracking-tight text-left line-clamp-1">
-          {title}
-        </h3>
-        <p className="text-base text-secondary line-clamp-3">
-          {shortdescription}
-        </p>
-        <Link className=" hover:underline text-primary" href={`services/${id}`}>
-          Learn More
-        </Link>
+      <div className="flex items-center gap-3">
+        <span className="font-mono text-xs" style={{ color: "var(--primary)" }}>
+          {String(index).padStart(2, "0")}
+        </span>
+        <span className="flex size-9 items-center justify-center border" style={{ borderColor: "var(--border)" }}>
+          {iconUrl ? (
+            <Image src={iconUrl} alt="" width={20} height={20} className="size-5 object-contain" />
+          ) : (
+            <DefaultServiceIcon />
+          )}
+        </span>
       </div>
-    </motion.div>
+
+      <h3 className="font-sans text-lg font-semibold tracking-tight" style={{ color: "var(--foreground)" }}>
+        {title}
+      </h3>
+
+      <p className="font-mono text-xs leading-6" style={{ color: "var(--muted-foreground)" }}>
+        {shortdescription}
+      </p>
+
+      <ArrowUpRight
+        className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        style={{ color: "var(--primary)" }}
+      />
+    </Link>
   );
 }

@@ -10,7 +10,7 @@ import {
   Heading3,
   Heading4,
   Highlighter,
-  Image,
+  Image as ImageIcon,
   Italic,
   List,
   ListOrdered,
@@ -191,7 +191,7 @@ export default function MenuBar({ editor }) {
         <Redo className="w-5 h-5" />
       </MenuButton>
       <MenuButton onClick={addImage}>
-        <Image className="w-5 h-5 stroke-blue-600 stroke-2" />
+        <ImageIcon className="w-5 h-5 stroke-blue-600 stroke-2" />
       </MenuButton>
     </div>
   );

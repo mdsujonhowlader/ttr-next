@@ -1,34 +1,35 @@
 import { getServices } from "@/actions/servicAction";
+import SectionHeading from "@/components/site/SectionHeading";
 import ServiceCard from "./ServiceCard";
+
 export default async function WhatWeDoSection() {
   const services = await getServices();
 
   return (
-    <section className="my-20 ">
-      <div className="space-y-6">
-        <h2 className="tracking-tight text-5xl font-bold text-center">
-          What We Do?
-        </h2>
-        <p className="text-base  text-gray-400  text-center">
-          From custom websites to performance marketing, our team follows a
-          proven process to ensure efficiency.
-        </p>
-      </div>
+    <section className="section-block">
+      <div className="site-container">
+        <SectionHeading
+          eyebrow="01 / What we do"
+          title="Everything you need to launch and grow"
+          description="From custom websites to performance marketing, one senior team from first sketch to production."
+        />
 
-      <div className="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-3 items-center gap-4 mt-8">
-        {services.length > 0 ? (
-          services.map((service) => (
-            <ServiceCard
-              key={service.id}
-              id={service.id}
-              title={service?.title}
-              shortdescription={service.shortdescription}
-              iconUrl={service.iconId?.url}
-            />
-          ))
-        ) : (
-          <p>Not service Found</p>
-        )}
+        <div className="mt-10 border-t" style={{ borderColor: "var(--border)" }}>
+          {services.length > 0 ? (
+            services.map((service, index) => (
+              <ServiceCard
+                key={service.id}
+                id={service.id}
+                index={index + 1}
+                title={service.title}
+                shortdescription={service.shortdescription}
+                iconUrl={service.iconId?.url}
+              />
+            ))
+          ) : (
+            <p className="section-subtitle py-8">No services available yet.</p>
+          )}
+        </div>
       </div>
     </section>
   );

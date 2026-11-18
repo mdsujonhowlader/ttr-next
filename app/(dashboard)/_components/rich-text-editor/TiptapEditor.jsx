@@ -5,7 +5,7 @@ import Image from "@tiptap/extension-image";
 import TextAlign from "@tiptap/extension-text-align";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import MenuBar from "./MenuBar";
 
 export default function TiptapEditor({ onContentChange, editorRef }) {
@@ -43,10 +43,10 @@ export default function TiptapEditor({ onContentChange, editorRef }) {
     },
   });
 
-  // Assign editor instance to ref
-  if (editorRef) {
-    editorRef.current = editor;
-  }
+  // Assign editor instance to ref after render, not during it.
+  useEffect(() => {
+    if (editorRef) editorRef.current = editor;
+  }, [editor, editorRef]);
 
   return (
     <div className="rounded-lg border border-gray-200 dark:border-gray-700">

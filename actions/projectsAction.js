@@ -5,6 +5,9 @@ import { replaceMongoIdInArray, replaceMongoIdInObject } from "@/utils/data-util
 import { generateSlug } from "@/utils/slugUtils";
 import { projectSchema, projectTabSchema } from "@/validation/validationSchema";
 import { revalidatePath } from "next/cache";
+import { isAdmin } from "@/lib/auth";
+import { unauthorized, failed } from "@/lib/action-result";
+import { isValidId } from "@/lib/validate-id";
 
 export async function getProjectTabs() {
   try {
@@ -112,31 +115,34 @@ export async function getProjectBySlug(slug) {
 }
 
 export async function createProjectTab(formData) {
+  if (!(await isAdmin())) return unauthorized();
+
+  const tabName = formData.get("tabName");
   const data = {
-    tabName: formData.get("tabName"),
-    tabSlug: generateSlug(formData.get("tabName")),
+    tabName,
+    tabSlug: generateSlug(typeof tabName === "string" ? tabName : ""),
     tabIcon: formData.get("tabIcon"),
     tabShortDes: formData.get("tabShortDes"),
   };
 
   const validation = projectTabSchema.safeParse(data);
   if (!validation.success) {
-    return { success: false, msg: validation.error.errors[0].message };
+    return failed(validation.error.issues[0].message);
   }
 
   try {
     await connectMongo();
     const existing = await projectModel.findOne({ tabSlug: data.tabSlug });
     if (existing) {
-      return { success: false, msg: "A category with this name already exists" };
+      return failed("A category with this name already exists");
     }
     await projectModel.create({ ...validation.data, projects: [] });
-    revalidatePath("/dashboard/projects");
+    revalidatePath("/dashboard/projects/view-projects");
     revalidatePath("/projects");
     return { success: true, msg: "Project category created successfully" };
   } catch (error) {
     console.error("Error creating project:", error);
-    return { success: false, msg: error.message };
+    return failed("Failed to create category");
   }
 }
 
@@ -147,7 +153,11 @@ function generateUniqueSlug(baseSlug) {
 }
 
 export async function addProjectToTab(tabId, formData) {
+  if (!(await isAdmin())) return unauthorized();
+  if (!isValidId(tabId)) return failed("Invalid category id");
+
   const projectName = formData.get("projectName");
+  if (typeof projectName !== "string") return failed("Project name is required");
   const baseSlug = generateSlug(projectName);
   const projectImage = formData.get("projectImage");
   const tagsRaw = formData.get("tags");
@@ -179,24 +189,29 @@ export async function addProjectToTab(tabId, formData) {
 
     const validation = projectSchema.safeParse(projectData);
     if (!validation.success) {
-      return { success: false, msg: validation.error.errors[0].message };
+      return failed(validation.error.issues[0].message);
     }
 
-    await projectModel.findByIdAndUpdate(tabId, {
+    const result = await projectModel.findByIdAndUpdate(tabId, {
       $push: { projects: validation.data },
     });
+    if (!result) return failed("Category not found");
 
-    revalidatePath("/dashboard/projects");
+    revalidatePath("/dashboard/projects/view-projects");
     revalidatePath("/projects");
     return { success: true, msg: "Project added successfully", slug };
   } catch (error) {
     console.error("Error adding project:", error);
-    return { success: false, msg: error.message };
+    return failed("Failed to add project");
   }
 }
 
 export async function updateProject(tabId, projectSlug, formData) {
+  if (!(await isAdmin())) return unauthorized();
+  if (!isValidId(tabId)) return failed("Invalid category id");
+
   const projectName = formData.get("projectName");
+  if (typeof projectName !== "string") return failed("Project name is required");
 
   const projectData = {
     projectName,
@@ -212,53 +227,65 @@ export async function updateProject(tabId, projectSlug, formData) {
 
   const validation = projectSchema.safeParse(projectData);
   if (!validation.success) {
-    return { success: false, msg: validation.error.errors[0].message };
+    return failed(validation.error.issues[0].message);
   }
 
   try {
     await connectMongo();
-    await projectModel.findOneAndUpdate(
+    const result = await projectModel.findOneAndUpdate(
       { _id: tabId, "projects.slug": projectSlug },
       { $set: { "projects.$": validation.data } }
     );
-    revalidatePath("/dashboard/projects");
+    if (!result) return failed("Project not found");
+    revalidatePath("/dashboard/projects/view-projects");
     revalidatePath("/projects");
     return { success: true, msg: "Project updated successfully" };
   } catch (error) {
     console.error("Error updating project:", error);
-    return { success: false, msg: error.message };
+    return failed("Failed to update project");
   }
 }
 
 export async function deleteProjectTab(tabId) {
+  if (!(await isAdmin())) return unauthorized();
+  if (!isValidId(tabId)) return failed("Invalid category id");
+
   try {
     await connectMongo();
-    await projectModel.findByIdAndDelete(tabId);
-    revalidatePath("/dashboard/projects");
+    const deleted = await projectModel.findByIdAndDelete(tabId);
+    if (!deleted) return failed("Category not found");
+    revalidatePath("/dashboard/projects/view-projects");
     revalidatePath("/projects");
     return { success: true, msg: "Project deleted successfully" };
   } catch (error) {
     console.error("Error deleting project:", error);
-    return { success: false, msg: error.message };
+    return failed("Delete failed");
   }
 }
 
 export async function deleteProject(tabId, projectSlug) {
+  if (!(await isAdmin())) return unauthorized();
+  if (!isValidId(tabId)) return failed("Invalid category id");
+  if (typeof projectSlug !== "string") return failed("Invalid project slug");
+
   try {
     await connectMongo();
-    await projectModel.findByIdAndUpdate(tabId, {
-      $pull: { projects: { slug: projectSlug } },
-    });
-    revalidatePath("/dashboard/projects");
+    const result = await projectModel.updateOne(
+      { _id: tabId, "projects.slug": projectSlug },
+      { $pull: { projects: { slug: projectSlug } } }
+    );
+    if (!result.matchedCount) return failed("Project not found");
+    revalidatePath("/dashboard/projects/view-projects");
     revalidatePath("/projects");
     return { success: true, msg: "Project removed successfully" };
   } catch (error) {
     console.error("Error removing project:", error);
-    return { success: false, msg: error.message };
+    return failed("Delete failed");
   }
 }
 
 export async function backfillProjectSlugs() {
+  if (!(await isAdmin())) return unauthorized();
   try {
     await connectMongo();
     const tabs = await projectModel.find({}).lean();
@@ -296,10 +323,10 @@ export async function backfillProjectSlugs() {
     }
 
     revalidatePath("/projects");
-    revalidatePath("/dashboard/projects");
+    revalidatePath("/dashboard/projects/view-projects");
     return { success: true, msg: `Updated ${updated} projects` };
   } catch (error) {
     console.error("Error backfilling project data:", error);
-    return { success: false, msg: error.message };
+    return failed("Backfill failed");
   }
 }

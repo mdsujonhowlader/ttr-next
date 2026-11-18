@@ -1,22 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { Search, X, SlidersHorizontal } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
 
-export default function ProjectFilters({
-  categories,
-  tags,
-  onFilterChange,
-}) {
+export default function ProjectFilters({ categories, tags, onFilterChange }) {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedTag, setSelectedTag] = useState("");
@@ -37,82 +24,83 @@ export default function ProjectFilters({
   const hasFilters = search || selectedCategory !== "all" || selectedTag;
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* Search Row */}
+    <div className="space-y-6">
       <div className="relative max-w-md">
-        <Search className="absolute left-0 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-        <Input
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+          style={{ color: "var(--muted-foreground)" }}
+        />
+        <input
           type="text"
-          placeholder="Search..."
+          placeholder="Search projects..."
+          aria-label="Search projects"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-8 pr-8 h-10 bg-transparent border-0 border-b border-border rounded-none focus-visible:ring-0 focus-visible:border-b-primary transition-colors"
+          className="field-line pr-10"
         />
-        {search && (
+        {search ? (
           <button
+            type="button"
             onClick={() => setSearch("")}
-            className="absolute right-0 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="Clear search"
+            className="absolute top-1/2 right-3 -translate-y-1/2"
+            style={{ color: "var(--muted-foreground)" }}
           >
-            <X className="size-3.5" />
+            <X className="size-4" />
           </button>
-        )}
+        ) : null}
       </div>
 
-      {/* Category and Tags Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-        {/* Category Filter */}
+      <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="size-3.5 text-muted-foreground" />
-          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-auto h-8 bg-transparent border-0 text-xs font-medium text-muted-foreground hover:text-foreground focus:ring-0 px-0">
-              <SelectValue placeholder="All" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              {categories.map((cat) => (
-                <SelectItem key={cat} value={cat}>
-                  {cat}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <SlidersHorizontal
+            className="size-3.5"
+            style={{ color: "var(--muted-foreground)" }}
+          />
+          <select
+            aria-label="Filter by category"
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="field-line w-auto py-2"
+          >
+            <option value="all">All categories</option>
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Divider */}
-        {tags.length > 0 && (
-          <div className="hidden sm:block w-px h-4 bg-border" />
-        )}
-
-        {/* Tags */}
-        {tags.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
+        {tags.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
             {tags.map((tag) => (
               <button
                 key={tag}
+                type="button"
                 onClick={() => setSelectedTag(selectedTag === tag ? "" : tag)}
-                className={`px-2.5 py-1 text-[11px] font-medium rounded-full transition-all duration-200 ${
-                  selectedTag === tag
-                    ? "bg-foreground text-background"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/80"
-                }`}
+                className="border px-2.5 py-1.5 font-mono text-[11px] transition-colors"
+                style={{
+                  borderColor: selectedTag === tag ? "var(--primary)" : "var(--border)",
+                  color: selectedTag === tag ? "var(--primary)" : "var(--muted-foreground)",
+                  background: selectedTag === tag ? "var(--muted)" : "transparent",
+                }}
               >
                 {tag}
               </button>
             ))}
           </div>
-        )}
+        ) : null}
 
-        {/* Clear */}
-        {hasFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
+        {hasFilters ? (
+          <button
+            type="button"
             onClick={clearFilters}
-            className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground ml-auto"
+            className="btn-ghost ml-auto py-1.5 text-xs"
           >
             Clear
-          </Button>
-        )}
+          </button>
+        ) : null}
       </div>
     </div>
   );

@@ -1,189 +1,173 @@
-export const metadata = {
-  title: "About Us - The Tech Resolver",
-  description: "Learn about The Tech Resolver - a professional software company delivering innovative digital solutions.",
-};
-
 import ReviewSection from "@/components/ReviewSection";
-import { Award, Blocks, ListTodo, Users } from "lucide-react";
+import ContactCta from "@/components/site/ContactCta";
+import PageHero from "@/components/site/PageHero";
+import SectionHeading from "@/components/site/SectionHeading";
+import StatStrip from "@/components/site/StatStrip";
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-const experiances = [
+export const metadata = {
+  title: "About Us - The Tech Resolver",
+  description:
+    "Learn about The Tech Resolver - a professional software company delivering innovative digital solutions.",
+};
+
+const founders = [
   {
-    id: 1,
-    duration: 2,
-    icon: <ListTodo size={50} color="white" />,
-    subject: "Years of Experiance",
+    name: "Md. Tanvirul Islam Tanvir",
+    role: "Co-Founder & CEO",
+    image: "/teams/tanvir.jpg",
+    body: "The future of software development is bright and filled with limitless possibilities. Emerging technologies like artificial intelligence, machine learning, cloud computing and automation are changing how we build. I believe these advances let us create faster, smarter applications and solve problems that did not have good answers before.",
+    quote: "Build the thing, learn from it, then build the next one better.",
   },
   {
-    id: 2,
-    duration: 10,
-    icon: <Blocks size={50} color="white" />,
-    subject: "Complete projects",
-  },
-  {
-    id: 3,
-    duration: 12,
-    icon: <Users size={50} color="white" />,
-    subject: "Team members",
-  },
-  {
-    id: 4,
-    duration: 3,
-    icon: <Award size={50} color="white" />,
-    subject: "Total award wins",
+    name: "Md. Sujon Howlader",
+    role: "Co-Founder & CTO",
+    image: "/teams/sujon.jpg",
+    body: "Software is moving toward scalable, secure and intelligent systems. I care about the unglamorous parts — architecture, performance, reliability — because that is what lets a good idea survive real users. Our job is to make ambitious products feel effortless.",
+    quote: "Good engineering is what makes good design credible.",
   },
 ];
 
 export default function AboutPage() {
   return (
-    <section className="my-20 mx-auto space-y-8 overflow-hidden">
-      <div className="bg-green-600 relative max-w-6xl mx-auto overflow-hidden sm:rounded-2xl">
-        <Image
-          className="absolute inset-0 h-full w-full object-cover opacity-30"
-          src="/developer-team.jpg"
-          alt="People working on laptops"
-          width={1000}
-          height={800}
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-green-600 via-green-600 to-transparent opacity-90"></div>
-        <div className="relative max-w-2xl mx-auto text-center py-16 px-4 sm:py-20 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-extrabold text-gray-100 sm:text-4xl">
-            <span className="block">Our Main Goal is to</span>
-            <span className="block">Satisfied Local & Global Clients</span>
-          </h2>
-          <p className="mt-4 text-lg leading-6 text-green-200">
-            Committed to delivering outstanding results for clients everywhere.
-            Our focus is on quality, trust, and continuous improvement.
-          </p>
-          <div className="mt-10 max-w-sm mx-auto sm:max-w-none sm:flex sm:justify-center">
-            <div className="space-y-4 sm:space-y-0 sm:mx-auto sm:inline-grid sm:grid-cols-2 sm:gap-5">
-              <Link
-                href="/contacts"
-                className="text-green-600 bg-white hover:bg-white/90 flex items-center justify-center px-4 py-3 border border-transparent text-base font-medium rounded-md shadow-sm sm:px-8"
-              >
-                {" "}
-                Contact with us{" "}
-              </Link>
-              <Link
-                href="#"
-                className="text-white bg-green-600 hover:bg-green-600/80 flex items-center justify-center px-4 py-3 border border-transparent text-base font-medium rounded-md shadow-sm   sm:px-8"
-              >
-                {" "}
-                Our Project{" "}
-              </Link>
+    <>
+      <PageHero
+        eyebrow="04 / About"
+        title={
+          <>
+            Small team.
+            <br />
+            <span style={{ color: "var(--primary)" }}>Wide range.</span>
+          </>
+        }
+        description="We are a digital product studio built around one idea: senior people, working closely, shipping things that matter."
+      >
+        <div className="relative mt-10 aspect-[21/8] overflow-hidden border" style={{ borderColor: "var(--border)" }}>
+          <Image
+            src="/developer-team.jpg"
+            alt="The team working together"
+            fill
+            className="object-cover"
+          />
+          <div
+            className="absolute inset-0"
+            style={{ background: "linear-gradient(to top, var(--background), transparent 70%)" }}
+          />
+          <div className="absolute right-4 bottom-4 left-4 flex flex-wrap items-end justify-between gap-4">
+            <p className="label-mono">Badda, Dhaka · Working everywhere</p>
+            <Link href="/contacts" className="btn-brand">
+              Work with us
+              <ArrowUpRight className="size-3.5" />
+            </Link>
+          </div>
+        </div>
+      </PageHero>
+
+      <section className="section-block">
+        <div className="site-container">
+          <StatStrip
+            stats={[
+              { value: "02+", label: "Years together" },
+              { value: "10+", label: "Projects delivered" },
+              { value: "12", label: "Team members" },
+              { value: "03", label: "Awards" },
+            ]}
+          />
+        </div>
+      </section>
+
+      <section className="section-block">
+        <div className="site-container grid gap-10 lg:grid-cols-[260px_1fr] lg:gap-16">
+          <div>
+            <span className="label-mono">Our goal</span>
+            <h2 className="section-title mt-4">Satisfied clients, local and global</h2>
+          </div>
+          <div className="space-y-5 font-mono text-sm leading-7" style={{ color: "var(--muted-foreground)" }}>
+            <p>
+              We started The Tech Resolver to make good software feel less like a
+              lottery. That means clear scopes, direct access to the people doing
+              the work, and a bias toward shipping instead of theatre.
+            </p>
+            <p>
+              Today we help teams across the world design, build and grow digital
+              products. The tools change. The approach does not: understand the
+              problem, make the smallest right decision, and keep improving.
+            </p>
+            <div className="border-l-2 pl-5" style={{ borderColor: "var(--primary)" }}>
+              <p className="font-sans text-base font-medium" style={{ color: "var(--foreground)" }}>
+                Quality, trust, and continuous improvement — in that order.
+              </p>
             </div>
           </div>
         </div>
-      </div>
-      <div className="bg-green-600 my-10">
-        <div className="max-w-6xl grid grid-cols-2 items-center sm:grid-cols-4 sm:py-8 gap-4 mx-auto p-7 ">
-          {experiances.map((experiance) => (
-            <div
-              className="flex justify-center flex-col sm:flex-row items-start gap-3"
-              key={experiance.id}
-            >
-              <div className="bg-green-900 rounded-2xl p-2">
-                {experiance.icon}
-              </div>
-              <div>
-                <h2 className="text-4xl text-white font-extrabold">
-                  {experiance.duration < 10
-                    ? "0" + experiance.duration + "+"
-                    : experiance.duration + "+"}
-                </h2>
-                <span className="text-white tracking-tight">
-                  {experiance.subject}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="max-w-6xl mx-auto my-30">
-        <div className="grid grid-cols-1  sm:grid-cols-2 justify-items-between items-center gap-4 mb-40">
-          <div className="sm:relative">
-            <Image
-              src="/teams/tanvir.jpg"
-              alt="Tanvir"
-              width={1000}
-              height={1000}
-              className="sm:w-[400px] sm:h-[400px] sm:relative object-cover rounded-2xl z-10"
-            />
-            <div className="sm:absolute bg-green-300 sm:w-[400px] sm:h-[400px] sm:left-[10%] sm:bottom-[10%] rounded-2xl"></div>
-          </div>
-          <div className="sm:border-l-2 sm:border-green-600 p-4 text-center sm:text-start">
-            <p>
-              The future of software development is bright and filled with
-              limitless possibilities. Emerging technologies like artificial
-              intelligence, machine learning, cloud computing, and automation
-              are fundamentally transforming the way we build solutions. As a
-              seasoned developer, I believe these advancements will not only
-              enable us to create faster and smarter applications but also open
-              doors to innovative ideas that can solve complex problems . I am
-              committed to embracing these challenges and leveraging technology
-              and creativity to pioneer new horizons in the industry.
-            </p>
-            <h2 className="font-semibold text-black dark:text-white mt-8">
-              Md. Tanvirul Islam Tanvir
-            </h2>
-            <p className="text-black dark:text-white text-sm">
-              Co-Founder & CEO
-            </p>
-            <p className="text-black dark:text-white text-sm">
-              The tech resolver
-            </p>
+      </section>
+
+      <section className="section-block">
+        <div className="site-container">
+          <SectionHeading
+            eyebrow="Founders"
+            title="The people you'll actually work with"
+            description="No account-manager layer. The decisions get made in the room with the builders."
+          />
+
+          <div className="mt-10 space-y-4">
+            {founders.map((founder, index) => (
+              <article
+                key={founder.name}
+                className="grid gap-6 border p-4 sm:p-6 lg:grid-cols-[280px_1fr]"
+                style={{ borderColor: "var(--border)" }}
+              >
+                <div className="relative aspect-square overflow-hidden" style={{ background: "var(--muted)" }}>
+                  <Image
+                    src={founder.image}
+                    alt={founder.name}
+                    fill
+                    className={`object-cover ${index === 1 ? "grayscale" : ""}`}
+                  />
+                </div>
+                <div className="flex flex-col justify-between gap-8">
+                  <div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-xs" style={{ color: "var(--primary)" }}>
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="label-mono">{founder.role}</span>
+                    </div>
+                    <h3
+                      className="mt-4 font-sans text-xl font-semibold tracking-tight"
+                      style={{ color: "var(--foreground)" }}
+                    >
+                      {founder.name}
+                    </h3>
+                    <p
+                      className="mt-4 max-w-2xl font-mono text-xs leading-6"
+                      style={{ color: "var(--muted-foreground)" }}
+                    >
+                      {founder.body}
+                    </p>
+                  </div>
+                  <p
+                    className="border-t pt-4 font-sans text-sm font-medium"
+                    style={{ borderColor: "var(--border)", color: "var(--foreground)" }}
+                  >
+                    “{founder.quote}”
+                  </p>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
-        <div className="grid sm:grid-cols-2 grid-cols-1 sm:justify-end items-center gap-6 mb-40">
-          <div className="sm:border-r-2 sm:border-green-600 p-6 text-center sm:text-start">
-            <p>
-              The landscape of software development is evolving rapidly, driven
-              by groundbreaking innovations and emerging technologies. With
-              advancements in artificial intelligence, blockchain, cloud
-              infrastructure, and automation, we are witnessing a paradigm shift
-              in how applications are designed and delivered. As an experienced
-              developer, I see these trends empowering us to build more
-              scalable, secure, and intelligent solutions that address
-              real-world challenges. I am dedicated to harnessing these
-              technologies responsibly to push the boundaries of what’s possible
-              and drive meaningful progress in the tech industry.
-            </p>
-            <h2 className="font-semibold text-black dark:text-white mt-8">
-              Md. Sujon Howlader
-            </h2>
-            <p className="text-black dark:text-white text-sm">
-              Co-Founder & CTO
-            </p>
-            <p className="text-black dark:text-white text-sm">
-              The tech resolver
-            </p>
-          </div>
-          {/* <Image
-            src="/teams/tanvir.jpg"
-            alt="Tanvir"
-            width={1000}
-            height={1000}
-            className="w-[400px] h-[400px]  object-cover rounded-2xl  z-10"
-          /> */}
-          <div className="sm:relative sm:self-end">
-            <div className="sm:relative bg-green-300 sm:w-[400px] sm:h-[400px] sm:left-[10%] sm:right-[10] sm:top-[10%] rounded-2xl"></div>
-            <Image
-              src="/teams/sujon.jpg"
-              alt="Sujon"
-              width={1000}
-              height={1000}
-              className="sm:w-[400px] grayscale sm:h-[400px] sm:absolute object-cover rounded-2xl sm:left-[20%] sm:-right-[10] sm:-top-[10%] z-10"
-            />
-          </div>
-        </div>
-      </div>
-      {/* Our Vision, mission, Goal section here */}
-      {/* Our Ethics Excelence here */}
-      {/* Our Excelent Team  here(optional) */}
-      <div className="max-w-6xl mx-auto">
-        <ReviewSection />
-      </div>
-    </section>
+      </section>
+
+      <ReviewSection />
+
+      <ContactCta
+        eyebrow="Join us"
+        title="Let's make something worth shipping"
+        description="Bring us the ambiguous, the ambitious or the overdue. We are ready."
+      />
+    </>
   );
 }

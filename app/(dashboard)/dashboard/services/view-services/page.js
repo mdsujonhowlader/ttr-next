@@ -1,7 +1,7 @@
 import { getServices } from "@/actions/servicAction";
 import Image from "next/image";
 import Link from "next/link";
-import { Edit, Plus } from "lucide-react";
+import { Eye, Plus } from "lucide-react";
 import DeleteServiceButton from "./_components/DeleteServiceButton";
 
 
@@ -60,13 +60,13 @@ export default async function ServicesPage() {
                 </p>
                 <div className="flex gap-2">
                   <Link
-                    href={`/dashboard/services/edit-service/${service._id}`}
+                    href={`/services/${service.id}`}
                     className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors"
                   >
-                    <Edit className="w-4 h-4" />
-                    Edit
+                    <Eye className="w-4 h-4" />
+                    View
                   </Link>
-                  <DeleteServiceButton id={service._id} />
+                  <DeleteServiceButton id={service.id} />
                 </div>
               </div>
             </div>

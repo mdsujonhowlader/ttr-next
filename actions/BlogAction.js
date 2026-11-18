@@ -8,9 +8,23 @@ import {
 } from "@/utils/data-utils";
 import { blogSchema } from "@/validation/validationSchema";
 import { generateSlug } from "@/utils/slugUtils";
+import { revalidatePath } from "next/cache";
+import { isAdmin } from "@/lib/auth";
+import { unauthorized, failed } from "@/lib/action-result";
+import { isValidId } from "@/lib/validate-id";
 
 export async function createBlog(formData) {
-  const tags = JSON.parse(formData.get("tags") || "[]");
+  if (!(await isAdmin())) return unauthorized();
+
+  let tags;
+  try {
+    tags = JSON.parse(formData.get("tags") || "[]");
+  } catch {
+    return failed("Invalid tags format");
+  }
+  if (!Array.isArray(tags) || !tags.every((tag) => typeof tag === "string")) {
+    return failed("Invalid tags format");
+  }
 
   const data = {
     title: formData.get("title"),
@@ -33,10 +47,13 @@ export async function createBlog(formData) {
   try {
     await connectMongo();
     await blogModel.create(validation.data);
+    revalidatePath("/blogs");
+    revalidatePath("/");
+    revalidatePath("/dashboard/blogs/view-blogs");
     return { success: true, msg: "Blog Created Successfully" };
   } catch (err) {
     console.error("blog failed:", err);
-    return { success: false, msg: "Blog add failed" };
+    return failed("Blog add failed");
   }
 }
 
@@ -102,17 +119,24 @@ export async function getBlogBySlug(slug) {
     return { success: false, error: "Blog not found" };
   } catch (error) {
     console.error("MongoDB Error:", error);
-    return { success: false, error: error.message || "Something went wrong" };
+    return failed("Something went wrong");
   }
 }
 
 export async function deleteBlogById(id) {
+  if (!(await isAdmin())) return unauthorized();
+  if (!isValidId(id)) return failed("Invalid blog id");
+
   try {
     await connectMongo();
-    await blogModel.findByIdAndDelete(id);
+    const deleted = await blogModel.findByIdAndDelete(id);
+    if (!deleted) return failed("Blog not found");
+    revalidatePath("/blogs");
+    revalidatePath("/");
+    revalidatePath("/dashboard/blogs/view-blogs");
     return { success: true, msg: "Blog deleted successfully" };
   } catch (error) {
     console.error("MongoDB Error:", error);
-    return { success: false, error: error.message || "Something went wrong" };
+    return failed("Delete failed");
   }
 }

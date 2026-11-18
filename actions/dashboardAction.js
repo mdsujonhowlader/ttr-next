@@ -5,8 +5,20 @@ import projectModel from "@/model/project";
 import blogModel from "@/model/blogs";
 import imageModel from "@/model/image";
 import Visitor from "@/model/visitor";
+import { isAdmin } from "@/lib/auth";
+
+const EMPTY_STATS = {
+  services: 0,
+  projects: 0,
+  blogs: 0,
+  images: 0,
+  visitors: 0,
+  visitorsToday: 0,
+  visitorsWeek: 0,
+};
 
 export async function getDashboardStats() {
+  if (!(await isAdmin())) return EMPTY_STATS;
   try {
     await connectMongo();
 
@@ -37,6 +49,6 @@ export async function getDashboardStats() {
     };
   } catch (error) {
     console.error("Dashboard stats error:", error);
-    return { services: 0, projects: 0, blogs: 0, images: 0, visitors: 0, visitorsToday: 0, visitorsWeek: 0 };
+    return EMPTY_STATS;
   }
 }

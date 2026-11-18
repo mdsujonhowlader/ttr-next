@@ -2,10 +2,16 @@
 import connectMongo from "@/lib/mongoose";
 import "@/model/image";
 import serviceModel from "@/model/service";
-import { replaceMongoIdInArray } from "@/utils/data-utils";
+import { replaceMongoIdInArray, replaceMongoIdInObject } from "@/utils/data-utils";
 import { serviceSchema } from "@/validation/validationSchema";
 import { revalidatePath } from "next/cache";
+import { isAdmin } from "@/lib/auth";
+import { unauthorized, failed } from "@/lib/action-result";
+import { isValidId } from "@/lib/validate-id";
+
 export async function postServices(formData) {
+  if (!(await isAdmin())) return unauthorized();
+
   const data = {
     title: formData.get("title"),
     iconId: formData.get("iconId"),
@@ -28,10 +34,12 @@ export async function postServices(formData) {
 
     await serviceModel.create(validation.data);
     revalidatePath("/");
+    revalidatePath("/services");
+    revalidatePath("/dashboard/services/view-services");
     return { success: true, msg: "Services Created Successfully" };
   } catch (err) {
-    const msg = err.message;
-    return { success: false, msg };
+    console.error("Failed to create service:", err);
+    return failed("Failed to create service");
   }
 }
 
@@ -52,6 +60,7 @@ export async function getServices() {
 }
 
 export async function getServicesById(id) {
+  if (!isValidId(id)) return null;
   try {
     await connectMongo();
     const service = await serviceModel
@@ -59,21 +68,27 @@ export async function getServicesById(id) {
       .populate("iconId", "url")
       .populate("imageId", "url")
       .lean();
-    return service;
+    return service ? replaceMongoIdInObject(service) : null;
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return null;
   }
 }
 
 export async function deleteService(id) {
+  if (!(await isAdmin())) return unauthorized();
+  if (!isValidId(id)) return failed("Invalid service id");
+
   try {
     await connectMongo();
-    await serviceModel.findByIdAndDelete(id);
+    const deleted = await serviceModel.findByIdAndDelete(id);
+    if (!deleted) return failed("Service not found");
+    revalidatePath("/");
+    revalidatePath("/services");
     revalidatePath("/dashboard/services/view-services");
     return { success: true, msg: "Service deleted successfully" };
   } catch (error) {
-    console.log(error);
-    return { success: false, msg: error.message };
+    console.error("Failed to delete service:", error);
+    return failed("Delete failed");
   }
 }

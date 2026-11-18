@@ -1,6 +1,7 @@
 "use client";
+
 import { loginAdmin } from "@/actions/loginAction";
-import { Eye, EyeOff, LogIn, Mail, Lock } from "lucide-react";
+import { Eye, EyeOff, LogIn } from "lucide-react";
 import { Field, Input, Label } from "@headlessui/react";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -19,112 +20,105 @@ export default function LoginPage() {
       toast.error(res.error);
     } else {
       toast.success("Login successfully");
-      window.location.href = "/dashboard";
+      const requested = new URLSearchParams(window.location.search).get("redirect");
+      const destination =
+        requested && requested.startsWith("/dashboard")
+          ? requested
+          : "/dashboard";
+      window.location.href = destination;
     }
   }
 
   return (
-    <section className="min-h-screen flex items-center justify-center  px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-4">
-            <LogIn className="w-8 h-8 text-primary" />
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-            Welcome Back
-          </h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-2">
-            Sign in to access your dashboard
-          </p>
-        </div>
+    <section className="relative overflow-hidden">
+      <div className="pixel-field hero-pixels pointer-events-none absolute inset-0 opacity-50" />
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <Field className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Email Address
-              </Label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
-                </div>
+      <div className="site-container relative flex min-h-[70vh] items-center justify-center py-16">
+        <div className="w-full max-w-md">
+          <div className="mb-8 text-center">
+            <div className="mb-5 flex items-center justify-center gap-2">
+              <span className="size-1.5" style={{ background: "var(--primary)" }} />
+              <span className="label-mono">Protected area</span>
+            </div>
+            <h1
+              className="font-sans text-3xl font-semibold tracking-tight"
+              style={{ color: "var(--foreground)" }}
+            >
+              Admin sign in
+            </h1>
+            <p className="section-subtitle mx-auto text-center">
+              Sign in to access the dashboard.
+            </p>
+          </div>
+
+          <div className="panel p-6 sm:p-8">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <Field className="space-y-2">
+                <Label className="label-mono">Email address</Label>
                 <Input
                   name="email"
                   type="email"
                   placeholder="admin@example.com"
-                  className="block w-full pl-10 pr-3 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                  autoComplete="email"
+                  className="field-line"
                   required
                 />
-              </div>
-            </Field>
+              </Field>
 
-            <Field className="space-y-2">
-              <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Password
-              </Label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
+              <Field className="space-y-2">
+                <Label className="label-mono">Password</Label>
+                <div className="relative">
+                  <Input
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                    className="field-line pr-12"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute top-1/2 right-3 -translate-y-1/2"
+                    style={{ color: "var(--muted-foreground)" }}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="size-4" />
+                    ) : (
+                      <Eye className="size-4" />
+                    )}
+                  </button>
                 </div>
-                <Input
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  className="block w-full pl-10 pr-12 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" />
-                  ) : (
-                    <Eye className="h-5 w-5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" />
-                  )}
-                </button>
-              </div>
-            </Field>
+              </Field>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold transition-all duration-200 hover:shadow-lg hover:shadow-primary/25 disabled:opacity-70 disabled:cursor-not-allowed"
-            >
-              {loading ? (
-                <span className="flex items-center gap-2">
-                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                      fill="none"
-                    />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                    />
-                  </svg>
-                  Signing in...
-                </span>
-              ) : (
-                <>
-                  <LogIn className="w-5 h-5" />
-                  Sign In
-                </>
-              )}
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn-brand w-full disabled:opacity-60"
+              >
+                {loading ? (
+                  <>
+                    <span className="size-3 animate-spin border border-current border-t-transparent" />
+                    Signing in...
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="size-3.5" />
+                    Sign in
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+
+          <p
+            className="mt-6 text-center font-mono text-[11px]"
+            style={{ color: "var(--muted-foreground)" }}
+          >
+            Authorized access only.
+          </p>
         </div>
-
-        <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
-          Protected area. Authorized access only.
-        </p>
       </div>
     </section>
   );

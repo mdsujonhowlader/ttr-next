@@ -1,153 +1,141 @@
 "use client";
-import { cn } from "@/lib/utils";
-import { Button } from "@headlessui/react";
+
 import { motion } from "motion/react";
+import { ArrowUpRight, Check } from "lucide-react";
 import Link from "next/link";
 
-const businesses = [
-  {
-    id: 1,
-    businessName: "Corporate",
-    color: "rose",
-  },
-  {
-    id: 2,
-    businessName: "POS System",
-    color: "blue",
-  },
-  {
-    id: 3,
-    businessName: "Education",
-    color: "orange",
-  },
-  {
-    id: 4,
-    businessName: "Real Estate",
-    color: "purple",
-  },
-  {
-    id: 5,
-    businessName: "Ecommerce",
-    color: "emerald",
-  },
-  {
-    id: 6,
-    businessName: "CMS System",
-    color: "whtie",
-  },
+const fade = {
+  initial: { opacity: 0, y: 12 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.5, ease: "easeOut" },
+};
+
+const lines = [
+  "$ whoami",
+  "the tech resolver — digital product studio",
+  "$ status",
+  "design, engineering, growth systems",
+  "$ uptime",
+  "always on. always shipping.",
 ];
 
-const styleMap = {
-  rose: "dark:bg-rose-900/20 border-rose-400",
-  blue: "dark:bg-blue-900/20 border-blue-400",
-  orange: "dark:bg-orange-900/20 border-orange-400",
-  purple: "dark:bg-purple-900/20 border-purple-400",
-  emerald: "dark:bg-emerald-900/20 border-emerald-400",
-  white: "dark:bg-white border-white",
-};
-
-const textColorStyle = {
-  rose: "text-rose-400",
-  blue: "text-blue-400",
-  orange: "text-orange-400",
-  purple: "text-purple-400",
-  emerald: "text-emerald-400",
-  white: "text-white",
-};
-
-export default function HeroSection({ appearances }) {
-  const appearanceMap = Object.fromEntries(
-    appearances.map((item) => [item.type, item.value])
-  );
+export default function HeroSection() {
   return (
-    <section className="flex flex-col justify-center items-center space-y-8 md:space-y-8">
-      <motion.div
-        initial={{ opacity: 0, translateY: 10 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
-        className="dark:bg-primary/50  bg-zinc-100 border border-zinc-200 dark:border-primary/80 px-4 py-1 rounded-full"
-      >
-        <h4 className="text-sm md:text-md dark:text-white text-black font-medium">
-          <span>⚡</span>
-          Welcome to Tech Resoolver{" "}
-          <span className="ml-2 font-bold" aria-hidden="true">
-            &rarr;
-          </span>
-        </h4>
-      </motion.div>
+    <section
+      className="relative -mt-px overflow-hidden border-b"
+      style={{ borderColor: "var(--border)" }}
+    >
+      <div className="pixel-field hero-pixels pointer-events-none absolute inset-0" />
 
-      <motion.h1
-        initial={{ opacity: 0, translateY: 20 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
-        className=" font-black text-4xl tracking-tight md:text-6xl leading-normal  text-center"
-      >
-        {/* className="bg-gradient-to-r from-emerald-800 via-emerald-600/80 to-emerald-400/60 bg-clip-text text-transparent" */}
-        <span>Today Started Journey</span>{" "}
-        <span style={{ color: appearanceMap?.primaryColor || "red" }}>
-          with us
-        </span>
-      </motion.h1>
-      <motion.div
-        initial={{ opacity: 0, translateY: 30 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
-        className="grid grid-cols-3 overflow-x-auto md:grid-cols-6 justify-items-center items-center gap-x-2 gap-y-2 sm:gap-x-2 "
-      >
-        {businesses.map((business) => (
-          <div
-            key={business.id}
-            className={cn(
-              "text-center rounded-full border-2  px-4 py-2",
-              styleMap[business.color]
-            )}
-          >
-            <h5
-              className={cn(
-                "font-semibold text-xs tracking-tight",
-                textColorStyle[business.color]
-              )}
-            >
-              {business.businessName}
-            </h5>
+      <div className="site-container relative py-14 sm:py-20">
+        <motion.div className="text-center" {...fade}>
+          <div className="mb-5 flex items-center justify-center gap-2">
+            <span className="size-1.5" style={{ background: "var(--primary)" }} />
+            <span className="label-mono">The digital product studio</span>
           </div>
-        ))}
-      </motion.div>
-      <motion.p
-        initial={{ opacity: 0, translateY: 40 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
-        className="text-lg md:text-md w-8/9 md:w-3/4 leading-relaxed text-center text-secondary"
-      >
-        We’re a full-service web and digital agency helping businesses grow
-        through custom websites, marketing, and tech automation.
-      </motion.p>
-      <motion.div
-        initial={{ opacity: 0, translateY: 50 }}
-        whileInView={{ opacity: 1, translateY: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
-        className="flex flex-col md:flex-row justify-center items-center gap-6 w-full"
-      >
-        <Link
-          href="/contacts"
-          className="bg-button w-full inline-flex  justify-center items-center md:w-auto transition-all duration-300 text-center font-semibold text-white px-5 py-2 md:px-4 md:py-2 rounded-lg hover:bg-button/90 cursor-pointer  "
-        >
-          Get Free Consultancy
-        </Link>
-        {/* style={{ color: appearanceMap?.secondaryColor || "red" }} */}
-        <Button
-          className={cn(
-            "w-full md:w-auto transition-all  duration-300 font-semibold text-black  bg-white shadow hover:text-white px-5 py-2 md:px-4 md:py-2 rounded-lg border-button cursor-pointer hover:bg-button"
-          )}
-        >
-          See running projects
-        </Button>
-      </motion.div>
+
+          <h1
+            className="banded-text font-sans text-[clamp(2.8rem,11vw,7.5rem)] leading-[0.86] font-black tracking-[-0.06em] uppercase"
+          >
+            tech
+            <br />
+            resolver
+          </h1>
+
+          <p
+            className="mx-auto mt-6 max-w-xl font-mono text-sm leading-6"
+            style={{ color: "var(--muted-foreground)" }}
+          >
+            Beautiful software, considered design, and systems that scale.
+            Built for businesses who refuse to blend in.
+          </p>
+        </motion.div>
+
+        <div className="mt-14 grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-start lg:gap-20">
+          <motion.div {...fade} transition={{ duration: 0.5, delay: 0.1 }}>
+            <span
+              className="block font-sans text-6xl leading-none font-bold"
+              style={{ color: "var(--primary)" }}
+              aria-hidden="true"
+            >
+              “
+            </span>
+            <h2 className="section-title mt-2 text-balance">
+              We can design it. We can build it. We can scale it.
+            </h2>
+            <p
+              className="mt-5 max-w-xl font-mono text-sm leading-7"
+              style={{ color: "var(--muted-foreground)" }}
+            >
+              From the first sketch to production and beyond — one senior team,
+              one clear process, no handoffs. Strategy, design and engineering
+              in the same room.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/contacts" className="btn-brand">
+                Start a project
+                <ArrowUpRight className="size-3.5" />
+              </Link>
+              <Link href="/projects" className="btn-ghost">
+                See our work
+              </Link>
+            </div>
+
+            <div
+              className="mt-10 grid grid-cols-3 border-t pt-5"
+              style={{ borderColor: "var(--border)" }}
+            >
+              {[
+                { value: "50+", label: "Products shipped" },
+                { value: "8 yrs", label: "Building" },
+                { value: "24/7", label: "Support" },
+              ].map((stat) => (
+                <div key={stat.label}>
+                  <p className="font-sans text-xl font-semibold" style={{ color: "var(--foreground)" }}>
+                    {stat.value}
+                  </p>
+                  <p className="label-mono mt-1">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          <motion.div
+            {...fade}
+            transition={{ duration: 0.5, delay: 0.18 }}
+            className="panel font-mono text-xs leading-7"
+            style={{ color: "var(--muted-foreground)" }}
+          >
+            <div
+              className="mb-4 flex items-center gap-2 border-b pb-3"
+              style={{ borderColor: "var(--border)" }}
+            >
+              <span className="size-2" style={{ background: "var(--field-dim)" }} />
+              <span className="size-2" style={{ background: "var(--field-mid)" }} />
+              <span className="size-2" style={{ background: "var(--primary)" }} />
+              <span className="ml-2 label-mono">~/studio</span>
+            </div>
+            {lines.map((line, i) => (
+              <p key={line} className="flex gap-2">
+                <span style={{ color: i % 2 === 0 ? "var(--primary)" : "var(--field-crest)" }}>
+                  {i % 2 === 0 ? "›" : " "}
+                </span>
+                <span>{line}</span>
+              </p>
+            ))}
+            <div className="mt-5 space-y-2">
+              {["Design systems", "Web applications", "Growth platforms"].map((item) => (
+                <div key={item} className="flex items-center gap-2">
+                  <Check className="size-3.5" style={{ color: "var(--primary)" }} />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </div>
     </section>
   );
 }

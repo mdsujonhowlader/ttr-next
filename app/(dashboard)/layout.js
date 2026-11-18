@@ -1,4 +1,7 @@
 import { ToastAlertProvider } from "@/context";
+import { Toaster } from "react-hot-toast";
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/auth";
 import { Jost } from "next/font/google";
 import "../globals.css";
 import Header from "./_components/Header";
@@ -15,7 +18,10 @@ export const metadata = {
   description: "Lets make wolrd Better",
 };
 
-export default function DashboardRootLayout({ children }) {
+export default async function DashboardRootLayout({ children }) {
+  const session = await getAdminSession();
+  if (!session) redirect("/login");
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -28,6 +34,7 @@ export default function DashboardRootLayout({ children }) {
               <Header />
               <main className="p-6">
                 <ToastAlertProvider position="bottom-right" />
+                <Toaster position="bottom-right" />
                 {children}
               </main>
             </div>

@@ -1,47 +1,47 @@
 "use client";
 
 import { motion } from "motion/react";
-import Image from "next/image";
-import { ArrowRight } from "lucide-react";
 
 export default function BlogHeroSection() {
   return (
-    <section className="py-16 px-4">
-      <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <motion.div
-            initial={{ opacity: 0, translateY: 40 }}
-            whileInView={{ opacity: 1, translateY: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="space-y-4"
+    <section className="relative overflow-hidden border-b" style={{ borderColor: "var(--border)" }}>
+      <div className="pixel-field hero-pixels pointer-events-none absolute inset-0 opacity-70" />
+
+      <div className="site-container relative py-14 sm:py-20">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="max-w-3xl"
+        >
+          <div className="mb-5 flex items-center gap-2">
+            <span className="size-1.5" style={{ background: "var(--primary)" }} />
+            <span className="label-mono">03 / Field notes</span>
+          </div>
+
+          <h1
+            className="font-sans text-[clamp(2.5rem,8vw,4.75rem)] leading-[0.96] font-semibold tracking-[-0.05em] text-balance"
+            style={{ color: "var(--foreground)" }}
           >
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight text-foreground">
-              Our <span className="text-primary">Blog</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Insights, tutorials, and latest tech trends from The Tech Resolver team.
-            </p>
-            <button className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:opacity-90 transition-opacity">
-              Read More <ArrowRight className="w-4 h-4" />
-            </button>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex justify-center"
+            Notes from
+            <br />
+            <span className="banded-text">the workshop.</span>
+          </h1>
+
+          <p className="section-subtitle max-w-2xl text-pretty">
+            Insights, tutorials and latest tech trends from the team at The Tech
+            Resolver. Written while we build.
+          </p>
+
+          <div
+            className="mt-10 inline-flex items-center gap-3 border px-4 py-3 font-mono text-xs"
+            style={{ borderColor: "var(--border)" }}
           >
-            <Image
-              src="/Dashboard-bro.svg"
-              alt="Blog Illustration"
-              width={450}
-              height={350}
-              className="object-contain"
-            />
-          </motion.div>
-        </div>
+            <span className="blink-soft size-1.5" style={{ background: "var(--primary)" }} />
+            <span style={{ color: "var(--muted-foreground)" }}>$ feed --latest</span>
+            <span style={{ color: "var(--foreground)" }}>publishing weekly</span>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

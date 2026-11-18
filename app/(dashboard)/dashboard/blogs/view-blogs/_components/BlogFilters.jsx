@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { Search, Filter, SortAsc, SortDesc, X, Calendar } from "lucide-react";
 import { Button } from "@headlessui/react";
 import Image from "next/image";
@@ -8,7 +8,6 @@ import Link from "next/link";
 import DeleteBlogButton from "./DeleteBlogButton";
 
 export default function BlogFilters({ initialBlogs }) {
-  const [blogs, setBlogs] = useState(initialBlogs || []);
   const [search, setSearch] = useState("");
   const [selectedTag, setSelectedTag] = useState("");
   const [sortBy, setSortBy] = useState("newest");
@@ -18,8 +17,8 @@ export default function BlogFilters({ initialBlogs }) {
 
   const allTags = [...new Set(initialBlogs.flatMap((b) => b.tags || []))];
 
-  useEffect(() => {
-    let filtered = [...initialBlogs];
+  const blogs = useMemo(() => {
+    let filtered = [...(initialBlogs || [])];
 
     if (search) {
       const s = search.toLowerCase();
@@ -56,7 +55,7 @@ export default function BlogFilters({ initialBlogs }) {
       filtered.sort((a, b) => b.title.localeCompare(a.title));
     }
 
-    setBlogs(filtered);
+    return filtered;
   }, [search, selectedTag, sortBy, dateFrom, dateTo, initialBlogs]);
 
   function clearFilters() {
@@ -227,10 +226,10 @@ export default function BlogFilters({ initialBlogs }) {
                 </div>
                 <div className="flex gap-2">
                   <Link
-                    href={`/dashboard/blogs/${blog.slug}`}
+                    href={`/blogs/${blog.slug}`}
                     className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors"
                   >
-                    Edit
+                    View
                   </Link>
                   <DeleteBlogButton id={blog._id} />
                 </div>

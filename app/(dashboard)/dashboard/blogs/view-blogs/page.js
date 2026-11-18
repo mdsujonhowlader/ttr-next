@@ -5,7 +5,7 @@ import BlogFilters from "./_components/BlogFilters";
 
 function serializeBlogs(blogs) {
   return blogs.map((blog) => ({
-    _id: blog._id?.toString(),
+    _id: blog.id?.toString(),
     title: blog.title,
     slug: blog.slug,
     blogshortdesc: blog.blogshortdesc,

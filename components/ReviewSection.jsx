@@ -1,18 +1,22 @@
 "use client";
+
 import Image from "next/image";
+import { Star } from "lucide-react";
 import "swiper/css";
 import { Autoplay } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
+
+import SectionHeading from "@/components/site/SectionHeading";
 
 const client = [
   {
     id: 1,
     name: "John Anderson",
-    designation: "CEO ",
+    designation: "CEO",
     company: "BrightWave Solutions",
     src: "/review/jhon.jpg",
     reviewDes:
-      "Working with The Tech Resolver has been an outstanding experience. Their team is highly professional and always delivers projects on time. From website design to functionality, their expertise is clearly visible. Thank you for your excellent service!",
+      "Working with The Tech Resolver has been an outstanding experience. Their team is highly professional and always delivers projects on time.",
   },
   {
     id: 2,
@@ -21,82 +25,87 @@ const client = [
     company: "GreenLeaf Enterprises",
     src: "/review/icon.webp",
     reviewDes:
-      "The Tech Resolver created a modern, fast-loading website for our business that significantly enhanced our online presence. Their support service is excellent, providing quick assistance whenever needed.",
+      "They created a modern, fast-loading website that significantly enhanced our online presence. Their support is excellent.",
   },
   {
     id: 3,
     name: "David Kim",
-    designation: "CTO ",
+    designation: "CTO",
     company: "NextGen Innovations",
     src: "/review/david.jpg",
     reviewDes:
-      "Prompt communication, reliability, and exceptional service are what make The Tech Resolver stand out. Their work quality exceeded our expectations. I look forward to collaborating with them again in the future.",
+      "Prompt communication, reliability, and exceptional service are what make The Tech Resolver stand out. Quality exceeded our expectations.",
   },
   {
     id: 4,
     name: "Samantha Patel",
-    designation: "Head of Digital Marketing",
+    designation: "Head of Digital",
     company: "UrbanX Corp",
     src: "/review/samanta.jpg",
     reviewDes:
-      "Choosing The Tech Resolver for our digital marketing campaign and website development was the right decision. They completed the project on time and within budget. I highly recommend their services",
+      "Choosing them for our campaign and website development was the right decision. Delivered on time and within budget.",
   },
 ];
 
 export default function ReviewSection() {
   return (
-    <section className="flex flex-col justify-center items-center mb-20 px-4">
-      {/* Header */}
-      <div className="space-y-3 max-w-3xl">
-        <h1 className="text-4xl font-bold text-center">What our Clients Say</h1>
-        <p className="text-pretty tracking-tight text-base text-gray-500 text-center">
-          Our honorable clients reviewed our work. Read this before placing your
-          order.
-        </p>
-      </div>
+    <section className="section-block">
+      <div className="site-container">
+        <SectionHeading
+          eyebrow="03 / Client stories"
+          title="What our clients say"
+          description="Real feedback from the teams we've built with — before you start your next project."
+        />
 
-      {/* Swiper Slider */}
-      <Swiper
-        slidesPerView={1}
-        spaceBetween={20}
-        loop={true}
-        autoplay={{ delay: 4000, disableOnInteraction: false }}
-        breakpoints={{
-          768: {
-            slidesPerView: 3,
-          },
-        }}
-        modules={[Autoplay]}
-        className="w-full max-w-6xl my-8"
-      >
-        {client.map((clientData) => (
-          <SwiperSlide key={clientData.id}>
-            <div className="bg-white border border-gray-100 shadow-xs  p-5 rounded-lg h-full space-y-4 dark:bg-black dark:border-gray-800">
-              <div className="flex items-center space-x-3">
-                <Image
-                  src={clientData.src}
-                  alt="reviewer"
-                  width={40}
-                  height={40}
-                  className="w-10 h-10 object-cover rounded-full"
-                />
-                <div className="flex flex-col">
-                  <h4 className="text-sm font-medium">{clientData.name}</h4>
-                  <p className="text-xs text-gray-500">
-                    {clientData.designation}
-                  </p>
+        <Swiper
+          slidesPerView={1}
+          spaceBetween={16}
+          loop
+          autoplay={{ delay: 4500, disableOnInteraction: false }}
+          breakpoints={{ 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }}
+          modules={[Autoplay]}
+          className="mt-10 w-full"
+        >
+          {client.map((person) => (
+            <SwiperSlide key={person.id} className="h-auto">
+              <figure className="flex h-full flex-col border p-5" style={{ borderColor: "var(--border)" }}>
+                <div className="flex gap-1" style={{ color: "var(--field-mid)" }}>
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="size-3 fill-current" />
+                  ))}
                 </div>
-              </div>
-              <div className="text-sm text-gray-700 dark:text-gray-300 italic line-clamp-3">
-                “{clientData.reviewDes}”
-              </div>
-              <p className="text-sm text-primary font-semibold">
-                {clientData.company}
-              </p>
-            </div>
-          </SwiperSlide>
-        ))}
-      </Swiper>
+                <blockquote
+                  className="mt-5 flex-1 font-mono text-xs leading-6"
+                  style={{ color: "var(--muted-foreground)" }}
+                >
+                  “{person.reviewDes}”
+                </blockquote>
+                <figcaption
+                  className="mt-6 flex items-center gap-3 border-t pt-4"
+                  style={{ borderColor: "var(--border)" }}
+                >
+                  <Image
+                    src={person.src}
+                    alt={person.name}
+                    width={36}
+                    height={36}
+                    className="size-9 border object-cover"
+                    style={{ borderColor: "var(--border)" }}
+                  />
+                  <div>
+                    <p className="font-sans text-sm font-medium" style={{ color: "var(--foreground)" }}>
+                      {person.name}
+                    </p>
+                    <p className="font-mono text-[10px]" style={{ color: "var(--muted-foreground)" }}>
+                      {person.designation} · {person.company}
+                    </p>
+                  </div>
+                </figcaption>
+              </figure>
+            </SwiperSlide>
+          ))}
+        </Swiper>
+      </div>
     </section>
   );
 }

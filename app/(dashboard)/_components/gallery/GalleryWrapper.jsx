@@ -2,21 +2,18 @@
 
 import { getImages } from "@/actions/galleryAction";
 import { Button } from "@headlessui/react";
-import { useEffect, useState, useMemo } from "react";
-import FullscreenLoader from "../ui-common/FullscreenLoader";
+import { useState, useMemo } from "react";
 import Gallery from "./Gallery";
 import UploadButton from "./UploadButton";
 import { Search, Filter, Grid3X3, LayoutGrid } from "lucide-react";
 
-export default function GalleryWrapper() {
-  const [images, setImages] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function GalleryWrapper({ initialImages = [] }) {
+  const [images, setImages] = useState(initialImages);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [viewMode, setViewMode] = useState("grid");
 
-  async function fetchImages() {
-    setLoading(true);
+  async function refreshImages() {
     const fetchedImages = await getImages();
     const serialized = (fetchedImages || []).map((img) => ({
       _id: img._id?.toString(),
@@ -30,15 +27,6 @@ export default function GalleryWrapper() {
     }));
     
     setImages(serialized);
-    setLoading(false);
-  }
-
-  useEffect(() => {
-    fetchImages();
-  }, []);
-
-  function handleUploadSuccess() {
-    fetchImages();
   }
 
   const filteredImages = useMemo(() => {
@@ -64,10 +52,6 @@ export default function GalleryWrapper() {
     return filtered;
   }, [images, search, sortBy]);
 
-  if (loading) {
-    return <FullscreenLoader />;
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -79,7 +63,7 @@ export default function GalleryWrapper() {
             {images.length} file{images.length !== 1 ? "s" : ""} uploaded
           </p>
         </div>
-        <UploadButton onUploadSuccess={handleUploadSuccess} />
+        <UploadButton onUploadSuccess={refreshImages} />
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4">
@@ -121,7 +105,7 @@ export default function GalleryWrapper() {
         </div>
       </div>
 
-      <Gallery images={filteredImages} viewMode={viewMode} onRefresh={fetchImages} />
+      <Gallery images={filteredImages} viewMode={viewMode} onRefresh={refreshImages} />
     </div>
   );
 }

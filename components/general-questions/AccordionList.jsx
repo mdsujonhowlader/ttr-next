@@ -1,32 +1,40 @@
 "use client";
-import AccordionItem from "@/components/general-questions/AccordionItem";
+
 import { useState } from "react";
 
-export default function AccordionList({ question }) {
+import AccordionItem from "@/components/general-questions/AccordionItem";
+import SectionHeading from "@/components/site/SectionHeading";
+
+export default function AccordionList({ question = [] }) {
   const [openAcc, setOpenAcc] = useState(null);
 
-  const toggle = (quesId) => {
-    setOpenAcc(openAcc === quesId ? null : quesId);
-  };
+  const toggle = (id) => setOpenAcc(openAcc === id ? null : id);
+
   return (
-    <>
-      <div className="max-w-5xl m-auto mb-20">
-        <h3 className="my-10  text-center tracking-tight text-5xl font-bold ">
-          Frequently Asked Question
-        </h3>
-        {question.length > 0 ? (
-          question.map((ques) => (
-            <AccordionItem
-              onToggle={() => toggle(ques.id)}
-              key={ques.id}
-              ques={ques}
-              openAcc={openAcc}
-            />
-          ))
-        ) : (
-          <p>There is no FAqs</p>
-        )}
+    <section className="section-block">
+      <div className="site-container">
+        <SectionHeading
+          eyebrow="06 / FAQ"
+          title="Frequently asked questions"
+          description="A few things teams usually ask before we start working together."
+        />
+
+        <div className="mx-auto mt-10 max-w-3xl border-t" style={{ borderColor: "var(--border)" }}>
+          {question.length > 0 ? (
+            question.map((item, index) => (
+              <AccordionItem
+                key={item.id}
+                onToggle={() => toggle(item.id)}
+                ques={item}
+                index={index + 1}
+                isOpen={openAcc === item.id}
+              />
+            ))
+          ) : (
+            <p className="section-subtitle py-8">No questions yet.</p>
+          )}
+        </div>
       </div>
-    </>
+    </section>
   );
 }

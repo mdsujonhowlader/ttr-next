@@ -5,6 +5,8 @@ const AppearanceSchema = new Schema(
     type: {
       type: String,
       required: true,
+      unique: true,
+      trim: true,
     },
     value: {
       type: String,

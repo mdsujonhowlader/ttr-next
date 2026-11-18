@@ -1,59 +1,52 @@
 import Image from "next/image";
+
 const logos = [
   "/company/gmg.png",
   "/company/omnigo.png",
   "/company/smarterservices.png",
   "/company/omnigo.png",
   "/company/smarterservices.png",
-  "/company/smarterservices.png",
+  "/company/gmg.png",
   "/company/smarterservices.png",
 ];
+
+function LogoRow({ hidden = false }) {
+  return (
+    <div
+      className={`flex shrink-0 items-center gap-10 pr-10 ${hidden ? "" : "animate-loop-scroll"}`}
+      aria-hidden={hidden || undefined}
+    >
+      {logos.map((src, i) => (
+        <div
+          key={`${src}-${i}`}
+          className="flex h-14 w-36 shrink-0 items-center justify-center border px-4"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <Image
+            src={src}
+            width={400}
+            height={200}
+            alt="Client logo"
+            className="max-h-8 w-28 object-contain opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0 dark:invert"
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function BrandCompany() {
   return (
-    <section className="mb-20">
-      <h2 className="tracking-tight text-5xl text-center text-green-400 font-bold my-6">
-        Who Trust us
-      </h2>
-      <p className="text-base  text-gray-400 mb-4 text-left  md:text-center">
-        From startups to established companies — our clients trust us to bring
-        their digital visions to life.
-      </p>
-      <div className=" flex overflow-hidden  space-x-16 [mask-image:linear-gradient(to_left,transparent,black_25%,black_85%,transparent)]">
-        <div className="md:my-4 animate-loop-scroll flex items-center  space-x-16 min-w-0">
-          {logos.map((src, i) => (
-            <div
-              key={i}
-              className="bg-white  dark:border-gray-800 border-1 border-gray-100 shadow-sm fill-white px-3 rounded-lg self-center py-1 flex-shrink-0"
-            >
-              <Image
-                src={src}
-                width={2000}
-                height={1000}
-                className="w-44 "
-                alt="company"
-              />
-            </div>
-          ))}
+    <section className="section-block">
+      <div className="site-container">
+        <div className="mb-8 flex items-center gap-2">
+          <span className="size-1.5" style={{ background: "var(--primary)" }} />
+          <span className="label-mono">Trusted by teams that ship</span>
         </div>
-        <div
-          className="md:my-4 flex items-center space-x-16 min-w-0 opacity-0"
-          aria-hidden="true"
-        >
-          {logos.map((src, i) => (
-            <div
-              key={i}
-              className="bg-white fill-white  px-3 rounded-lg self-center py-1 flex-shrink-0"
-            >
-              <Image
-                src={src}
-                width={2000}
-                height={1000}
-                className="w-44 object-contain"
-                alt="company"
-              />
-            </div>
-          ))}
-        </div>
+      </div>
+      <div className="flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+        <LogoRow />
+        <LogoRow hidden />
       </div>
     </section>
   );

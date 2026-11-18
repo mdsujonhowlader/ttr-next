@@ -2,95 +2,114 @@
 
 import connectMongo from "@/lib/mongoose";
 import Admin from "@/model/admin";
+import Session from "@/model/session";
 import { cookies } from "next/headers";
+import { randomUUID } from "node:crypto";
+import {
+  createSessionToken,
+  SESSION_COOKIE,
+  SESSION_TTL_SECONDS,
+} from "@/lib/session-token";
+import { getRequestIp, hashSessionId, revokeCurrentSession } from "@/lib/auth";
+import { failed } from "@/lib/action-result";
+import { loginSchema } from "@/validation/validationSchema";
 
-const LOGIN_COOLDOWN_MS = 1000;
 const MAX_ATTEMPTS = 5;
-const COOLDOWN_WINDOW_MS = 15 * 60 * 1000;
+const BASE_COOLDOWN_MS = 1000;
+const MAX_COOLDOWN_MS = 15 * 60 * 1000;
+const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 
+// NOTE: process-local only. Replace with a shared store (Redis / Mongo) when
+// running on multiple serverless instances.
 const attemptStore = new Map();
-
-function getClientIp() {
-  return "global";
-}
 
 function checkRateLimit(identifier) {
   const now = Date.now();
   const record = attemptStore.get(identifier);
 
-  if (!record) {
-    attemptStore.set(identifier, { count: 1, firstAttempt: now, lockedUntil: null });
-    return { allowed: true };
+  if (!record || now - record.firstAttempt > ATTEMPT_WINDOW_MS) {
+    attemptStore.set(identifier, { count: 0, firstAttempt: now, lockedUntil: 0 });
   }
 
-  if (record.lockedUntil && now < record.lockedUntil) {
-    const remaining = Math.ceil((record.lockedUntil - now) / 1000);
-    return { allowed: false, retryAfter: remaining };
+  const current = attemptStore.get(identifier);
+  if (current.lockedUntil > now) {
+    return {
+      allowed: false,
+      retryAfter: Math.ceil((current.lockedUntil - now) / 1000),
+    };
+  }
+  current.lockedUntil = 0;
+
+  if (current.count >= MAX_ATTEMPTS) {
+    const delay = Math.min(
+      BASE_COOLDOWN_MS * 2 ** (current.count - MAX_ATTEMPTS),
+      MAX_COOLDOWN_MS
+    );
+    current.lockedUntil = now + delay;
+    return { allowed: false, retryAfter: Math.ceil(delay / 1000) };
   }
 
-  if (now - record.firstAttempt > COOLDOWN_WINDOW_MS) {
-    attemptStore.set(identifier, { count: 1, firstAttempt: now, lockedUntil: null });
-    return { allowed: true };
-  }
-
-  if (record.count >= MAX_ATTEMPTS) {
-    record.lockedUntil = now + LOGIN_COOLDOWN_MS * Math.pow(2, record.count - MAX_ATTEMPTS);
-    return { allowed: false, retryAfter: Math.ceil(LOGIN_COOLDOWN_MS / 1000) };
-  }
-
-  record.count += 1;
+  current.count += 1;
   return { allowed: true };
 }
 
-export async function loginAdmin(formData) {
-  const email = formData.get("email");
-  const password = formData.get("password");
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
-  if (!email || !password) {
-    return { success: false, error: "Email and password are required" };
+export async function loginAdmin(formData) {
+  const validation = loginSchema.safeParse({
+    email: formData.get("email"),
+    password: formData.get("password"),
+  });
+  if (!validation.success) {
+    return failed("Please enter a valid email and password");
   }
 
-  const ip = getClientIp();
+  const ip = await getRequestIp();
   const rateCheck = checkRateLimit(ip);
-
   if (!rateCheck.allowed) {
-    return { success: false, error: `Too many attempts. Try again in ${rateCheck.retryAfter} seconds.` };
+    return failed(`Too many attempts. Try again in ${rateCheck.retryAfter} seconds.`);
   }
 
   try {
     await connectMongo();
-    const admin = await Admin.findOne({ email });
+    const email = validation.data.email.trim();
+    const admin = await Admin.findOne({
+      email: { $regex: `^${escapeRegExp(email)}$`, $options: "i" },
+    }).select("+password");
 
-    if (!admin) {
-      return { success: false, error: "Invalid email or password" };
-    }
-
-    const valid = await admin.comparePassword(password);
-
-    if (!valid) {
-      return { success: false, error: "Invalid email or password" };
+    if (!admin || !(await admin.comparePassword(validation.data.password))) {
+      return failed("Invalid email or password");
     }
 
     attemptStore.delete(ip);
 
-    const cookieStore = await cookies();
-    cookieStore.set("admin-auth", "true", {
+    const sid = randomUUID();
+    await Session.create({
+      userId: admin._id,
+      tokenHash: hashSessionId(sid),
+      expiresAt: new Date(Date.now() + SESSION_TTL_SECONDS * 1000),
+    });
+
+    const token = await createSessionToken({ adminId: admin._id.toString(), sid });
+    (await cookies()).set(SESSION_COOKIE, token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24,
+      maxAge: SESSION_TTL_SECONDS,
     });
 
     return { success: true };
   } catch (error) {
     console.error("Login action failed:", error);
-    return { success: false, error: "An unexpected error occurred." };
+    return failed("An unexpected error occurred.");
   }
 }
 
 export async function logoutAdmin() {
-  const cookieStore = await cookies();
-  cookieStore.delete("admin-auth");
+  await revokeCurrentSession();
+  (await cookies()).delete(SESSION_COOKIE);
   return { success: true };
 }
