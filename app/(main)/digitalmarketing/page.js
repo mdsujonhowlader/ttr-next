@@ -141,6 +141,9 @@ export default function DigitalMarketingPage() {
               src="/digitalmarketing.jpg"
               alt="Digital marketing and analytics strategy session"
               fill
+              priority
+              fetchPriority="high"
+              sizes="(max-width: 768px) 100vw, 480px"
               className="object-cover"
             />
             <div

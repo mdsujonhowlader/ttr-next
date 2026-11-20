@@ -40,7 +40,7 @@ const steps = [
 
 export default function HowWeShip() {
   return (
-    <section className="section-block">
+    <section className="section-block cv-auto-section">
       <div className="site-container">
         <SectionHeading
           eyebrow="04 / Engineering standard"

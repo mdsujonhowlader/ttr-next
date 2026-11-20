@@ -113,6 +113,8 @@ export default function SingleBlogContent({ blog }) {
                   alt={blog.title}
                   fill
                   priority
+                  fetchPriority="high"
+                  sizes="(max-width: 768px) 100vw, 780px"
                   className="object-cover"
                 />
               </div>

@@ -37,7 +37,7 @@ export default function SmallContactSection() {
   }
 
   return (
-    <section className="section-block">
+    <section className="section-block cv-auto-section">
       <div className="site-container">
         <SectionHeading
           eyebrow="07 / Start a project"

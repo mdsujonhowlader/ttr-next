@@ -1,7 +1,6 @@
 "use client";
 
 import HeroTechBar from "@/components/site/HeroTechBar";
-import HeroThreeCanvas from "@/components/site/HeroThreeCanvas";
 import HeroWorkbench from "@/components/site/HeroWorkbench";
 import gsap from "gsap";
 import {
@@ -13,8 +12,15 @@ import {
   Cpu,
   ShieldCheck,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+
+// Dynamically load the Three.js WebGL canvas off the critical LCP path
+const HeroThreeCanvas = dynamic(
+  () => import("@/components/site/HeroThreeCanvas"),
+  { ssr: false }
+);
 
 const guarantees = [
   "Dedicated senior software engineers",
@@ -31,6 +37,7 @@ function openCommandPalette() {
 export default function HeroSection() {
   const stageRef = useRef(null);
   const rectRef = useRef(null);
+  const rafRef = useRef(0);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -40,10 +47,14 @@ export default function HeroSection() {
       rectRef.current = el.getBoundingClientRect();
     });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+    };
   }, []);
 
-  // GSAP precision timeline entrance choreography
+  // GSAP precision timeline entrance choreography — keeps LCP text visible (opacity: 1)
+  // on initial SSR paint so LCP records immediately without waiting for JS hydration.
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -55,37 +66,31 @@ export default function HeroSection() {
 
       tl.fromTo(
         "[data-hero-badge]",
-        { y: 16, opacity: 0, scale: 0.96 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.65 }
+        { y: 10 },
+        { y: 0, duration: 0.5 }
       )
         .fromTo(
           "[data-hero-word]",
-          { y: 28, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.75, stagger: 0.09 },
+          { y: 14 },
+          { y: 0, duration: 0.6, stagger: 0.06 },
           "-=0.4"
         )
         .fromTo(
           "[data-hero-sub]",
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.65 },
+          { y: 12 },
+          { y: 0, duration: 0.55 },
           "-=0.45"
         )
         .fromTo(
           "[data-hero-cta]",
-          { y: 16, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6 },
+          { y: 12 },
+          { y: 0, duration: 0.5 },
           "-=0.45"
         )
         .fromTo(
-          "[data-hero-guarantees]",
-          { y: 12, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.55 },
-          "-=0.4"
-        )
-        .fromTo(
           "[data-hero-workbench]",
-          { y: 26, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.85 },
+          { y: 18 },
+          { y: 0, duration: 0.7 },
           "-=0.35"
         );
     }, stageRef);
@@ -95,13 +100,20 @@ export default function HeroSection() {
 
   function handlePointerMove(e) {
     if (e.pointerType === "touch") return;
-    const el = stageRef.current;
-    const rect = rectRef.current || el?.getBoundingClientRect();
-    if (!el || !rect) return;
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    el.style.setProperty("--mouse-x", `${x.toFixed(2)}%`);
-    el.style.setProperty("--mouse-y", `${y.toFixed(2)}%`);
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    if (rafRef.current) return;
+
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = 0;
+      const el = stageRef.current;
+      const rect = rectRef.current;
+      if (!el || !rect || rect.width === 0 || rect.height === 0) return;
+      const x = ((clientX - rect.left) / rect.width) * 100;
+      const y = ((clientY - rect.top) / rect.height) * 100;
+      el.style.setProperty("--mouse-x", `${x.toFixed(2)}%`);
+      el.style.setProperty("--mouse-y", `${y.toFixed(2)}%`);
+    });
   }
 
   return (
@@ -133,7 +145,7 @@ export default function HeroSection() {
         }}
       />
 
-      {/* Three.js 3D Interactive Neural Cloud Architecture Core */}
+      {/* Three.js 3D Interactive Neural Cloud Architecture Core (code-split) */}
       <HeroThreeCanvas />
 
       {/* Floating ambient telemetry cards on desktop screens */}

@@ -7,13 +7,18 @@ import {
   TransitionChild,
 } from "@headlessui/react";
 import { ArrowUpRight, Command, Menu, Sparkles, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useState } from "react";
 
-import CommandPalette from "@/components/site/CommandPalette";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "./ui/ThemeToggle";
+
+const CommandPalette = dynamic(
+  () => import("@/components/site/CommandPalette"),
+  { ssr: false }
+);
 
 const menu = [
   { title: "Home", link: "/" },

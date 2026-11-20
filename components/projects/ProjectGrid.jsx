@@ -33,7 +33,7 @@ export default function ProjectGrid({ projects }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {projects.map((project, index) => (
         <motion.div
           key={project.slug || project.id || index}
@@ -45,7 +45,7 @@ export default function ProjectGrid({ projects }) {
             ease: [0.22, 1, 0.36, 1],
           }}
         >
-          <ProjectCard project={project} />
+          <ProjectCard project={project} index={index + 1} />
         </motion.div>
       ))}
     </div>

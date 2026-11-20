@@ -66,7 +66,7 @@ export default function ReviewSection() {
   }
 
   return (
-    <section className="section-block">
+    <section className="section-block cv-auto-section">
       <div className="site-container">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading

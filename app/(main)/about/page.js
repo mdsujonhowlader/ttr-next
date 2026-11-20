@@ -78,6 +78,8 @@ export default function AboutPage() {
             alt="The Tech Resolver engineering team collaborating"
             fill
             priority
+            fetchPriority="high"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 92vw, 1152px"
             className="object-cover"
           />
           <div

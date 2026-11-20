@@ -81,6 +81,8 @@ export default async function SingleServicePage({ params }) {
                   alt={service.title}
                   fill
                   priority
+                  fetchPriority="high"
+                  sizes="(max-width: 768px) 100vw, 780px"
                   className="object-cover"
                 />
               </div>

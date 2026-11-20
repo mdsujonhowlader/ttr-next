@@ -18,7 +18,7 @@ export default function LanguagesAndTools() {
       : languagesAndTools.filter((tool) => tool.category === selected);
 
   return (
-    <section className="section-block">
+    <section className="section-block cv-auto-section">
       <div className="site-container">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading

@@ -1,4 +1,5 @@
 import { getAllProjects, getProjectBySlug } from "@/actions/projectsAction";
+import ProjectCard from "@/components/projects/ProjectCard";
 import ContactCta from "@/components/site/ContactCta";
 import ReadingProgress from "@/components/site/ReadingProgress";
 import SpotlightCard from "@/components/site/SpotlightCard";
@@ -138,6 +139,8 @@ export default async function ProjectDetailPage({ params }) {
                 fill
                 className="object-cover"
                 priority
+                fetchPriority="high"
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 92vw, 1152px"
               />
             ) : (
               <div
@@ -303,34 +306,9 @@ export default async function ProjectDetailPage({ params }) {
         <section className="section-block">
           <div className="site-container">
             <span className="label-mono">Related work</span>
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((item) => (
-                <Link key={item.slug} href={`/projects/${item.slug}`} className="group block">
-                  <SpotlightCard className="overflow-hidden">
-                    <div
-                      className="relative aspect-[16/11] border-b"
-                      style={{ borderColor: "var(--border)", background: "var(--muted)" }}
-                    >
-                      {item.projectImage ? (
-                        <Image
-                          src={item.projectImage}
-                          alt={item.projectName}
-                          fill
-                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                      ) : null}
-                    </div>
-                    <div className="p-5">
-                      <span className="label-mono">{item.category}</span>
-                      <h3
-                        className="mt-2 font-sans text-base font-semibold transition-colors group-hover:text-[var(--primary)]"
-                        style={{ color: "var(--foreground)" }}
-                      >
-                        {item.projectName}
-                      </h3>
-                    </div>
-                  </SpotlightCard>
-                </Link>
+            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((item, idx) => (
+                <ProjectCard key={item.slug} project={item} index={idx + 1} />
               ))}
             </div>
           </div>

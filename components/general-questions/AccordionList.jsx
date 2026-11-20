@@ -24,8 +24,14 @@ export default function AccordionList({ question = [] }) {
     });
   }
 
-  function toggleAll() {
-    if (allExpanded) {
+  async function toggleAll() {
+    const shouldCollapse = allExpanded;
+    if ("scheduler" in window && "yield" in window.scheduler) {
+      await window.scheduler.yield();
+    } else {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    if (shouldCollapse) {
       setOpenIds(new Set());
     } else {
       setOpenIds(new Set(question.map((item) => item.id)));
@@ -33,7 +39,7 @@ export default function AccordionList({ question = [] }) {
   }
 
   return (
-    <section className="section-block border-b-0" aria-labelledby="faq-heading">
+    <section className="section-block cv-auto-section border-b-0" aria-labelledby="faq-heading">
       <div className="site-container grid gap-10 md:grid-cols-[0.88fr_1.32fr] md:items-start lg:gap-12">
         <div className="md:sticky md:top-24">
           <SectionHeading

@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: "https",
@@ -9,6 +10,7 @@ const nextConfig = {
     ],
   },
   experimental: {
+    optimizePackageImports: ["lucide-react", "motion", "@headlessui/react"],
     serverActions: {
       bodySizeLimit: 10 * 1024 * 1024,
     },

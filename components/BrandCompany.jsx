@@ -41,6 +41,8 @@ function LogoRow({ duplicate = false }) {
             width={160}
             height={64}
             alt={duplicate ? "" : `${logo.name} logo`}
+            loading={duplicate ? "lazy" : undefined}
+            fetchPriority={duplicate ? "low" : undefined}
             className="max-h-7 w-28 object-contain opacity-65 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0 dark:invert"
           />
         </div>
