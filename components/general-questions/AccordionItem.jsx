@@ -2,34 +2,45 @@
 
 import { Plus } from "lucide-react";
 
-export default function AccordionItem({ ques, onToggle, isOpen, index }) {
+export default function AccordionItem({ ques, index, isOpen, onToggle }) {
   return (
-    <div className="border-b" style={{ borderColor: "var(--border)" }}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        className="flex w-full items-center gap-4 py-5 text-left transition-colors hover:bg-[var(--muted)]"
-      >
-        <span className="font-mono text-xs" style={{ color: "var(--primary)" }}>
-          {String(index).padStart(2, "0")}
+    <details
+      className="faq-details group"
+      open={isOpen}
+      onToggle={(event) => onToggle(event.currentTarget.open)}
+    >
+      <summary className="flex w-full items-center gap-4 py-5 text-left transition-colors hover:text-[var(--primary)] focus-visible:outline-2 focus-visible:outline-offset-2" style={{ outlineColor: "var(--ring)" }}>
+        <span
+          className="flex size-7 shrink-0 items-center justify-center rounded-lg border transition-all duration-200 group-open:border-[var(--primary)] group-open:bg-[var(--primary)] group-open:text-[var(--primary-foreground)]"
+          style={{
+            borderColor: "var(--border-strong)",
+            color: "var(--muted-foreground)",
+          }}
+          aria-hidden="true"
+        >
+          <Plus className="size-3.5 transition-transform duration-200 group-open:rotate-45" />
         </span>
-        <span className="flex-1 font-sans text-sm font-medium sm:text-base" style={{ color: "var(--foreground)" }}>
+
+        <span className="flex-1 font-sans text-base font-medium" style={{ color: "var(--foreground)" }}>
           {ques.question}
         </span>
-        <Plus
-          className={`size-4 transition-transform duration-200 ${isOpen ? "rotate-45" : ""}`}
-          style={{ color: isOpen ? "var(--primary)" : "var(--muted-foreground)" }}
-        />
-      </button>
 
-      <div className={`grid transition-all duration-200 ${isOpen ? "grid-rows-[1fr] pb-5 opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-        <div className="overflow-hidden pl-8">
-          <p className="font-mono text-xs leading-6" style={{ color: "var(--muted-foreground)" }}>
-            {ques.answer}
-          </p>
-        </div>
+        <span
+          className="hidden font-mono text-xs tabular-nums sm:inline"
+          style={{ color: "var(--primary)" }}
+        >
+          {String(index).padStart(2, "0")}
+        </span>
+      </summary>
+
+      <div className="pb-5 pl-11 pr-2">
+        <p
+          className="max-w-[60ch] font-sans text-sm leading-relaxed text-pretty sm:text-[0.95rem]"
+          style={{ color: "var(--muted-foreground)" }}
+        >
+          {ques.answer}
+        </p>
       </div>
-    </div>
+    </details>
   );
 }

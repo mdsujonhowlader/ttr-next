@@ -1,33 +1,83 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import AccordionItem from "@/components/general-questions/AccordionItem";
 import SectionHeading from "@/components/site/SectionHeading";
 
 export default function AccordionList({ question = [] }) {
-  const [openAcc, setOpenAcc] = useState(null);
+  const [openIds, setOpenIds] = useState(() =>
+    question.length > 0 ? new Set([question[0].id]) : new Set()
+  );
 
-  const toggle = (id) => setOpenAcc(openAcc === id ? null : id);
+  const allExpanded =
+    question.length > 0 && question.every((item) => openIds.has(item.id));
+
+  function handleItemToggle(id, isOpen) {
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (isOpen) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  function toggleAll() {
+    if (allExpanded) {
+      setOpenIds(new Set());
+    } else {
+      setOpenIds(new Set(question.map((item) => item.id)));
+    }
+  }
 
   return (
-    <section className="section-block">
-      <div className="site-container">
-        <SectionHeading
-          eyebrow="06 / FAQ"
-          title="Frequently asked questions"
-          description="A few things teams usually ask before we start working together."
-        />
+    <section className="section-block border-b-0" aria-labelledby="faq-heading">
+      <div className="site-container grid gap-12 lg:grid-cols-[0.85fr_1.35fr] lg:items-start">
+        <div className="lg:sticky lg:top-24">
+          <SectionHeading
+            id="faq-heading"
+            eyebrow="07 / FAQ"
+            title="Frequently asked questions."
+            description="Straight answers about how we scope, price, build, and support software engagements."
+          />
 
-        <div className="mx-auto mt-10 max-w-3xl border-t" style={{ borderColor: "var(--border)" }}>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            {question.length > 0 ? (
+              <button
+                type="button"
+                onClick={toggleAll}
+                aria-expanded={allExpanded}
+                className="btn-ghost text-xs"
+              >
+                {allExpanded ? "Collapse all" : "Expand all"}
+              </button>
+            ) : null}
+
+            <Link href="/contacts" className="btn-brand text-xs">
+              Ask a custom question
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+
+        <div
+          className="rounded-2xl border px-5 sm:px-7"
+          style={{
+            borderColor: "var(--border)",
+            background: "var(--card)",
+            boxShadow: "var(--shadow-card)",
+          }}
+        >
           {question.length > 0 ? (
             question.map((item, index) => (
               <AccordionItem
                 key={item.id}
-                onToggle={() => toggle(item.id)}
                 ques={item}
                 index={index + 1}
-                isOpen={openAcc === item.id}
+                isOpen={openIds.has(item.id)}
+                onToggle={(nextOpen) => handleItemToggle(item.id, nextOpen)}
               />
             ))
           ) : (

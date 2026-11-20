@@ -6,7 +6,7 @@ import {
   Transition,
   TransitionChild,
 } from "@headlessui/react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useState } from "react";
@@ -23,14 +23,38 @@ const menu = [
   { title: "Contact", link: "/contacts" },
 ];
 
-function Mark() {
+function BrandMark() {
   return (
-    <svg viewBox="0 0 24 24" className="size-[18px] shrink-0" aria-hidden="true">
-      <path d="M2 2h20v20H2z" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path d="M2 7h20M2 12h20M2 17h20" stroke="var(--field-crest)" strokeWidth="2" />
-      <path d="M2 12h20" stroke="var(--field-lit)" strokeWidth="2" />
+    <svg
+      viewBox="0 0 24 24"
+      className="size-4 shrink-0"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect
+        x="2.5"
+        y="2.5"
+        width="19"
+        height="19"
+        rx="4"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeOpacity="0.45"
+      />
+      <path
+        d="M7 8.5h10M12 8.5v7.5"
+        stroke="var(--primary)"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      <circle cx="16.5" cy="15.5" r="1.5" fill="var(--field-crest)" />
     </svg>
   );
+}
+
+function isRouteActive(pathname, link) {
+  if (link === "/") return pathname === "/";
+  return pathname === link || pathname.startsWith(`${link}/`);
 }
 
 export default function Header() {
@@ -39,102 +63,220 @@ export default function Header() {
 
   return (
     <>
-      <div className="border-b" style={{ borderColor: "var(--border)" }}>
-        <div className="site-container flex h-8 items-center justify-center gap-2 font-mono text-[11px]" style={{ color: "var(--muted-foreground)" }}>
-          <span className="blink-soft size-1.5" style={{ background: "var(--primary)" }} />
-          <span>The Tech Resolver 2.0 — now building for the age of agents.</span>
-          <Link href="/blogs" className="hidden underline underline-offset-2 sm:inline">
-            Read the announcement
+      <div
+        className="border-b"
+        style={{
+          borderColor: "var(--border)",
+          background: "color-mix(in oklab, var(--muted) 55%, var(--background))",
+        }}
+      >
+        <div className="site-container flex min-h-9 flex-wrap items-center justify-center gap-x-2.5 gap-y-1 py-1.5 text-center font-mono text-[0.72rem]">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-wider"
+            style={{
+              background: "color-mix(in oklab, var(--primary) 14%, transparent)",
+              color: "var(--primary)",
+            }}
+          >
+            <Sparkles className="size-2.5" aria-hidden="true" />
+            Studio 2.0
+          </span>
+          <span style={{ color: "var(--muted-foreground)" }}>
+            Now shipping AI-native products &amp; autonomous agent workflows.
+          </span>
+          <Link
+            href="/blogs"
+            className="inline-flex items-center gap-1 font-medium underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--primary)] hover:decoration-[var(--primary)]"
+            style={{ color: "var(--foreground)" }}
+          >
+            Read field notes
+            <ArrowUpRight className="size-3" aria-hidden="true" />
           </Link>
         </div>
       </div>
 
       <header
-        className="sticky top-0 z-50 border-b backdrop-blur-md"
-        style={{ borderColor: "var(--border)", background: "color-mix(in srgb, var(--background) 88%, transparent)" }}
+        className="sticky top-0 z-50 border-b backdrop-blur-xl"
+        style={{
+          borderColor: "var(--border)",
+          background: "color-mix(in oklab, var(--background) 82%, transparent)",
+        }}
       >
-        <div className="site-container flex h-14 items-center gap-4">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="The Tech Resolver home">
-            <span className="flex size-8 items-center justify-center border" style={{ borderColor: "var(--border)", background: "var(--muted)" }}>
-              <Mark />
+        <div className="site-container flex min-h-16 items-center justify-between gap-4 py-2.5">
+          <Link
+            href="/"
+            className="group flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4"
+            style={{ outlineColor: "var(--ring)" }}
+            aria-label="The Tech Resolver home"
+          >
+            <span
+              className="flex size-8 items-center justify-center rounded-lg border transition-colors duration-200 group-hover:border-[var(--primary)]"
+              style={{
+                borderColor: "var(--border-strong)",
+                background: "var(--card)",
+                boxShadow: "var(--shadow-card)",
+              }}
+            >
+              <BrandMark />
             </span>
-            <span className="font-mono text-sm font-medium tracking-tight" style={{ color: "var(--foreground)" }}>
+            <span
+              className="font-sans text-[0.95rem] font-semibold tracking-tight"
+              style={{ color: "var(--foreground)" }}
+            >
               the<span style={{ color: "var(--primary)" }}>tech</span>resolver
             </span>
           </Link>
 
-          <nav className="ml-6 hidden items-center gap-1 md:flex" aria-label="Main navigation">
+          <nav
+            className="hidden items-center gap-1 rounded-full border p-1 md:flex"
+            style={{
+              borderColor: "var(--border)",
+              background: "color-mix(in oklab, var(--card) 75%, transparent)",
+            }}
+            aria-label="Primary"
+          >
             {menu.map((item) => {
-              const active = pathname === item.link;
+              const active = isRouteActive(pathname, item.link);
               return (
                 <Link
                   key={item.title}
                   href={item.link}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "px-2.5 py-1.5 font-sans text-sm transition-colors",
-                    active ? "text-[var(--primary)]" : "hover:bg-[var(--muted)]"
+                    "relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2",
+                    active
+                      ? "bg-[var(--muted)] text-[var(--foreground)]"
+                      : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                   )}
-                  style={active ? undefined : { color: "var(--muted-foreground)" }}
+                  style={{ outlineColor: "var(--ring)" }}
                 >
+                  {active ? (
+                    <span
+                      className="size-1.5 rounded-full"
+                      style={{ background: "var(--primary)" }}
+                      aria-hidden="true"
+                    />
+                  ) : null}
                   {item.title}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
             <a
               href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-brand hidden sm:inline-flex"
+              className="btn-brand hidden shrink-0 whitespace-nowrap lg:inline-flex"
             >
               Start a project
-              <ArrowUpRight className="size-3.5" />
+              <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
             </a>
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="flex size-8 items-center justify-center border md:hidden"
-              style={{ borderColor: "var(--border)" }}
+              className="flex size-10 items-center justify-center rounded-lg border transition-colors hover:bg-[var(--muted)] md:hidden"
+              style={{
+                borderColor: "var(--border-strong)",
+                color: "var(--foreground)",
+              }}
               aria-label="Open menu"
+              aria-expanded={open}
             >
-              <Menu className="size-4" />
+              <Menu className="size-4" aria-hidden="true" />
             </button>
           </div>
         </div>
 
         <Transition show={open} as={Fragment}>
-          <Dialog onClose={setOpen} className="md:hidden">
-            <TransitionChild as={Fragment} enter="transition-opacity duration-150" enterFrom="opacity-0" enterTo="opacity-100" leave="transition-opacity duration-150" leaveFrom="opacity-100" leaveTo="opacity-0">
-              <div className="fixed inset-0 bg-black/60" />
+          <Dialog onClose={setOpen} className="relative z-50 md:hidden">
+            <TransitionChild
+              as={Fragment}
+              enter="transition-opacity duration-200"
+              enterFrom="opacity-0"
+              enterTo="opacity-100"
+              leave="transition-opacity duration-150"
+              leaveFrom="opacity-100"
+              leaveTo="opacity-0"
+            >
+              <div className="fixed inset-0 bg-black/65 backdrop-blur-sm" />
             </TransitionChild>
-            <div className="fixed inset-0 z-50 flex justify-end">
-              <TransitionChild as={Fragment} enter="transition-transform duration-200" enterFrom="translate-x-full" enterTo="translate-x-0" leave="transition-transform duration-150" leaveFrom="translate-x-0" leaveTo="translate-x-full">
-                <DialogPanel className="h-full w-full max-w-xs border-l p-5" style={{ borderColor: "var(--border)", background: "var(--background)" }}>
+
+            <div className="fixed inset-0 flex justify-end">
+              <TransitionChild
+                as={Fragment}
+                enter="transition-transform duration-250 ease-out"
+                enterFrom="translate-x-full"
+                enterTo="translate-x-0"
+                leave="transition-transform duration-150 ease-in"
+                leaveFrom="translate-x-0"
+                leaveTo="translate-x-full"
+              >
+                <DialogPanel
+                  className="flex h-full w-full max-w-xs flex-col border-l p-6"
+                  style={{
+                    borderColor: "var(--border-strong)",
+                    background: "var(--background)",
+                  }}
+                >
                   <div className="mb-8 flex items-center justify-between">
-                    <span className="label-mono">Menu</span>
-                    <button onClick={() => setOpen(false)} aria-label="Close menu" className="flex size-8 items-center justify-center border" style={{ borderColor: "var(--border)" }}>
-                      <X className="size-4" />
+                    <span className="label-mono">Navigation</span>
+                    <button
+                      type="button"
+                      onClick={() => setOpen(false)}
+                      aria-label="Close menu"
+                      className="flex size-9 items-center justify-center rounded-lg border transition-colors hover:bg-[var(--muted)]"
+                      style={{
+                        borderColor: "var(--border-strong)",
+                        color: "var(--foreground)",
+                      }}
+                    >
+                      <X className="size-4" aria-hidden="true" />
                     </button>
                   </div>
-                  <nav className="flex flex-col">
-                    {menu.map((item) => (
-                      <Link
-                        key={item.title}
-                        href={item.link}
-                        onClick={() => setOpen(false)}
-                        className="border-b py-3 font-mono text-sm"
-                        style={{ borderColor: "var(--border)" }}
-                      >
-                        {item.title}
-                      </Link>
-                    ))}
+
+                  <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
+                    {menu.map((item) => {
+                      const active = isRouteActive(pathname, item.link);
+                      return (
+                        <Link
+                          key={item.title}
+                          href={item.link}
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center justify-between rounded-xl px-3.5 py-3 font-sans text-base font-medium transition-colors",
+                            active
+                              ? "bg-[var(--muted)] text-[var(--foreground)]"
+                              : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                          )}
+                        >
+                          <span>{item.title}</span>
+                          {active ? (
+                            <span
+                              className="size-1.5 rounded-full"
+                              style={{ background: "var(--primary)" }}
+                              aria-hidden="true"
+                            />
+                          ) : null}
+                        </Link>
+                      );
+                    })}
                   </nav>
-                  <a href="https://calendar.app.google/BuX1BTtuvSeTsbGN6" target="_blank" rel="noopener noreferrer" className="btn-brand mt-8 w-full">
-                    Start a project
-                  </a>
+
+                  <div className="mt-auto pt-8">
+                    <a
+                      href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-brand w-full"
+                    >
+                      Start a project
+                      <ArrowUpRight className="size-4" aria-hidden="true" />
+                    </a>
+                  </div>
                 </DialogPanel>
               </TransitionChild>
             </div>

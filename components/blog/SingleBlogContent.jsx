@@ -1,100 +1,166 @@
-import { ArrowLeft, ArrowUpRight, Calendar } from "lucide-react";
+import ReadingProgress from "@/components/site/ReadingProgress";
+import SpotlightCard from "@/components/site/SpotlightCard";
+import { ArrowLeft, ArrowUpRight, Calendar, Clock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+function formatDate(value) {
+  if (!value) return "";
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(value));
+  } catch {
+    return "";
+  }
+}
+
+function estimateReadMinutes(html = "") {
+  const plain = html.replace(/<[^>]+>/g, " ").trim();
+  const words = plain ? plain.split(/\s+/).length : 0;
+  return Math.max(1, Math.round(words / 220));
+}
+
 export default function SingleBlogContent({ blog }) {
+  const formattedDate = formatDate(blog.createdAt);
+  const readMinutes = estimateReadMinutes(blog.safeHtml || blog.blogshortdesc);
+
   return (
     <>
-      <section className="relative overflow-hidden border-b" style={{ borderColor: "var(--border)" }}>
-        <div className="pixel-field hero-pixels pointer-events-none absolute inset-0 opacity-60" />
-        <div className="site-container relative py-12 sm:py-16">
+      <ReadingProgress />
+
+      <section
+        className="relative isolate overflow-hidden border-b"
+        style={{ borderColor: "var(--border)" }}
+      >
+        <div
+          aria-hidden="true"
+          className="studio-grid-bg pointer-events-none absolute inset-0 opacity-70"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--primary) 13%, transparent), transparent 70%)",
+          }}
+        />
+
+        <div className="site-container relative py-14 sm:py-20">
           <Link
             href="/blogs"
             className="inline-flex items-center gap-2 font-mono text-xs transition-colors hover:text-[var(--primary)]"
             style={{ color: "var(--muted-foreground)" }}
           >
-            <ArrowLeft className="size-3.5" />
-            All articles
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            All field notes
           </Link>
 
-          <div className="mt-8 flex items-center gap-2">
-            <span className="size-1.5" style={{ background: "var(--primary)" }} />
+          <div
+            className="mt-8 inline-flex items-center gap-2 rounded-full border px-3 py-1"
+            style={{
+              borderColor: "var(--border-strong)",
+              background: "color-mix(in oklab, var(--card) 80%, transparent)",
+            }}
+          >
+            <span className="size-1.5 rounded-full" style={{ background: "var(--primary)" }} aria-hidden="true" />
             <span className="label-mono">Article</span>
           </div>
 
           <h1
-            className="mt-4 max-w-4xl font-sans text-[clamp(2rem,7vw,4rem)] leading-[1] font-semibold tracking-[-0.05em] text-balance"
+            className="mt-5 max-w-4xl font-sans text-[clamp(2rem,1.4rem+2.8vw,3.75rem)] leading-[1.06] font-semibold tracking-[-0.04em] text-balance"
             style={{ color: "var(--foreground)" }}
           >
             {blog.title}
           </h1>
-          <p className="section-subtitle max-w-2xl">{blog.blogshortdesc}</p>
+          <p className="section-subtitle max-w-[60ch]">{blog.blogshortdesc}</p>
 
-          {blog.createdAt ? (
-            <p
-              className="mt-6 flex items-center gap-2 font-mono text-xs"
-              style={{ color: "var(--muted-foreground)" }}
-            >
-              <Calendar className="size-3.5" />
-              {new Date(blog.createdAt).toLocaleDateString()}
-            </p>
-          ) : null}
+          <div
+            className="mt-6 flex flex-wrap items-center gap-5 font-mono text-xs"
+            style={{ color: "var(--muted-foreground)" }}
+          >
+            {formattedDate ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="size-3.5" style={{ color: "var(--primary)" }} aria-hidden="true" />
+                {formattedDate}
+              </span>
+            ) : null}
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="size-3.5" style={{ color: "var(--primary)" }} aria-hidden="true" />
+              {readMinutes} min read
+            </span>
+          </div>
         </div>
       </section>
 
       <section className="section-block">
-        <div className="site-container grid gap-8 lg:grid-cols-[1fr_240px]">
-          <div className="min-w-0">
+        <div className="site-container grid gap-10 lg:grid-cols-[1fr_280px] lg:items-start lg:gap-12">
+          <article className="min-w-0">
             {blog?.imageId?.url ? (
               <div
-                className="relative mb-8 aspect-[16/9] overflow-hidden border"
-                style={{ borderColor: "var(--border)", background: "var(--muted)" }}
+                className="relative mb-10 aspect-[16/9] overflow-hidden rounded-2xl border"
+                style={{
+                  borderColor: "var(--border-strong)",
+                  background: "var(--muted)",
+                  boxShadow: "var(--shadow-card)",
+                }}
               >
                 <Image
                   src={blog.imageId.url}
                   alt={blog.title}
                   fill
+                  priority
                   className="object-cover"
                 />
               </div>
             ) : null}
 
-            <div className="prose prose-sm max-w-none sm:prose-base">
+            <div className="prose prose-base max-w-[68ch] sm:prose-lg">
               <div dangerouslySetInnerHTML={{ __html: blog.safeHtml || "" }} />
             </div>
-          </div>
+          </article>
 
-          <aside className="space-y-4">
+          <aside className="space-y-5 lg:sticky lg:top-24">
             {blog.tags?.length > 0 ? (
-              <div className="panel">
+              <SpotlightCard className="p-6">
                 <span className="label-mono">Topics</span>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {blog.tags.map((tag, index) => (
                     <span
                       key={index}
-                      className="border px-2.5 py-1 font-mono text-[11px]"
-                      style={{ borderColor: "var(--border)", color: "var(--foreground)" }}
+                      className="rounded-lg border px-2.5 py-1 font-mono text-xs"
+                      style={{
+                        borderColor: "var(--border)",
+                        background: "var(--muted)",
+                        color: "var(--foreground)",
+                      }}
                     >
-                      {tag}
+                      #{tag}
                     </span>
                   ))}
                 </div>
-              </div>
+              </SpotlightCard>
             ) : null}
 
-            <div className="panel">
-              <span className="label-mono">Enjoying this?</span>
+            <SpotlightCard className="p-6">
+              <span className="label-mono">Building something?</span>
               <p
-                className="mt-4 font-sans text-base font-medium"
+                className="mt-3 font-sans text-base font-semibold"
                 style={{ color: "var(--foreground)" }}
               >
-                We write for people who build.
+                We write for teams who ship.
+              </p>
+              <p className="mt-2 font-sans text-xs leading-relaxed" style={{ color: "var(--muted-foreground)" }}>
+                Need a senior product squad to turn architecture into production?
               </p>
               <Link href="/contacts" className="btn-brand mt-5 w-full">
-                Say hello
-                <ArrowUpRight className="size-3.5" />
+                Start a conversation
+                <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
-            </div>
+            </SpotlightCard>
           </aside>
         </div>
       </section>

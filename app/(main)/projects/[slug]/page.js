@@ -1,5 +1,7 @@
 import { getAllProjects, getProjectBySlug } from "@/actions/projectsAction";
 import ContactCta from "@/components/site/ContactCta";
+import ReadingProgress from "@/components/site/ReadingProgress";
+import SpotlightCard from "@/components/site/SpotlightCard";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Layers, Tag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,11 +14,11 @@ export async function generateMetadata({ params }) {
   const project = await getProjectBySlug(slug);
 
   if (!project) {
-    return { title: "Project Not Found - The Tech Resolver" };
+    return { title: "Project Not Found" };
   }
 
   return {
-    title: `${project.projectName} - The Tech Resolver`,
+    title: project.projectName,
     description: project.projectShortDesc,
     openGraph: project.projectImage
       ? { images: [project.projectImage] }
@@ -51,14 +53,16 @@ export default async function ProjectDetailPage({ params }) {
 
   return (
     <>
+      <ReadingProgress />
+
       <div className="border-b" style={{ borderColor: "var(--border)" }}>
-        <div className="site-container flex h-12 items-center justify-between font-mono text-xs">
+        <div className="site-container flex min-h-12 flex-wrap items-center justify-between gap-4 py-2 font-mono text-xs">
           <Link
             href="/projects"
             className="inline-flex items-center gap-2 transition-colors hover:text-[var(--primary)]"
             style={{ color: "var(--muted-foreground)" }}
           >
-            <ArrowLeft className="size-3.5" />
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
             All projects
           </Link>
           <div className="flex items-center gap-5" style={{ color: "var(--muted-foreground)" }}>
@@ -67,7 +71,7 @@ export default async function ProjectDetailPage({ params }) {
                 href={`/projects/${prevProject.slug}`}
                 className="transition-colors hover:text-[var(--primary)]"
               >
-                Previous
+                &larr; Previous
               </Link>
             ) : null}
             {nextProject ? (
@@ -75,31 +79,57 @@ export default async function ProjectDetailPage({ params }) {
                 href={`/projects/${nextProject.slug}`}
                 className="transition-colors hover:text-[var(--primary)]"
               >
-                Next
+                Next &rarr;
               </Link>
             ) : null}
           </div>
         </div>
       </div>
 
-      <section className="relative overflow-hidden border-b" style={{ borderColor: "var(--border)" }}>
-        <div className="pixel-field hero-pixels pointer-events-none absolute inset-0 opacity-60" />
-        <div className="site-container relative py-12 sm:py-16">
-          <div className="mb-4 flex items-center gap-2">
-            <span className="size-1.5" style={{ background: "var(--primary)" }} />
+      <section
+        className="relative isolate overflow-hidden border-b"
+        style={{ borderColor: "var(--border)" }}
+      >
+        <div
+          aria-hidden="true"
+          className="studio-grid-bg pointer-events-none absolute inset-0 opacity-70"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--primary) 13%, transparent), transparent 70%)",
+          }}
+        />
+
+        <div className="site-container relative py-14 sm:py-20">
+          <div
+            className="mb-5 inline-flex items-center gap-2 rounded-full border px-3 py-1"
+            style={{
+              borderColor: "var(--border-strong)",
+              background: "color-mix(in oklab, var(--card) 80%, transparent)",
+            }}
+          >
+            <span className="size-1.5 rounded-full" style={{ background: "var(--primary)" }} aria-hidden="true" />
             <span className="label-mono">Case study / {project.category}</span>
           </div>
+
           <h1
-            className="max-w-4xl font-sans text-[clamp(2rem,7vw,4rem)] leading-[1] font-semibold tracking-[-0.05em] text-balance"
+            className="max-w-4xl font-sans text-[clamp(2rem,1.4rem+2.8vw,3.75rem)] leading-[1.06] font-semibold tracking-[-0.04em] text-balance"
             style={{ color: "var(--foreground)" }}
           >
             {project.projectName}
           </h1>
-          <p className="section-subtitle max-w-2xl">{project.projectShortDesc}</p>
+          <p className="section-subtitle max-w-[60ch]">{project.projectShortDesc}</p>
 
           <div
-            className="relative mt-10 aspect-[21/9] overflow-hidden border"
-            style={{ borderColor: "var(--border)", background: "var(--muted)" }}
+            className="relative mt-10 aspect-[21/10] overflow-hidden rounded-2xl border"
+            style={{
+              borderColor: "var(--border-strong)",
+              background: "var(--muted)",
+              boxShadow: "var(--shadow-elevated)",
+            }}
           >
             {project.projectImage ? (
               <Image
@@ -114,39 +144,47 @@ export default async function ProjectDetailPage({ params }) {
                 className="flex h-full items-center justify-center font-mono text-xs"
                 style={{ color: "var(--muted-foreground)" }}
               >
-                No image available
+                No preview image available
               </div>
             )}
           </div>
         </div>
       </section>
 
-      <section className="border-b" style={{ borderColor: "var(--border)" }}>
-        <div className="site-container grid gap-px sm:grid-cols-2" style={{ background: "var(--border)" }}>
-          <div className="flex items-center gap-3 px-4 py-4" style={{ background: "var(--background)" }}>
-            <Layers className="size-4" style={{ color: "var(--primary)" }} />
-            <span className="label-mono">Category</span>
-            <span className="font-mono text-xs" style={{ color: "var(--foreground)" }}>
-              {project.category}
-            </span>
-          </div>
-          <div className="flex items-center gap-3 px-4 py-4" style={{ background: "var(--background)" }}>
-            <Tag className="size-4" style={{ color: "var(--primary)" }} />
-            <span className="label-mono">Technologies</span>
-            <span className="font-mono text-xs" style={{ color: "var(--foreground)" }}>
-              {project.tags?.length || 0}
-            </span>
-          </div>
-        </div>
-      </section>
-
       <section className="section-block">
-        <div className="site-container grid gap-10 lg:grid-cols-[1fr_280px] lg:gap-16">
+        <div className="site-container grid gap-10 lg:grid-cols-[1fr_300px] lg:items-start lg:gap-14">
           <div className="min-w-0 space-y-8">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div
+                className="flex items-center gap-3 rounded-xl border px-4 py-3.5"
+                style={{ borderColor: "var(--border)", background: "var(--card)" }}
+              >
+                <Layers className="size-4 shrink-0" style={{ color: "var(--primary)" }} aria-hidden="true" />
+                <div>
+                  <p className="label-mono">Category</p>
+                  <p className="mt-0.5 font-sans text-sm font-medium" style={{ color: "var(--foreground)" }}>
+                    {project.category}
+                  </p>
+                </div>
+              </div>
+              <div
+                className="flex items-center gap-3 rounded-xl border px-4 py-3.5"
+                style={{ borderColor: "var(--border)", background: "var(--card)" }}
+              >
+                <Tag className="size-4 shrink-0" style={{ color: "var(--primary)" }} aria-hidden="true" />
+                <div>
+                  <p className="label-mono">Technologies</p>
+                  <p className="mt-0.5 font-sans text-sm font-medium tabular-nums" style={{ color: "var(--foreground)" }}>
+                    {project.tags?.length || 0} core tools
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div>
-              <span className="label-mono">Overview</span>
+              <span className="label-mono">Project overview</span>
               <p
-                className="mt-4 font-sans text-lg leading-relaxed font-medium"
+                className="mt-4 max-w-[62ch] font-sans text-lg leading-relaxed font-medium text-pretty"
                 style={{ color: "var(--foreground)" }}
               >
                 {project.projectShortDesc}
@@ -154,96 +192,105 @@ export default async function ProjectDetailPage({ params }) {
             </div>
 
             {project.projectLongDesc ? (
-              <div className="space-y-5">
-                <div className="h-px w-12" style={{ background: "var(--primary)" }} />
+              <div className="space-y-5 border-t pt-8" style={{ borderColor: "var(--border)" }}>
                 <div
-                  className="space-y-4 font-mono text-xs leading-7"
+                  className="max-w-[64ch] space-y-4 font-sans text-base leading-relaxed text-pretty"
                   style={{ color: "var(--muted-foreground)" }}
                 >
-                  {project.projectLongDesc.split("\n").map((paragraph, i) => (
-                    <p key={i}>{paragraph}</p>
-                  ))}
+                  {project.projectLongDesc
+                    .split("\n")
+                    .filter((line) => line.trim())
+                    .map((paragraph, i) => (
+                      <p key={i}>{paragraph}</p>
+                    ))}
                 </div>
               </div>
             ) : null}
           </div>
 
-          <aside className="space-y-6">
+          <aside className="space-y-5 lg:sticky lg:top-24">
             {project.tags?.length > 0 ? (
-              <div>
+              <SpotlightCard className="p-6">
                 <span className="label-mono">Tech stack</span>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {project.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-xs"
-                      style={{ borderColor: "var(--border)", color: "var(--foreground)" }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs"
+                      style={{
+                        borderColor: "var(--border)",
+                        background: "var(--muted)",
+                        color: "var(--foreground)",
+                      }}
                     >
-                      <span className="size-1.5" style={{ background: "var(--primary)" }} />
+                      <span
+                        className="size-1.5 rounded-full"
+                        style={{ background: "var(--primary)" }}
+                        aria-hidden="true"
+                      />
                       {tag}
                     </span>
                   ))}
                 </div>
-              </div>
+              </SpotlightCard>
             ) : null}
 
-            <div className="panel">
+            <SpotlightCard className="p-6">
               <span className="label-mono">Similar challenge?</span>
               <p
-                className="mt-4 font-sans text-base font-medium"
+                className="mt-3 font-sans text-base font-semibold"
                 style={{ color: "var(--foreground)" }}
               >
-                Let&apos;s talk through it.
+                Let&apos;s architect your version.
+              </p>
+              <p className="mt-2 font-sans text-xs leading-relaxed" style={{ color: "var(--muted-foreground)" }}>
+                Tell us your requirements and timeline for a direct technical walkthrough.
               </p>
               <Link href="/contacts" className="btn-brand mt-5 w-full">
                 Start a project
-                <ArrowUpRight className="size-3.5" />
+                <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
-            </div>
+            </SpotlightCard>
           </aside>
         </div>
       </section>
 
       {prevProject || nextProject ? (
-        <section className="border-t" style={{ borderColor: "var(--border)" }}>
-          <div className="site-container grid gap-4 py-12 sm:grid-cols-2">
+        <section className="border-b py-12" style={{ borderColor: "var(--border)" }}>
+          <div className="site-container grid gap-4 sm:grid-cols-2">
             {prevProject ? (
-              <Link
-                href={`/projects/${prevProject.slug}`}
-                className="group border p-5 transition-colors"
-                style={{ borderColor: "var(--border)" }}
-              >
-                <span className="label-mono">Previous project</span>
-                <div className="mt-2 flex items-center justify-between gap-4">
-                  <span
-                    className="font-sans text-base font-semibold transition-colors group-hover:text-[var(--primary)]"
-                    style={{ color: "var(--foreground)" }}
-                  >
-                    {prevProject.projectName}
-                  </span>
-                  <ArrowLeft className="size-4" style={{ color: "var(--muted-foreground)" }} />
-                </div>
+              <Link href={`/projects/${prevProject.slug}`} className="group block">
+                <SpotlightCard className="p-6">
+                  <span className="label-mono">Previous project</span>
+                  <div className="mt-2 flex items-center justify-between gap-4">
+                    <span
+                      className="font-sans text-base font-semibold transition-colors group-hover:text-[var(--primary)]"
+                      style={{ color: "var(--foreground)" }}
+                    >
+                      {prevProject.projectName}
+                    </span>
+                    <ArrowLeft className="size-4 shrink-0" style={{ color: "var(--muted-foreground)" }} aria-hidden="true" />
+                  </div>
+                </SpotlightCard>
               </Link>
             ) : (
               <div />
             )}
 
             {nextProject ? (
-              <Link
-                href={`/projects/${nextProject.slug}`}
-                className="group border p-5 text-right transition-colors"
-                style={{ borderColor: "var(--border)" }}
-              >
-                <span className="label-mono">Next project</span>
-                <div className="mt-2 flex items-center justify-between gap-4">
-                  <ArrowRight className="size-4" style={{ color: "var(--muted-foreground)" }} />
-                  <span
-                    className="font-sans text-base font-semibold transition-colors group-hover:text-[var(--primary)]"
-                    style={{ color: "var(--foreground)" }}
-                  >
-                    {nextProject.projectName}
-                  </span>
-                </div>
+              <Link href={`/projects/${nextProject.slug}`} className="group block">
+                <SpotlightCard className="p-6 text-right">
+                  <span className="label-mono">Next project</span>
+                  <div className="mt-2 flex items-center justify-between gap-4">
+                    <ArrowRight className="size-4 shrink-0" style={{ color: "var(--muted-foreground)" }} aria-hidden="true" />
+                    <span
+                      className="font-sans text-base font-semibold transition-colors group-hover:text-[var(--primary)]"
+                      style={{ color: "var(--foreground)" }}
+                    >
+                      {nextProject.projectName}
+                    </span>
+                  </div>
+                </SpotlightCard>
               </Link>
             ) : (
               <div />
@@ -256,36 +303,33 @@ export default async function ProjectDetailPage({ params }) {
         <section className="section-block">
           <div className="site-container">
             <span className="label-mono">Related work</span>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((item) => (
-                <Link
-                  key={item.slug}
-                  href={`/projects/${item.slug}`}
-                  className="group border transition-colors"
-                  style={{ borderColor: "var(--border)" }}
-                >
-                  <div
-                    className="relative aspect-[4/3]"
-                    style={{ background: "var(--muted)" }}
-                  >
-                    {item.projectImage ? (
-                      <Image
-                        src={item.projectImage}
-                        alt={item.projectName}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                    ) : null}
-                  </div>
-                  <div className="p-4">
-                    <span className="label-mono">{item.category}</span>
-                    <h3
-                      className="mt-2 font-sans text-sm font-semibold transition-colors group-hover:text-[var(--primary)]"
-                      style={{ color: "var(--foreground)" }}
+                <Link key={item.slug} href={`/projects/${item.slug}`} className="group block">
+                  <SpotlightCard className="overflow-hidden">
+                    <div
+                      className="relative aspect-[16/11] border-b"
+                      style={{ borderColor: "var(--border)", background: "var(--muted)" }}
                     >
-                      {item.projectName}
-                    </h3>
-                  </div>
+                      {item.projectImage ? (
+                        <Image
+                          src={item.projectImage}
+                          alt={item.projectName}
+                          fill
+                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                      ) : null}
+                    </div>
+                    <div className="p-5">
+                      <span className="label-mono">{item.category}</span>
+                      <h3
+                        className="mt-2 font-sans text-base font-semibold transition-colors group-hover:text-[var(--primary)]"
+                        style={{ color: "var(--foreground)" }}
+                      >
+                        {item.projectName}
+                      </h3>
+                    </div>
+                  </SpotlightCard>
                 </Link>
               ))}
             </div>
@@ -296,7 +340,7 @@ export default async function ProjectDetailPage({ params }) {
       <ContactCta
         eyebrow="Let's talk"
         title="Have something similar in mind?"
-        description="We'd love to hear what you're building and where we can help."
+        description="We'd love to hear what you're building and where our senior team can accelerate delivery."
       />
     </>
   );

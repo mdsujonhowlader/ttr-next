@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const blog = await getBlogBySlug(slug);
-  if (!blog || blog.error) return { title: "Blog Not Found - The Tech Resolver" };
+  if (!blog || blog.error) return { title: "Article Not Found" };
   return {
-    title: `${blog.title} - The Tech Resolver`,
+    title: blog.title,
     description: blog.blogshortdesc,
   };
 }

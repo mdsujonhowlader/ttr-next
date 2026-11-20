@@ -1,50 +1,53 @@
 "use client";
 
 import { FolderOpen } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 import ProjectCard from "./ProjectCard";
 
 export default function ProjectGrid({ projects }) {
+  const prefersReducedMotion = useReducedMotion();
+
   if (!projects || projects.length === 0) {
     return (
       <div className="panel py-20 text-center">
-        <FolderOpen className="mx-auto size-7" style={{ color: "var(--muted-foreground)" }} />
-        <p className="mt-4 font-sans text-sm font-medium" style={{ color: "var(--foreground)" }}>
-          No projects found
+        <FolderOpen
+          className="mx-auto size-8"
+          style={{ color: "var(--muted-foreground)" }}
+          aria-hidden="true"
+        />
+        <p
+          className="mt-4 font-sans text-base font-semibold"
+          style={{ color: "var(--foreground)" }}
+        >
+          No matching projects found
         </p>
-        <p className="font-mono text-xs" style={{ color: "var(--muted-foreground)" }}>
-          Try adjusting your filters or search query.
+        <p
+          className="mt-1 font-sans text-sm"
+          style={{ color: "var(--muted-foreground)" }}
+        >
+          Try adjusting your search query, category, or selected technology tag.
         </p>
       </div>
     );
   }
 
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: 0.05 } },
-      }}
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-    >
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {projects.map((project, index) => (
         <motion.div
           key={project.slug || project.id || index}
-          variants={{
-            hidden: { opacity: 0, y: 10 },
-            visible: {
-              opacity: 1,
-              y: 0,
-              transition: { duration: 0.4, ease: "easeOut" },
-            },
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: 0.4,
+            delay: Math.min(index, 6) * 0.04,
+            ease: [0.22, 1, 0.36, 1],
           }}
         >
           <ProjectCard project={project} />
         </motion.div>
       ))}
-    </motion.div>
+    </div>
   );
 }

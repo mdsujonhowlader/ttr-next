@@ -1,32 +1,61 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Calendar } from "lucide-react";
 import Link from "next/link";
 
 import SectionHeading from "./SectionHeading";
 
 export default function ContactCta({
-  eyebrow = "Next step",
-  title = "Have a project in mind?",
-  description = "Tell us what you're building. We'll come back with ideas, a clear scope and a realistic timeline.",
+  eyebrow = "Start a conversation",
+  title = "Ready to build something category-defining?",
+  description = "Tell us what you're shipping next. We'll respond within 24 hours with a clear architecture perspective, scope, and timeline.",
   href = "/contacts",
   label = "Start a project",
 }) {
   return (
-    <section className="section-block">
+    <section className="section-block border-b-0">
       <div className="site-container">
-        <div className="border p-6 sm:p-10" style={{ borderColor: "var(--border)" }}>
-          <SectionHeading
-            eyebrow={eyebrow}
-            title={title}
-            description={description}
+        <div
+          className="relative isolate overflow-hidden rounded-3xl border px-6 py-12 sm:px-12 sm:py-16"
+          style={{
+            borderColor: "var(--border-strong)",
+            background: "var(--card)",
+            boxShadow: "var(--shadow-elevated)",
+          }}
+        >
+          <div
+            aria-hidden="true"
+            className="studio-grid-bg pointer-events-none absolute inset-0 opacity-60"
           />
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={href} className="btn-brand">
-              {label}
-              <ArrowUpRight className="size-3.5" />
-            </Link>
-            <Link href="/projects" className="btn-ghost">
-              See our work
-            </Link>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(55% 80% at 85% 0%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 65%), radial-gradient(45% 70% at 10% 100%, color-mix(in oklab, var(--field-crest) 12%, transparent), transparent 65%)",
+            }}
+          />
+
+          <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <SectionHeading
+              eyebrow={eyebrow}
+              title={title}
+              description={description}
+            />
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Link href={href} className="btn-brand px-5 py-3">
+                {label}
+                <ArrowUpRight className="size-4" />
+              </Link>
+              <a
+                href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost px-5 py-3"
+              >
+                <Calendar className="size-4" />
+                Book a discovery call
+              </a>
+            </div>
           </div>
         </div>
       </div>

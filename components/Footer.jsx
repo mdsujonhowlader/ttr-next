@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  ArrowUpRight,
   Facebook,
   Github,
   Instagram,
@@ -15,69 +16,91 @@ import NewsletterForm from "./NewsletterForm";
 
 const columns = [
   {
-    title: "Explore",
+    title: "Studio",
     links: [
       { name: "Home", href: "/" },
       { name: "Services", href: "/services" },
       { name: "Projects", href: "/projects" },
-      { name: "Blogs", href: "/blogs" },
+      { name: "Field Notes", href: "/blogs" },
     ],
   },
   {
     title: "Company",
     links: [
       { name: "About us", href: "/about" },
-      { name: "Contact", href: "/contacts" },
-      { name: "Digital marketing", href: "/digitalmarketing" },
+      { name: "Growth & Marketing", href: "/digitalmarketing" },
+      { name: "Start a project", href: "/contacts" },
       { name: "Careers", href: "/contacts" },
     ],
   },
   {
     title: "Connect",
     links: [
-      { name: "GitHub", href: "https://github.com" },
-      { name: "X / Twitter", href: "https://x.com" },
-      { name: "LinkedIn", href: "https://linkedin.com" },
-      { name: "Instagram", href: "https://instagram.com" },
+      { name: "GitHub", href: "https://github.com", external: true },
+      { name: "X / Twitter", href: "https://x.com", external: true },
+      { name: "LinkedIn", href: "https://linkedin.com", external: true },
+      { name: "Facebook", href: "https://facebook.com/thetechresolver", external: true },
     ],
   },
 ];
 
 const socials = [
-  { icon: Github, label: "GitHub" },
-  { icon: Twitter, label: "X" },
-  { icon: Linkedin, label: "LinkedIn" },
-  { icon: Instagram, label: "Instagram" },
-  { icon: Facebook, label: "Facebook" },
-  { icon: Youtube, label: "YouTube" },
+  { icon: Github, label: "GitHub", href: "https://github.com" },
+  { icon: Twitter, label: "X", href: "https://x.com" },
+  { icon: Linkedin, label: "LinkedIn", href: "https://linkedin.com" },
+  { icon: Instagram, label: "Instagram", href: "https://instagram.com" },
+  { icon: Facebook, label: "Facebook", href: "https://facebook.com/thetechresolver" },
+  { icon: Youtube, label: "YouTube", href: "https://youtube.com" },
 ];
 
 export default function Footer() {
   return (
-    <footer className="border-t" style={{ borderColor: "var(--border)" }}>
-      <div className="site-container py-14">
-        <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.3fr]">
+    <footer
+      className="relative overflow-hidden border-t"
+      style={{
+        borderColor: "var(--border)",
+        background: "color-mix(in oklab, var(--card) 55%, var(--background))",
+      }}
+    >
+      <div className="site-container py-16 sm:py-20">
+        <div className="grid gap-12 lg:grid-cols-[1.55fr_0.9fr_0.9fr_0.9fr_1.45fr]">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="size-2" style={{ background: "var(--primary)" }} />
-              <span className="font-mono text-sm font-medium" style={{ color: "var(--foreground)" }}>
-                thetechresolver
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <span
+                className="size-2.5 rounded-full"
+                style={{ background: "var(--primary)" }}
+                aria-hidden="true"
+              />
+              <span
+                className="font-sans text-base font-semibold tracking-tight"
+                style={{ color: "var(--foreground)" }}
+              >
+                the<span style={{ color: "var(--primary)" }}>tech</span>resolver
               </span>
-            </div>
-            <p className="mt-5 max-w-xs font-mono text-xs leading-6" style={{ color: "var(--muted-foreground)" }}>
-              A digital product studio building fast, beautiful software and
-              growth systems for businesses that want to move forward.
+            </Link>
+            <p
+              className="mt-4 max-w-xs font-sans text-sm leading-relaxed text-pretty"
+              style={{ color: "var(--muted-foreground)" }}
+            >
+              A senior digital product studio engineering resilient web
+              platforms, AI workflows, and high-converting brand experiences.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {socials.map(({ icon: Icon, label }) => (
+              {socials.map(({ icon: Icon, label, href }) => (
                 <a
                   key={label}
-                  href="#"
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={label}
-                  className="flex size-8 items-center justify-center border"
-                  style={{ borderColor: "var(--border)" }}
+                  className="flex size-9 items-center justify-center rounded-lg border transition-colors duration-200 hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                  style={{
+                    borderColor: "var(--border-strong)",
+                    background: "var(--card)",
+                    color: "var(--muted-foreground)",
+                  }}
                 >
-                  <Icon className="size-3.5" />
+                  <Icon className="size-3.5" aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -89,13 +112,26 @@ export default function Footer() {
               <ul className="mt-5 space-y-3">
                 {column.links.map((link) => (
                   <li key={link.name}>
-                    <Link
-                      href={link.href}
-                      className="font-sans text-sm transition-colors hover:text-[var(--primary)]"
-                      style={{ color: "var(--muted-foreground)" }}
-                    >
-                      {link.name}
-                    </Link>
+                    {link.external ? (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-sans text-sm transition-colors hover:text-[var(--primary)]"
+                        style={{ color: "var(--muted-foreground)" }}
+                      >
+                        {link.name}
+                        <ArrowUpRight className="size-3 opacity-60" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <Link
+                        href={link.href}
+                        className="font-sans text-sm transition-colors hover:text-[var(--primary)]"
+                        style={{ color: "var(--muted-foreground)" }}
+                      >
+                        {link.name}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -103,24 +139,48 @@ export default function Footer() {
           ))}
 
           <div>
-            <h3 className="label-mono">Get in touch</h3>
-            <div className="mt-5 space-y-3 font-mono text-xs" style={{ color: "var(--muted-foreground)" }}>
-              <p className="flex items-start gap-2">
-                <MapPin className="mt-0.5 size-3.5 shrink-0" style={{ color: "var(--primary)" }} />
-                Badda, Dhaka, Bangladesh, 1207
+            <h3 className="label-mono">Direct line</h3>
+            <div
+              className="mt-5 space-y-3 font-sans text-sm"
+              style={{ color: "var(--muted-foreground)" }}
+            >
+              <p className="flex items-start gap-2.5">
+                <MapPin
+                  className="mt-0.5 size-4 shrink-0"
+                  style={{ color: "var(--primary)" }}
+                  aria-hidden="true"
+                />
+                <span>Banasree, Dhaka · Working globally</span>
               </p>
-              <a href="mailto:info@techresolver.com" className="flex items-center gap-2 hover:text-[var(--primary)]">
-                <Mail className="size-3.5 shrink-0" style={{ color: "var(--primary)" }} />
+              <a
+                href="mailto:info@techresolver.com"
+                className="flex items-center gap-2.5 transition-colors hover:text-[var(--primary)]"
+              >
+                <Mail
+                  className="size-4 shrink-0"
+                  style={{ color: "var(--primary)" }}
+                  aria-hidden="true"
+                />
                 info@techresolver.com
               </a>
-              <a href="tel:+8801797125469" className="flex items-center gap-2 hover:text-[var(--primary)]">
-                <Phone className="size-3.5 shrink-0" style={{ color: "var(--primary)" }} />
+              <a
+                href="tel:+8801797125469"
+                className="flex items-center gap-2.5 transition-colors hover:text-[var(--primary)]"
+              >
+                <Phone
+                  className="size-4 shrink-0"
+                  style={{ color: "var(--primary)" }}
+                  aria-hidden="true"
+                />
                 +880 1797-125469
               </a>
             </div>
             <div className="mt-7">
-              <p className="mb-3 font-mono text-xs" style={{ color: "var(--foreground)" }}>
-                Weekly insights, no spam
+              <p
+                className="mb-2.5 font-sans text-sm font-medium"
+                style={{ color: "var(--foreground)" }}
+              >
+                Engineering &amp; product notes
               </p>
               <NewsletterForm />
             </div>
@@ -129,12 +189,26 @@ export default function Footer() {
       </div>
 
       <div className="border-t" style={{ borderColor: "var(--border)" }}>
-        <div className="site-container flex flex-col items-center justify-between gap-4 py-5 font-mono text-[11px] sm:flex-row" style={{ color: "var(--muted-foreground)" }}>
+        <div
+          className="site-container flex flex-col items-center justify-between gap-4 py-5 font-mono text-xs sm:flex-row"
+          style={{ color: "var(--muted-foreground)" }}
+        >
           <p>&copy; {new Date().getFullYear()} The Tech Resolver. All rights reserved.</p>
-          <div className="flex items-center gap-5">
-            <Link href="#" className="hover:text-[var(--primary)]">Privacy</Link>
-            <Link href="#" className="hover:text-[var(--primary)]">Terms</Link>
-            <Link href="#" className="hover:text-[var(--primary)]">Cookies</Link>
+          <div className="flex flex-wrap items-center gap-5">
+            <span className="inline-flex items-center gap-2">
+              <span
+                className="blink-soft size-1.5 rounded-full"
+                style={{ background: "var(--primary)" }}
+                aria-hidden="true"
+              />
+              Accepting Q1 2027 projects
+            </span>
+            <Link href="/contacts" className="transition-colors hover:text-[var(--primary)]">
+              Contact
+            </Link>
+            <Link href="/about" className="transition-colors hover:text-[var(--primary)]">
+              Studio
+            </Link>
           </div>
         </div>
       </div>

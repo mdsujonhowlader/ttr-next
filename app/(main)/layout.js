@@ -15,13 +15,21 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+export const viewport = {
+  colorScheme: "dark light",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+  ],
+};
+
 export const metadata = {
   title: {
-    default: "The Tech Resolver — Digital product studio",
+    default: "The Tech Resolver — Digital Product & AI Engineering Studio",
     template: "%s · The Tech Resolver",
   },
   description:
-    "The digital product studio for ambitious businesses. Beautiful software, considered design, and systems that scale.",
+    "Senior product engineering studio crafting AI-native software, high-velocity web platforms, and scalable growth systems for ambitious teams.",
 };
 
 export default function RootLayout({ children }) {
@@ -37,10 +45,25 @@ export default function RootLayout({ children }) {
           disableTransitionOnChange
         >
           <div className="site-theme relative flex min-h-screen flex-col overflow-x-clip">
+            <a href="#main-content" className="skip-link">
+              Skip to main content
+            </a>
             <Header />
-            <main className="flex-1">{children}</main>
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
             <Footer />
-            <Toaster position="bottom-right" />
+            <Toaster
+              position="bottom-right"
+              toastOptions={{
+                style: {
+                  background: "var(--popover)",
+                  color: "var(--popover-foreground)",
+                  border: "1px solid var(--border-strong)",
+                  fontSize: "0.875rem",
+                },
+              }}
+            />
           </div>
         </ThemeProvider>
       </body>

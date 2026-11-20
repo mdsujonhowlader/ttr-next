@@ -1,11 +1,13 @@
 import ContactCta from "@/components/site/ContactCta";
 import PageHero from "@/components/site/PageHero";
 import SectionHeading from "@/components/site/SectionHeading";
+import SpotlightCard from "@/components/site/SpotlightCard";
 import StatStrip from "@/components/site/StatStrip";
 import {
   ArrowUpRight,
   BarChart3,
   Check,
+  CheckCircle2,
   Globe,
   Mail,
   MessageCircle,
@@ -19,69 +21,69 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Digital Marketing - The Tech Resolver",
+  title: "Growth & Digital Marketing",
   description:
-    "Boost your online presence with our comprehensive digital marketing services including SEO, social media, and PPC.",
+    "Full-funnel digital marketing engineered for measurable ROI — technical SEO, paid acquisition, conversion optimization, and analytics.",
 };
 
 const services = [
   {
     icon: Search,
-    title: "Search Engine Optimization",
+    title: "Technical & Organic SEO",
     description:
-      "Improve visibility on search engines and drive organic traffic to your website.",
-    features: ["On-page SEO", "Off-page SEO", "Technical SEO", "Keyword research"],
+      "Improve search visibility and compound qualified organic traffic through technical architecture and high-intent content.",
+    features: ["Technical SEO audits", "Core Web Vitals", "Semantic schema", "Keyword strategy"],
   },
   {
     icon: MessageCircle,
-    title: "Social Media Marketing",
+    title: "Social & Community Growth",
     description:
-      "Build brand awareness and engage with your audience across every platform.",
-    features: ["Content strategy", "Community management", "Influencer marketing", "Analytics"],
+      "Build durable brand authority and engage decision-makers across high-signal social channels.",
+    features: ["Content strategy", "Creative production", "Community loops", "Channel analytics"],
   },
   {
     icon: Target,
-    title: "PPC Advertising",
+    title: "Paid Acquisition (PPC)",
     description:
-      "Targeted paid campaigns that deliver measurable results and maximize ROI.",
-    features: ["Google Ads", "Facebook Ads", "Retargeting", "A/B testing"],
+      "Precision-targeted paid campaigns built around CAC, LTV, and continuous creative experimentation.",
+    features: ["Google Search Ads", "Meta & LinkedIn Ads", "Retargeting funnels", "A/B testing"],
   },
   {
     icon: TrendingUp,
-    title: "Content Marketing",
+    title: "Content & Editorial Systems",
     description:
-      "Create valuable content that attracts, engages and converts your audience.",
-    features: ["Blog posts", "Infographics", "Video content", "E-books"],
+      "Authoritative content assets that educate buyers, build category trust, and convert pipeline.",
+    features: ["Product-led articles", "Case studies", "Interactive visuals", "Lead magnets"],
   },
   {
     icon: Mail,
-    title: "Email Marketing",
+    title: "Lifecycle & Email Automation",
     description:
-      "Nurture leads and drive conversions with personalized email campaigns.",
-    features: ["Newsletter design", "Automation", "Segmentation", "Analytics"],
+      "Automated onboarding and nurture sequences tailored to user behavior and activation milestones.",
+    features: ["Lifecycle flows", "Behavioral triggers", "Segmentation", "Deliverability tuning"],
   },
   {
     icon: BarChart3,
-    title: "Analytics & Reporting",
+    title: "Attribution & Analytics",
     description:
-      "Data-driven insight to optimize your strategy and prove what is working.",
-    features: ["Performance KPIs", "Monthly reports", "ROI tracking", "Competitor analysis"],
+      "Clean event instrumentation and real-time dashboards that tie every campaign directly to revenue.",
+    features: ["KPI architecture", "Funnel telemetry", "ROI attribution", "Competitive benchmarks"],
   },
 ];
 
 const process = [
-  ["01", "Discovery", "We analyze your business, audience and goals."],
-  ["02", "Strategy", "We build a plan aligned with your objectives."],
-  ["03", "Implementation", "We execute with precision and creativity."],
-  ["04", "Optimization", "We monitor, analyze and improve continuously."],
+  ["01", "Audit & Discovery", "We benchmark your funnel, audience, acquisition costs, and technical SEO foundation."],
+  ["02", "Channel Strategy", "We build a focused quarterly growth roadmap tied directly to pipeline targets."],
+  ["03", "Execution & Creative", "We launch campaigns, landing pages, and tracking with engineering precision."],
+  ["04", "Compound & Optimize", "We analyze weekly cohorts, double down on winners, and trim wasted spend."],
 ];
 
 const reasons = [
-  "Transparent reporting and regular updates",
-  "Dedicated account manager",
-  "Customized strategies for your business",
-  "Proven track record of success",
-  "Cutting-edge tools and technologies",
+  "Transparent live reporting with zero vanity metrics",
+  "Direct collaboration with growth engineers & strategists",
+  "Conversion-engineered landing pages built in-house",
+  "Full-funnel attribution from first click to closed revenue",
+  "Modern analytics, experimentation, and automation stack",
 ];
 
 export default function DigitalMarketingPage() {
@@ -91,57 +93,67 @@ export default function DigitalMarketingPage() {
         eyebrow="06 / Growth"
         title={
           <>
-            Marketing that
+            Marketing engineered
             <br />
-            <span style={{ color: "var(--primary)" }}>moves numbers.</span>
+            <span className="banded-text">to move real numbers.</span>
           </>
         }
-        description="We help businesses increase visibility, generate better leads, and achieve measurable growth through data-driven strategy."
+        description="We pair technical product engineering with disciplined growth strategy to help ambitious companies acquire, convert, and retain customers."
       >
         <StatStrip
-          className="mt-10"
+          className="mt-12"
           stats={[
-            { value: "500+", label: "Clients served" },
-            { value: "10M+", label: "Impressions" },
-            { value: "200%", label: "Average ROI" },
-            { value: "98%", label: "Satisfaction" },
+            { value: "40+", label: "Growth programs" },
+            { value: "200%", label: "Typical ROI lift" },
+            { value: "98%", label: "Client retention" },
+            { value: "< 24h", label: "Reporting & support" },
           ]}
         />
       </PageHero>
 
       <section className="section-block">
-        <div className="site-container grid gap-8 lg:grid-cols-[1fr_360px] lg:items-center">
+        <div className="site-container grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <SectionHeading
-              eyebrow="Channels"
-              title="Full-funnel digital marketing"
-              description="From the first search to the final conversion, every channel works toward the same goal."
+              eyebrow="Full funnel"
+              title="Every channel aligned to one revenue goal."
+              description="From first search impression to high-converting product pages and retention loops, we engineer demand as a unified system."
             />
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/contacts" className="btn-brand">
-                Get started
-                <ArrowUpRight className="size-3.5" />
+                Start a growth audit
+                <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
               <Link href="#channels" className="btn-ghost">
-                Explore services
+                Explore channels
               </Link>
             </div>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden border" style={{ borderColor: "var(--border)" }}>
+
+          <div
+            className="relative aspect-[4/3] overflow-hidden rounded-2xl border"
+            style={{
+              borderColor: "var(--border-strong)",
+              boxShadow: "var(--shadow-elevated)",
+            }}
+          >
             <Image
               src="/digitalmarketing.jpg"
-              alt="Digital marketing workspace"
+              alt="Digital marketing and analytics strategy session"
               fill
               className="object-cover"
             />
             <div
-              className="absolute right-4 bottom-4 border px-4 py-3"
-              style={{ borderColor: "var(--border)", background: "var(--background)" }}
+              className="absolute right-4 bottom-4 rounded-xl border px-4 py-3 backdrop-blur-md"
+              style={{
+                borderColor: "var(--border-strong)",
+                background: "color-mix(in oklab, var(--card) 88%, transparent)",
+              }}
             >
-              <p className="font-sans text-xl font-semibold" style={{ color: "var(--primary)" }}>
+              <p className="font-sans text-2xl font-semibold tabular-nums" style={{ color: "var(--primary)" }}>
                 +200%
               </p>
-              <p className="label-mono">Typical ROI growth</p>
+              <p className="label-mono mt-0.5">Typical ROI growth</p>
             </div>
           </div>
         </div>
@@ -150,52 +162,64 @@ export default function DigitalMarketingPage() {
       <section id="channels" className="section-block">
         <div className="site-container">
           <SectionHeading
-            eyebrow="What we do"
-            title="Services built around outcomes"
-            description="No vanity metrics. Each engagement is tied to a number that matters to your business."
+            eyebrow="Channels"
+            title="Capabilities built around outcomes."
+            description="No vanity impressions. Every channel is tied to qualified pipeline and measurable business lift."
           />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service, index) => {
               const Icon = service.icon;
               return (
-                <article
+                <SpotlightCard
                   key={service.title}
-                  className="flex flex-col border p-5"
-                  style={{ borderColor: "var(--border)" }}
+                  as="article"
+                  className="flex flex-col p-6"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="flex size-9 items-center justify-center border" style={{ borderColor: "var(--border)" }}>
-                      <Icon className="size-4" style={{ color: "var(--primary)" }} />
+                    <span
+                      className="flex size-10 items-center justify-center rounded-xl border"
+                      style={{
+                        borderColor: "var(--border-strong)",
+                        background: "var(--muted)",
+                      }}
+                    >
+                      <Icon className="size-4" style={{ color: "var(--primary)" }} aria-hidden="true" />
                     </span>
-                    <span className="font-mono text-xs" style={{ color: "var(--primary)" }}>
-                      {String(index + 1).padStart(2, "0")}
+                    <span className="font-mono text-xs font-medium" style={{ color: "var(--primary)" }}>
+                      /{String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
+
                   <h3
-                    className="mt-5 font-sans text-base font-semibold tracking-tight"
+                    className="mt-5 font-sans text-lg font-semibold tracking-tight"
                     style={{ color: "var(--foreground)" }}
                   >
                     {service.title}
                   </h3>
                   <p
-                    className="mt-2 font-mono text-[11px] leading-5"
+                    className="mt-2 font-sans text-sm leading-relaxed text-pretty"
                     style={{ color: "var(--muted-foreground)" }}
                   >
                     {service.description}
                   </p>
-                  <ul className="mt-5 space-y-2 border-t pt-4" style={{ borderColor: "var(--border)" }}>
+
+                  <ul
+                    className="mt-6 space-y-2 border-t pt-4"
+                    style={{ borderColor: "var(--border)" }}
+                  >
                     {service.features.map((feature) => (
                       <li
                         key={feature}
-                        className="flex items-center gap-2 font-mono text-[11px]"
+                        className="flex items-center gap-2 font-sans text-xs"
                         style={{ color: "var(--muted-foreground)" }}
                       >
-                        <Check className="size-3" style={{ color: "var(--primary)" }} />
+                        <Check className="size-3.5 shrink-0" style={{ color: "var(--primary)" }} aria-hidden="true" />
                         {feature}
                       </li>
                     ))}
                   </ul>
-                </article>
+                </SpotlightCard>
               );
             })}
           </div>
@@ -205,22 +229,32 @@ export default function DigitalMarketingPage() {
       <section className="section-block">
         <div className="site-container">
           <SectionHeading
-            eyebrow="Approach"
-            title="A process that repeats"
-            description="The same four steps, every time — tuned to your market and your numbers."
+            eyebrow="Methodology"
+            title="A repeatable growth loop."
+            description="Disciplined experimentation tuned to your market, unit economics, and customer lifecycle."
           />
-          <div className="mt-10 border-t" style={{ borderColor: "var(--border)" }}>
+
+          <div
+            className="mt-10 divide-y rounded-2xl border px-6 sm:px-8"
+            style={{
+              borderColor: "var(--border)",
+              background: "var(--card)",
+              boxShadow: "var(--shadow-card)",
+            }}
+          >
             {process.map(([step, title, text]) => (
               <div
                 key={step}
-                className="grid gap-2 border-b py-5 sm:grid-cols-[48px_180px_1fr] sm:items-center"
+                className="grid gap-2 py-5 sm:grid-cols-[52px_200px_1fr] sm:items-center"
                 style={{ borderColor: "var(--border)" }}
               >
-                <span className="font-mono text-xs" style={{ color: "var(--primary)" }}>{step}</span>
-                <span className="font-sans text-sm font-semibold" style={{ color: "var(--foreground)" }}>
+                <span className="font-mono text-xs font-medium" style={{ color: "var(--primary)" }}>
+                  {step}
+                </span>
+                <span className="font-sans text-base font-semibold" style={{ color: "var(--foreground)" }}>
                   {title}
                 </span>
-                <span className="font-mono text-xs leading-6" style={{ color: "var(--muted-foreground)" }}>
+                <span className="font-sans text-sm leading-relaxed" style={{ color: "var(--muted-foreground)" }}>
                   {text}
                 </span>
               </div>
@@ -230,59 +264,70 @@ export default function DigitalMarketingPage() {
       </section>
 
       <section className="section-block">
-        <div className="site-container grid gap-10 lg:grid-cols-2">
+        <div className="site-container grid gap-10 lg:grid-cols-2 lg:items-center">
           <div>
             <SectionHeading
-              eyebrow="Why us"
-              title="Why teams choose The Tech Resolver"
-              description="Creativity paired with data, and a team that stays accountable after launch."
+              eyebrow="Why The Tech Resolver"
+              title="Where growth meets real engineering."
+              description="Most agencies stop at slides. Because we also engineer your web platform, we turn insights into shipped conversion lifts fast."
             />
-            <ul className="mt-8 space-y-3">
+            <ul className="mt-8 space-y-3.5">
               {reasons.map((reason) => (
                 <li
                   key={reason}
-                  className="flex items-center gap-2 font-mono text-xs"
-                  style={{ color: "var(--muted-foreground)" }}
+                  className="flex items-start gap-2.5 font-sans text-sm"
+                  style={{ color: "var(--foreground)" }}
                 >
-                  <span className="size-1.5" style={{ background: "var(--primary)" }} />
-                  {reason}
+                  <CheckCircle2
+                    className="mt-0.5 size-4 shrink-0"
+                    style={{ color: "var(--primary)" }}
+                    aria-hidden="true"
+                  />
+                  <span>{reason}</span>
                 </li>
               ))}
             </ul>
             <Link href="/contacts" className="btn-brand mt-8">
               Schedule a consultation
-              <ArrowUpRight className="size-3.5" />
+              <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-4">
             {[
-              { icon: Globe, value: "150+", label: "Websites launched" },
-              { icon: Users, value: "50+", label: "Team members" },
-              { icon: Smartphone, value: "100%", label: "Client focus" },
-              { icon: BarChart3, value: "24/7", label: "Support" },
+              { icon: Globe, value: "40+", label: "Launches scaled" },
+              { icon: Users, value: "12", label: "Senior specialists" },
+              { icon: Smartphone, value: "98+", label: "CWV performance" },
+              { icon: BarChart3, value: "24/7", label: "Monitoring" },
             ].map(({ icon: Icon, value, label }) => (
-              <div
-                key={label}
-                className="border p-5"
-                style={{ borderColor: "var(--border)" }}
-              >
-                <Icon className="size-5" style={{ color: "var(--primary)" }} />
-                <p className="mt-5 font-sans text-2xl font-semibold" style={{ color: "var(--foreground)" }}>
+              <SpotlightCard key={label} className="p-6">
+                <span
+                  className="flex size-10 items-center justify-center rounded-xl border"
+                  style={{
+                    borderColor: "var(--border-strong)",
+                    background: "var(--muted)",
+                  }}
+                >
+                  <Icon className="size-4" style={{ color: "var(--primary)" }} aria-hidden="true" />
+                </span>
+                <p
+                  className="mt-5 font-sans text-3xl font-semibold tracking-tight tabular-nums"
+                  style={{ color: "var(--foreground)" }}
+                >
                   {value}
                 </p>
                 <p className="label-mono mt-1">{label}</p>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </div>
       </section>
 
       <ContactCta
-        eyebrow="Ready?"
-        title="Transform your digital presence"
-        description="Let's discuss your marketing goals and build a plan that fits them."
-        label="Get started"
+        eyebrow="Ready to grow?"
+        title="Transform your digital presence."
+        description="Let's audit your current funnel and craft a growth program tied to measurable revenue."
+        label="Request a growth audit"
       />
     </>
   );

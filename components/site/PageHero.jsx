@@ -10,23 +10,44 @@ export default function PageHero({
 }) {
   return (
     <section
-      className={cn("relative overflow-hidden border-b", className)}
+      className={cn("relative isolate overflow-hidden border-b", className)}
       style={{ borderColor: "var(--border)" }}
     >
-      <div className="pixel-field hero-pixels pointer-events-none absolute inset-0 opacity-70" />
+      <div
+        aria-hidden="true"
+        className="studio-grid-bg pointer-events-none absolute inset-0 opacity-70"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(65% 55% at 50% 0%, color-mix(in oklab, var(--primary) 13%, transparent), transparent 70%), radial-gradient(45% 45% at 80% 10%, color-mix(in oklab, var(--field-crest) 9%, transparent), transparent 65%)",
+        }}
+      />
 
-      <div className="site-container relative py-14 sm:py-20">
+      <div className="site-container relative py-16 sm:py-24">
         <div className="max-w-3xl">
           {eyebrow ? (
-            <div className="mb-5 flex items-center gap-2">
-              <span className="size-1.5" style={{ background: "var(--primary)" }} />
+            <div
+              className="mb-6 inline-flex items-center gap-2 rounded-full border px-3 py-1"
+              style={{
+                borderColor: "var(--border-strong)",
+                background: "color-mix(in oklab, var(--card) 80%, transparent)",
+              }}
+            >
+              <span
+                className="size-1.5 rounded-full"
+                style={{ background: "var(--primary)" }}
+                aria-hidden="true"
+              />
               <span className="label-mono">{eyebrow}</span>
             </div>
           ) : null}
 
           <h1
             className={cn(
-              "font-sans text-[clamp(2.5rem,8vw,4.75rem)] leading-[0.96] font-semibold tracking-[-0.05em] text-balance",
+              "font-sans text-[clamp(2.25rem,1.4rem+3.2vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance",
               titleClassName
             )}
             style={{ color: "var(--foreground)" }}
@@ -35,7 +56,9 @@ export default function PageHero({
           </h1>
 
           {description ? (
-            <p className="section-subtitle max-w-2xl text-pretty">{description}</p>
+            <p className="section-subtitle mt-5 max-w-[58ch] text-base sm:text-lg">
+              {description}
+            </p>
           ) : null}
         </div>
 

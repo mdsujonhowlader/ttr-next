@@ -1,39 +1,113 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 
 import SectionHeading from "@/components/site/SectionHeading";
+import SpotlightCard from "@/components/site/SpotlightCard";
 import languagesAndTools from "@/utils/languageandtools";
 
+const categories = ["All", "Frontend", "Backend", "Data & Cloud"];
+
 export default function LanguagesAndTools() {
+  const [selected, setSelected] = useState("All");
+
+  const visibleTools =
+    selected === "All"
+      ? languagesAndTools
+      : languagesAndTools.filter((tool) => tool.category === selected);
+
   return (
     <section className="section-block">
       <div className="site-container">
-        <SectionHeading
-          eyebrow="04 / The stack"
-          title="Languages & tools we work with"
-          description="A pragmatic toolkit chosen for speed, reliability and long-term maintainability."
-        />
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <SectionHeading
+            eyebrow="05 / Technology stack"
+            title="Modern tools chosen for longevity."
+            description="A pragmatic, battle-tested toolkit engineered for fast iteration, strong type safety, and effortless scale."
+          />
 
-        <div
-          className="mt-10 grid grid-cols-2 border-t sm:grid-cols-3 lg:grid-cols-4"
-          style={{ borderColor: "var(--border)" }}
-        >
-          {languagesAndTools.map((tool, i) => (
-            <div
+          <div
+            role="tablist"
+            aria-label="Filter technologies by layer"
+            className="flex flex-wrap gap-1.5"
+          >
+            {categories.map((cat) => {
+              const active = selected === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelected(cat)}
+                  className="cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{
+                    borderColor: active
+                      ? "color-mix(in oklab, var(--primary) 50%, var(--border-strong))"
+                      : "var(--border-strong)",
+                    background: active
+                      ? "color-mix(in oklab, var(--primary) 13%, var(--muted))"
+                      : "var(--card)",
+                    color: active ? "var(--foreground)" : "var(--muted-foreground)",
+                    outlineColor: "var(--ring)",
+                  }}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {visibleTools.map((tool, index) => (
+            <SpotlightCard
               key={tool.id}
-              className="flex items-center gap-3 border-b border-r p-4"
-              style={{ borderColor: "var(--border)" }}
+              className="group flex items-center gap-3.5 rounded-xl p-4"
             >
-              <span className="font-mono text-[10px]" style={{ color: "var(--primary)" }}>
-                {String(i + 1).padStart(2, "0")}
+              <span
+                className="relative flex size-10 shrink-0 items-center justify-center rounded-lg border p-2 transition-colors group-hover:border-[var(--primary)]"
+                style={{
+                  borderColor: "var(--border)",
+                  background: "var(--muted)",
+                }}
+              >
+                <Image
+                  src={tool.imageSrc?.light || "/file.svg"}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="size-5 object-contain dark:hidden"
+                />
+                <Image
+                  src={tool.imageSrc?.dark || "/file.svg"}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className={`hidden size-5 object-contain dark:block ${
+                    tool.invertDark ? "dark:invert" : ""
+                  }`}
+                />
               </span>
-              <span className="relative size-6">
-                <Image src={tool.imageSrc?.light || "/file.svg"} alt="" fill className="object-contain dark:hidden" />
-                <Image src={tool.imageSrc?.dark || "/file.svg"} alt="" fill className="hidden object-contain dark:block" />
+              <div className="min-w-0 flex-1">
+                <p
+                  className="truncate font-sans text-sm font-medium"
+                  style={{ color: "var(--foreground)" }}
+                >
+                  {tool.name}
+                </p>
+                <p className="font-mono text-[0.65rem]" style={{ color: "var(--muted-foreground)" }}>
+                  {tool.category}
+                </p>
+              </div>
+              <span
+                className="hidden font-mono text-[0.65rem] tabular-nums sm:inline"
+                style={{ color: "var(--primary)" }}
+              >
+                {String(index + 1).padStart(2, "0")}
               </span>
-              <span className="font-mono text-xs" style={{ color: "var(--foreground)" }}>
-                {tool.name}
-              </span>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
       </div>

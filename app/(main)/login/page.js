@@ -1,8 +1,9 @@
 "use client";
 
 import { loginAdmin } from "@/actions/loginAction";
-import { Eye, EyeOff, LogIn } from "lucide-react";
+import SpotlightCard from "@/components/site/SpotlightCard";
 import { Field, Input, Label } from "@headlessui/react";
+import { Eye, EyeOff, Loader2, Lock, LogIn } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -19,7 +20,7 @@ export default function LoginPage() {
     if (!res.success) {
       toast.error(res.error);
     } else {
-      toast.success("Login successfully");
+      toast.success("Signed in successfully");
       const requested = new URLSearchParams(window.location.search).get("redirect");
       const destination =
         requested && requested.startsWith("/dashboard")
@@ -30,14 +31,31 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="relative overflow-hidden">
-      <div className="pixel-field hero-pixels pointer-events-none absolute inset-0 opacity-50" />
+    <section className="relative isolate overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="studio-grid-bg pointer-events-none absolute inset-0 opacity-70"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(55% 45% at 50% 0%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%)",
+        }}
+      />
 
-      <div className="site-container relative flex min-h-[70vh] items-center justify-center py-16">
+      <div className="site-container relative flex min-h-[75vh] items-center justify-center py-20">
         <div className="w-full max-w-md">
           <div className="mb-8 text-center">
-            <div className="mb-5 flex items-center justify-center gap-2">
-              <span className="size-1.5" style={{ background: "var(--primary)" }} />
+            <div
+              className="mb-5 inline-flex items-center gap-2 rounded-full border px-3 py-1"
+              style={{
+                borderColor: "var(--border-strong)",
+                background: "color-mix(in oklab, var(--card) 80%, transparent)",
+              }}
+            >
+              <Lock className="size-3" style={{ color: "var(--primary)" }} aria-hidden="true" />
               <span className="label-mono">Protected area</span>
             </div>
             <h1
@@ -46,19 +64,19 @@ export default function LoginPage() {
             >
               Admin sign in
             </h1>
-            <p className="section-subtitle mx-auto text-center">
-              Sign in to access the dashboard.
+            <p className="section-subtitle mx-auto mt-2 text-center text-sm">
+              Authenticate to access The Tech Resolver studio dashboard.
             </p>
           </div>
 
-          <div className="panel p-6 sm:p-8">
+          <SpotlightCard className="p-7 sm:p-8">
             <form onSubmit={handleSubmit} className="space-y-5">
               <Field className="space-y-2">
-                <Label className="label-mono">Email address</Label>
+                <Label className="label-mono block">Email address</Label>
                 <Input
                   name="email"
                   type="email"
-                  placeholder="admin@example.com"
+                  placeholder="admin@techresolver.com"
                   autoComplete="email"
                   className="field-line"
                   required
@@ -66,7 +84,7 @@ export default function LoginPage() {
               </Field>
 
               <Field className="space-y-2">
-                <Label className="label-mono">Password</Label>
+                <Label className="label-mono block">Password</Label>
                 <div className="relative">
                   <Input
                     name="password"
@@ -80,13 +98,13 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute top-1/2 right-3 -translate-y-1/2"
+                    className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded p-1 transition-colors hover:text-[var(--foreground)]"
                     style={{ color: "var(--muted-foreground)" }}
                   >
                     {showPassword ? (
-                      <EyeOff className="size-4" />
+                      <EyeOff className="size-4" aria-hidden="true" />
                     ) : (
-                      <Eye className="size-4" />
+                      <Eye className="size-4" aria-hidden="true" />
                     )}
                   </button>
                 </div>
@@ -95,28 +113,28 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-brand w-full disabled:opacity-60"
+                className="btn-brand w-full py-3 disabled:opacity-60"
               >
                 {loading ? (
                   <>
-                    <span className="size-3 animate-spin border border-current border-t-transparent" />
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                     Signing in...
                   </>
                 ) : (
                   <>
-                    <LogIn className="size-3.5" />
+                    <LogIn className="size-4" aria-hidden="true" />
                     Sign in
                   </>
                 )}
               </button>
             </form>
-          </div>
+          </SpotlightCard>
 
           <p
-            className="mt-6 text-center font-mono text-[11px]"
+            className="mt-6 text-center font-mono text-xs"
             style={{ color: "var(--muted-foreground)" }}
           >
-            Authorized access only.
+            Authorized studio personnel only.
           </p>
         </div>
       </div>

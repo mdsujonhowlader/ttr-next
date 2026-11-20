@@ -2,15 +2,16 @@ import ReviewSection from "@/components/ReviewSection";
 import ContactCta from "@/components/site/ContactCta";
 import PageHero from "@/components/site/PageHero";
 import SectionHeading from "@/components/site/SectionHeading";
+import SpotlightCard from "@/components/site/SpotlightCard";
 import StatStrip from "@/components/site/StatStrip";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Compass, Cpu, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
 export const metadata = {
-  title: "About Us - The Tech Resolver",
+  title: "About Us",
   description:
-    "Learn about The Tech Resolver - a professional software company delivering innovative digital solutions.",
+    "Learn about The Tech Resolver — a senior digital product studio crafting resilient software, AI workflows, and scalable brand experiences.",
 };
 
 const founders = [
@@ -18,15 +19,36 @@ const founders = [
     name: "Md. Tanvirul Islam Tanvir",
     role: "Co-Founder & CEO",
     image: "/teams/tanvir.jpg",
-    body: "The future of software development is bright and filled with limitless possibilities. Emerging technologies like artificial intelligence, machine learning, cloud computing and automation are changing how we build. I believe these advances let us create faster, smarter applications and solve problems that did not have good answers before.",
+    body: "The future of software development is bright and filled with limitless possibilities. Emerging technologies like artificial intelligence, machine learning, cloud computing, and automation are changing how we build. These advances let us craft faster, smarter applications and solve problems that did not have good answers before.",
     quote: "Build the thing, learn from it, then build the next one better.",
   },
   {
     name: "Md. Sujon Howlader",
     role: "Co-Founder & CTO",
     image: "/teams/sujon.jpg",
-    body: "Software is moving toward scalable, secure and intelligent systems. I care about the unglamorous parts — architecture, performance, reliability — because that is what lets a good idea survive real users. Our job is to make ambitious products feel effortless.",
+    body: "Software is moving toward scalable, secure, and intelligent systems. I care about the unglamorous parts — architecture, performance, reliability — because that is what lets a good idea survive real users. Our job is to make ambitious products feel effortless.",
     quote: "Good engineering is what makes good design credible.",
+  },
+];
+
+const principles = [
+  {
+    icon: Compass,
+    title: "Clarity before code",
+    description:
+      "We invest early in sharp product framing and architectural decisions so sprints stay calm and predictable.",
+  },
+  {
+    icon: Cpu,
+    title: "Senior ownership",
+    description:
+      "You work directly with the engineers and designers building your product — zero telephone games.",
+  },
+  {
+    icon: Sparkles,
+    title: "Craft that converts",
+    description:
+      "Every interaction, loading state, and millisecond of performance is tuned to earn user trust.",
   },
 ];
 
@@ -37,29 +59,48 @@ export default function AboutPage() {
         eyebrow="04 / About"
         title={
           <>
-            Small team.
+            Small senior team.
             <br />
-            <span style={{ color: "var(--primary)" }}>Wide range.</span>
+            <span className="banded-text">Outsized range.</span>
           </>
         }
-        description="We are a digital product studio built around one idea: senior people, working closely, shipping things that matter."
+        description="We built The Tech Resolver around a simple conviction: senior builders working closely together ship better software than bloated agencies ever can."
       >
-        <div className="relative mt-10 aspect-[21/8] overflow-hidden border" style={{ borderColor: "var(--border)" }}>
+        <div
+          className="relative mt-12 aspect-[21/9] overflow-hidden rounded-2xl border"
+          style={{
+            borderColor: "var(--border-strong)",
+            boxShadow: "var(--shadow-elevated)",
+          }}
+        >
           <Image
             src="/developer-team.jpg"
-            alt="The team working together"
+            alt="The Tech Resolver team collaborating together"
             fill
+            priority
             className="object-cover"
           />
           <div
+            aria-hidden="true"
             className="absolute inset-0"
-            style={{ background: "linear-gradient(to top, var(--background), transparent 70%)" }}
+            style={{
+              background:
+                "linear-gradient(to top, color-mix(in oklab, var(--background) 88%, transparent), transparent 65%)",
+            }}
           />
-          <div className="absolute right-4 bottom-4 left-4 flex flex-wrap items-end justify-between gap-4">
-            <p className="label-mono">Badda, Dhaka · Working everywhere</p>
+          <div className="absolute right-5 bottom-5 left-5 flex flex-wrap items-end justify-between gap-4 sm:right-7 sm:bottom-7 sm:left-7">
+            <div>
+              <p className="label-mono">Studio headquarters</p>
+              <p
+                className="mt-1 font-sans text-sm font-medium sm:text-base"
+                style={{ color: "var(--foreground)" }}
+              >
+                Dhaka, Bangladesh · Partnering with teams worldwide
+              </p>
+            </div>
             <Link href="/contacts" className="btn-brand">
               Work with us
-              <ArrowUpRight className="size-3.5" />
+              <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -69,93 +110,160 @@ export default function AboutPage() {
         <div className="site-container">
           <StatStrip
             stats={[
-              { value: "02+", label: "Years together" },
-              { value: "10+", label: "Projects delivered" },
-              { value: "12", label: "Team members" },
-              { value: "03", label: "Awards" },
+              { value: "40+", label: "Products shipped" },
+              { value: "98%", label: "Client retention" },
+              { value: "12", label: "Senior builders" },
+              { value: "03", label: "Industry awards" },
             ]}
           />
         </div>
       </section>
 
       <section className="section-block">
-        <div className="site-container grid gap-10 lg:grid-cols-[260px_1fr] lg:gap-16">
+        <div className="site-container grid gap-10 lg:grid-cols-[0.9fr_1.3fr] lg:gap-16">
           <div>
-            <span className="label-mono">Our goal</span>
-            <h2 className="section-title mt-4">Satisfied clients, local and global</h2>
+            <span className="label-mono">Our mission</span>
+            <h2 className="section-title mt-3">
+              Making great software feel dependable, not accidental.
+            </h2>
           </div>
-          <div className="space-y-5 font-mono text-sm leading-7" style={{ color: "var(--muted-foreground)" }}>
+          <div
+            className="max-w-[62ch] space-y-5 font-sans text-base leading-relaxed text-pretty"
+            style={{ color: "var(--muted-foreground)" }}
+          >
             <p>
-              We started The Tech Resolver to make good software feel less like a
-              lottery. That means clear scopes, direct access to the people doing
-              the work, and a bias toward shipping instead of theatre.
+              We founded The Tech Resolver to take the guesswork out of shipping
+              ambitious software. That means honest scoping, direct access to
+              the engineers doing the work, and a relentless bias toward
+              shipping real value over process theatre.
             </p>
             <p>
-              Today we help teams across the world design, build and grow digital
-              products. The tools change. The approach does not: understand the
-              problem, make the smallest right decision, and keep improving.
+              Today we partner with founders and growing companies globally to
+              design, architect, and scale digital products. The frameworks
+              evolve — our discipline does not: understand the problem deeply,
+              make the cleanest architectural choice, and iterate relentlessly.
             </p>
-            <div className="border-l-2 pl-5" style={{ borderColor: "var(--primary)" }}>
-              <p className="font-sans text-base font-medium" style={{ color: "var(--foreground)" }}>
+            <div
+              className="rounded-xl border-l-2 py-1 pl-5"
+              style={{ borderColor: "var(--primary)" }}
+            >
+              <p
+                className="font-sans text-base font-semibold"
+                style={{ color: "var(--foreground)" }}
+              >
                 Quality, trust, and continuous improvement — in that order.
               </p>
             </div>
           </div>
+        </div>
+
+        <div className="site-container mt-14 grid gap-4 sm:grid-cols-3">
+          {principles.map((item) => {
+            const Icon = item.icon;
+            return (
+              <SpotlightCard key={item.title} className="p-6">
+                <span
+                  className="flex size-10 items-center justify-center rounded-xl border"
+                  style={{
+                    borderColor: "var(--border-strong)",
+                    background: "var(--muted)",
+                    color: "var(--primary)",
+                  }}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                <h3
+                  className="mt-5 font-sans text-base font-semibold"
+                  style={{ color: "var(--foreground)" }}
+                >
+                  {item.title}
+                </h3>
+                <p
+                  className="mt-2 font-sans text-sm leading-relaxed text-pretty"
+                  style={{ color: "var(--muted-foreground)" }}
+                >
+                  {item.description}
+                </p>
+              </SpotlightCard>
+            );
+          })}
         </div>
       </section>
 
       <section className="section-block">
         <div className="site-container">
           <SectionHeading
-            eyebrow="Founders"
-            title="The people you'll actually work with"
-            description="No account-manager layer. The decisions get made in the room with the builders."
+            eyebrow="Leadership"
+            title="The builders you'll actually work with."
+            description="No account-manager insulation. Key product and architecture decisions happen directly in the room with our founders."
           />
 
-          <div className="mt-10 space-y-4">
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {founders.map((founder, index) => (
-              <article
+              <SpotlightCard
                 key={founder.name}
-                className="grid gap-6 border p-4 sm:p-6 lg:grid-cols-[280px_1fr]"
-                style={{ borderColor: "var(--border)" }}
+                as="article"
+                className="flex flex-col overflow-hidden"
               >
-                <div className="relative aspect-square overflow-hidden" style={{ background: "var(--muted)" }}>
-                  <Image
-                    src={founder.image}
-                    alt={founder.name}
-                    fill
-                    className={`object-cover ${index === 1 ? "grayscale" : ""}`}
-                  />
-                </div>
-                <div className="flex flex-col justify-between gap-8">
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs" style={{ color: "var(--primary)" }}>
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <span className="label-mono">{founder.role}</span>
-                    </div>
-                    <h3
-                      className="mt-4 font-sans text-xl font-semibold tracking-tight"
-                      style={{ color: "var(--foreground)" }}
-                    >
-                      {founder.name}
-                    </h3>
-                    <p
-                      className="mt-4 max-w-2xl font-mono text-xs leading-6"
-                      style={{ color: "var(--muted-foreground)" }}
-                    >
-                      {founder.body}
-                    </p>
+                <div className="grid gap-6 p-6 sm:grid-cols-[180px_1fr] sm:p-7">
+                  <div
+                    className="relative aspect-square overflow-hidden rounded-xl border"
+                    style={{
+                      borderColor: "var(--border-strong)",
+                      background: "var(--muted)",
+                    }}
+                  >
+                    <Image
+                      src={founder.image}
+                      alt={founder.name}
+                      fill
+                      sizes="(min-width: 640px) 180px, 100vw"
+                      className="object-cover"
+                    />
                   </div>
+
+                  <div className="flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="font-mono text-xs font-medium"
+                          style={{ color: "var(--primary)" }}
+                        >
+                          0{index + 1}
+                        </span>
+                        <span className="label-mono">{founder.role}</span>
+                      </div>
+                      <h3
+                        className="mt-2.5 font-sans text-xl font-semibold tracking-tight"
+                        style={{ color: "var(--foreground)" }}
+                      >
+                        {founder.name}
+                      </h3>
+                      <p
+                        className="mt-3 font-sans text-sm leading-relaxed text-pretty"
+                        style={{ color: "var(--muted-foreground)" }}
+                      >
+                        {founder.body}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  className="mt-auto border-t px-6 py-4 sm:px-7"
+                  style={{
+                    borderColor: "var(--border)",
+                    background: "color-mix(in oklab, var(--muted) 45%, var(--card))",
+                  }}
+                >
                   <p
-                    className="border-t pt-4 font-sans text-sm font-medium"
-                    style={{ borderColor: "var(--border)", color: "var(--foreground)" }}
+                    className="font-sans text-sm font-medium italic"
+                    style={{ color: "var(--foreground)" }}
                   >
                     “{founder.quote}”
                   </p>
                 </div>
-              </article>
+              </SpotlightCard>
             ))}
           </div>
         </div>
@@ -164,9 +272,9 @@ export default function AboutPage() {
       <ReviewSection />
 
       <ContactCta
-        eyebrow="Join us"
-        title="Let's make something worth shipping"
-        description="Bring us the ambiguous, the ambitious or the overdue. We are ready."
+        eyebrow="Join forces"
+        title="Let's build something worth shipping."
+        description="Bring us the ambiguous, the ambitious, or the overdue. We're ready to roll up our sleeves."
       />
     </>
   );

@@ -4,9 +4,9 @@ import ProjectHero from "@/components/projects/ProjectHero";
 import ProjectsClient from "./ProjectsClient";
 
 export const metadata = {
-  title: "Projects - The Tech Resolver",
+  title: "Projects",
   description:
-    "A curated collection of work across digital products, web applications, and brand experiences.",
+    "A curated collection of case studies across SaaS products, web platforms, AI workflows, and brand experiences.",
 };
 
 export const dynamic = "force-dynamic";
@@ -35,8 +35,8 @@ export default async function ProjectsPage() {
 
       <ContactCta
         eyebrow="Your project"
-        title="Let's build the next one"
-        description="Tell us what you're making. We'll bring the design, engineering and momentum."
+        title="Let's engineer the next flagship launch."
+        description="Tell us what you're building. We'll bring senior product design, architecture, and weekly shipping momentum."
       />
     </>
   );

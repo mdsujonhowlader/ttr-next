@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import ProjectFilters from "@/components/projects/ProjectFilters";
 import ProjectGrid from "@/components/projects/ProjectGrid";
 
@@ -45,6 +45,8 @@ export default function ProjectsClient({ projects, categories, allTags }) {
       <ProjectFilters
         categories={categories}
         tags={allTags}
+        resultCount={filtered.length}
+        totalCount={projects.length}
         onFilterChange={handleFilterChange}
       />
 

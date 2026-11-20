@@ -7,9 +7,9 @@ import { Suspense } from "react";
 import LoadingFullApp from "./loading";
 
 export const metadata = {
-  title: "Blog - The Tech Resolver",
+  title: "Field Notes & Blog",
   description:
-    "Read our latest articles on web development, digital marketing, and technology trends.",
+    "Engineering notes, architecture breakdowns, and growth strategies from the senior team at The Tech Resolver.",
 };
 
 export default async function BlogsPage() {
@@ -23,10 +23,10 @@ export default async function BlogsPage() {
         <div className="site-container">
           <SectionHeading
             eyebrow="Latest articles"
-            title="Fresh from the team"
-            description="Practical writing on design, engineering and the systems behind both."
+            title="Fresh from the engineering team."
+            description="Practical writing on product architecture, design systems, AI engineering, and measurable growth."
           />
-          <div className="mt-10">
+          <div className="mt-12">
             <Suspense fallback={<LoadingFullApp />}>
               <BlogList blogs={blogs} />
             </Suspense>
@@ -35,11 +35,11 @@ export default async function BlogsPage() {
       </section>
 
       <ContactCta
-        eyebrow="Subscribe"
-        title="Get the next one in your inbox"
-        description="We share occasional notes on building better products. No noise."
+        eyebrow="Work with us"
+        title="Want to build with the team behind these notes?"
+        description="Tell us what you're shipping next and we'll bring senior design and engineering momentum."
         href="/contacts"
-        label="Get in touch"
+        label="Start a project"
       />
     </>
   );
