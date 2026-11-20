@@ -79,7 +79,7 @@ export default function CommandPalette() {
       {
         id: "about",
         group: "Navigation",
-        label: "About The Tech Resolver & Founders",
+        label: "About The Tech Resolver & Leadership",
         hint: "/about",
         icon: Users,
         run: () => router.push("/about"),
@@ -108,7 +108,7 @@ export default function CommandPalette() {
       {
         id: "copy-email",
         group: "Quick Actions",
-        label: "Copy Studio Email (info@techresolver.com)",
+        label: "Copy Company Email (info@techresolver.com)",
         hint: "Clipboard",
         icon: Copy,
         run: async () => {
@@ -344,7 +344,7 @@ export default function CommandPalette() {
                 }}
               >
                 <span>↑↓ to navigate · ↵ to select</span>
-                <span style={{ color: "var(--primary)" }}>The Tech Resolver Studio</span>
+                <span style={{ color: "var(--primary)" }}>The Tech Resolver · Software Company</span>
               </div>
             </DialogPanel>
           </TransitionChild>

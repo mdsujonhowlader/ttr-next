@@ -97,7 +97,7 @@ export default function SingleBlogContent({ blog }) {
       </section>
 
       <section className="section-block">
-        <div className="site-container grid gap-10 lg:grid-cols-[1fr_280px] lg:items-start lg:gap-12">
+        <div className="site-container grid gap-10 md:grid-cols-[1fr_260px] md:items-start lg:gap-12">
           <article className="min-w-0">
             {blog?.imageId?.url ? (
               <div

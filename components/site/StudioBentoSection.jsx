@@ -48,22 +48,22 @@ const deploySteps = [
 
 const themePresets = [
   {
-    name: "Emerald Studio",
+    name: "Emerald Core",
     accent: "#34d399",
     secondary: "#38bdf8",
-    badge: "Default flagship",
+    badge: "Enterprise flagship",
   },
   {
     name: "Electric Cyan",
     accent: "#38bdf8",
     secondary: "#818cf8",
-    badge: "Developer tools",
+    badge: "Cloud & DevTools",
   },
   {
     name: "Indigo Labs",
     accent: "#818cf8",
     secondary: "#f472b6",
-    badge: "AI & Enterprise",
+    badge: "AI & Automation",
   },
 ];
 
@@ -95,10 +95,10 @@ export default function StudioBentoSection() {
           description="We don't ship brochure ware. Every product we build combines autonomous AI workflows, sub-second edge performance, and tokenized design systems."
         />
 
-        <div className="mt-12 grid gap-5 lg:grid-cols-12">
+        <div className="mt-10 grid gap-5 md:grid-cols-12 sm:mt-12">
           {/* Card 1: 7 cols — Autonomous Agent & AI Orchestration Mesh */}
-          <Reveal className="lg:col-span-7" delay={0}>
-            <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-8">
+          <Reveal className="min-w-0 md:col-span-7" delay={0}>
+            <SpotlightCard className="flex h-full flex-col justify-between p-5 sm:p-7 lg:p-8">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 font-mono text-xs" style={{ color: "var(--primary)" }}>
@@ -204,8 +204,8 @@ export default function StudioBentoSection() {
           </Reveal>
 
           {/* Card 2: 5 cols — Sub-second Core Web Vitals & Speed */}
-          <Reveal className="lg:col-span-5" delay={0.08}>
-            <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-8">
+          <Reveal className="min-w-0 md:col-span-5" delay={0.08}>
+            <SpotlightCard className="flex h-full flex-col justify-between p-5 sm:p-7 lg:p-8">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-2 font-mono text-xs" style={{ color: "var(--field-crest)" }}>
@@ -225,7 +225,7 @@ export default function StudioBentoSection() {
                 </p>
 
                 {/* Score gauges */}
-                <div className="mt-6 grid grid-cols-3 gap-3">
+                <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
                   {[
                     { label: "Performance", score: "99" },
                     { label: "Accessibility", score: "100" },
@@ -233,14 +233,14 @@ export default function StudioBentoSection() {
                   ].map((item) => (
                     <div
                       key={item.label}
-                      className="flex flex-col items-center rounded-xl border p-3.5 text-center"
+                      className="flex min-w-0 flex-col items-center rounded-xl border p-2.5 text-center sm:p-3.5"
                       style={{
                         borderColor: "var(--border)",
                         background: "color-mix(in oklab, var(--muted) 55%, transparent)",
                       }}
                     >
                       <span
-                        className="flex size-12 items-center justify-center rounded-full border-2 font-mono text-base font-bold tabular-nums"
+                        className="flex size-10 items-center justify-center rounded-full border-2 font-mono text-sm font-bold tabular-nums sm:size-12 sm:text-base"
                         style={{
                           borderColor: "var(--primary)",
                           color: "var(--foreground)",
@@ -249,7 +249,7 @@ export default function StudioBentoSection() {
                       >
                         {item.score}
                       </span>
-                      <span className="mt-2 font-mono text-[0.65rem] uppercase tracking-wider" style={{ color: "var(--muted-foreground)" }}>
+                      <span className="mt-2 truncate w-full font-mono text-[0.58rem] uppercase tracking-wider sm:text-[0.65rem]" style={{ color: "var(--muted-foreground)" }}>
                         {item.label}
                       </span>
                     </div>
@@ -288,8 +288,8 @@ export default function StudioBentoSection() {
           </Reveal>
 
           {/* Card 3: 5 cols — Interactive CI/CD Deployment Simulator */}
-          <Reveal className="lg:col-span-5" delay={0.12}>
-            <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-8">
+          <Reveal className="min-w-0 md:col-span-5" delay={0.12}>
+            <SpotlightCard className="flex h-full flex-col justify-between p-5 sm:p-7 lg:p-8">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 font-mono text-xs" style={{ color: "var(--primary)" }}>
@@ -367,8 +367,8 @@ export default function StudioBentoSection() {
           </Reveal>
 
           {/* Card 4: 7 cols — Interactive Tokenized Design Systems */}
-          <Reveal className="lg:col-span-7" delay={0.16}>
-            <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-8">
+          <Reveal className="min-w-0 md:col-span-7" delay={0.16}>
+            <SpotlightCard className="flex h-full flex-col justify-between p-5 sm:p-7 lg:p-8">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 font-mono text-xs" style={{ color: "var(--field-hover)" }}>

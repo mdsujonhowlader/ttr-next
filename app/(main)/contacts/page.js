@@ -122,8 +122,8 @@ export default function ContactPage() {
       </PageHero>
 
       <section className="section-block">
-        <div className="site-container grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
-          <SpotlightCard className="p-7 sm:p-10">
+        <div className="site-container grid gap-6 md:grid-cols-[1.32fr_1fr] md:items-start">
+          <SpotlightCard className="p-6 sm:p-8 lg:p-10">
             <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="size-2 rounded-full" style={{ background: "var(--primary)" }} aria-hidden="true" />
@@ -312,7 +312,7 @@ export default function ContactPage() {
             <SpotlightCard className="p-6 sm:p-7">
               <span className="label-mono">Social</span>
               <p className="mt-2 font-sans text-sm" style={{ color: "var(--muted-foreground)" }}>
-                Follow studio launches, engineering notes, and behind-the-scenes work.
+                Follow software releases, engineering notes, and company updates.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 {socials.map(({ icon: Icon, label, href }) => (

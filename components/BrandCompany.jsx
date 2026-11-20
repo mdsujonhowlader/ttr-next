@@ -1,8 +1,9 @@
 "use client";
 
+import gsap from "gsap";
 import { Pause, Play } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const logos = [
   { name: "GMG", src: "/company/gmg.png" },
@@ -14,10 +15,10 @@ const logos = [
 ];
 
 const highlights = [
-  { value: "40+", label: "Products shipped" },
-  { value: "98%", label: "Client retention" },
-  { value: "12", label: "Senior builders" },
-  { value: "< 24h", label: "Response SLA" },
+  { numeric: 40, suffix: "+", label: "Enterprise systems shipped" },
+  { numeric: 98, suffix: "%", label: "Client retention rate" },
+  { numeric: 12, suffix: "", label: "Senior software engineers" },
+  { prefix: "< ", numeric: 24, suffix: "h", label: "Engineering response SLA" },
 ];
 
 function LogoRow({ duplicate = false }) {
@@ -50,12 +51,50 @@ function LogoRow({ duplicate = false }) {
 
 export default function BrandCompany() {
   const [paused, setPaused] = useState(false);
+  const statsRef = useRef(null);
+
+  useEffect(() => {
+    const container = statsRef.current;
+    if (!container || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let animated = false;
+    const nodes = container.querySelectorAll("[data-counter-target]");
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (animated) return;
+        if (entries.some((e) => e.isIntersecting)) {
+          animated = true;
+          nodes.forEach((node) => {
+            const target = Number(node.getAttribute("data-counter-target") || 0);
+            const prefix = node.getAttribute("data-counter-prefix") || "";
+            const suffix = node.getAttribute("data-counter-suffix") || "";
+            const state = { val: 0 };
+            gsap.to(state, {
+              val: target,
+              duration: 1.4,
+              ease: "power3.out",
+              onUpdate: () => {
+                node.textContent = `${prefix}${Math.round(state.val)}${suffix}`;
+              },
+            });
+          });
+          io.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    io.observe(container);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <section
       className="border-b py-14 sm:py-16"
       style={{ borderColor: "var(--border)" }}
-      aria-label="Trusted teams and studio metrics"
+      aria-label="Trusted enterprise teams and company metrics"
     >
       <div className="site-container">
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
@@ -65,7 +104,7 @@ export default function BrandCompany() {
               style={{ background: "var(--primary)" }}
               aria-hidden="true"
             />
-            <span className="label-mono">Trusted by product teams worldwide</span>
+            <span className="label-mono">Trusted by enterprise &amp; product teams worldwide</span>
           </div>
 
           <button
@@ -103,25 +142,31 @@ export default function BrandCompany() {
 
       <div className="site-container mt-10">
         <div
-          className="grid grid-cols-2 divide-y rounded-2xl border sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+          ref={statsRef}
+          className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border sm:grid-cols-4"
           style={{
             borderColor: "var(--border)",
-            background: "color-mix(in oklab, var(--card) 75%, transparent)",
+            background: "var(--border)",
           }}
         >
           {highlights.map((stat, idx) => (
             <div
               key={stat.label}
-              className="px-5 py-4 text-center sm:px-6 sm:py-5 sm:text-left"
-              style={{ borderColor: "var(--border)" }}
+              className="px-4 py-4 text-center sm:px-6 sm:py-5 sm:text-left"
+              style={{
+                background: "var(--card)",
+              }}
             >
               <p
+                data-counter-target={stat.numeric}
+                data-counter-prefix={stat.prefix || ""}
+                data-counter-suffix={stat.suffix || ""}
                 className="font-sans text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl"
                 style={{
                   color: idx === 0 ? "var(--primary)" : "var(--foreground)",
                 }}
               >
-                {stat.value}
+                {`${stat.prefix || ""}${stat.numeric}${stat.suffix || ""}`}
               </p>
               <p className="label-mono mt-1">{stat.label}</p>
             </div>

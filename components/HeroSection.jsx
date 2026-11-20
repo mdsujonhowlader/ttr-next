@@ -1,7 +1,9 @@
 "use client";
 
 import HeroTechBar from "@/components/site/HeroTechBar";
+import HeroThreeCanvas from "@/components/site/HeroThreeCanvas";
 import HeroWorkbench from "@/components/site/HeroWorkbench";
+import gsap from "gsap";
 import {
   Activity,
   ArrowUpRight,
@@ -11,14 +13,13 @@ import {
   Cpu,
   ShieldCheck,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 const guarantees = [
-  "Direct senior engineers",
-  "Weekly production drops",
-  "24h response SLA",
+  "Dedicated senior software engineers",
+  "Weekly production releases",
+  "Enterprise SLA & 24h response",
 ];
 
 function openCommandPalette() {
@@ -30,7 +31,6 @@ function openCommandPalette() {
 export default function HeroSection() {
   const stageRef = useRef(null);
   const rectRef = useRef(null);
-  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const el = stageRef.current;
@@ -41,6 +41,56 @@ export default function HeroSection() {
     });
     ro.observe(el);
     return () => ro.disconnect();
+  }, []);
+
+  // GSAP precision timeline entrance choreography
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: "power3.out" },
+      });
+
+      tl.fromTo(
+        "[data-hero-badge]",
+        { y: 16, opacity: 0, scale: 0.96 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.65 }
+      )
+        .fromTo(
+          "[data-hero-word]",
+          { y: 28, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.75, stagger: 0.09 },
+          "-=0.4"
+        )
+        .fromTo(
+          "[data-hero-sub]",
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.65 },
+          "-=0.45"
+        )
+        .fromTo(
+          "[data-hero-cta]",
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.6 },
+          "-=0.45"
+        )
+        .fromTo(
+          "[data-hero-guarantees]",
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55 },
+          "-=0.4"
+        )
+        .fromTo(
+          "[data-hero-workbench]",
+          { y: 26, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.85 },
+          "-=0.35"
+        );
+    }, stageRef);
+
+    return () => ctx.revert();
   }, []);
 
   function handlePointerMove(e) {
@@ -54,19 +104,6 @@ export default function HeroSection() {
     el.style.setProperty("--mouse-y", `${y.toFixed(2)}%`);
   }
 
-  const itemVariants = {
-    hidden: prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 },
-    visible: (delay = 0) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.65,
-        delay,
-        ease: [0.22, 1, 0.36, 1],
-      },
-    }),
-  };
-
   return (
     <section
       ref={stageRef}
@@ -77,7 +114,7 @@ export default function HeroSection() {
       {/* Base subtle architectural dot grid */}
       <div
         aria-hidden="true"
-        className="studio-grid-bg pointer-events-none absolute inset-0 opacity-80"
+        className="studio-grid-bg pointer-events-none absolute inset-0 opacity-75"
       />
 
       {/* Pointer-reactive illuminated blueprint grid (interactive-content-reveal) */}
@@ -96,64 +133,155 @@ export default function HeroSection() {
         }}
       />
 
-      {/* Floating ambient telemetry cards on wide screens */}
+      {/* Three.js 3D Interactive Neural Cloud Architecture Core */}
+      <HeroThreeCanvas />
+
+      {/* Floating ambient telemetry cards on desktop screens */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-24 mx-auto hidden max-w-[1380px] px-6 xl:block"
+        className="pointer-events-none absolute inset-x-0 top-20 mx-auto hidden max-w-[1380px] px-6 xl:block"
       >
-        <div className="animate-float-slow absolute top-6 left-6 flex items-center gap-2.5 rounded-xl border px-3.5 py-2 backdrop-blur-md" style={{ borderColor: "var(--border-strong)", background: "color-mix(in oklab, var(--card) 82%, transparent)", boxShadow: "var(--shadow-card)" }}>
-          <span className="flex size-7 items-center justify-center rounded-lg" style={{ background: "color-mix(in oklab, var(--primary) 16%, transparent)", color: "var(--primary)" }}>
+        <div
+          className="animate-float-slow absolute top-6 left-6 flex items-center gap-2.5 rounded-xl border px-3.5 py-2 backdrop-blur-md"
+          style={{
+            borderColor: "var(--border-strong)",
+            background: "color-mix(in oklab, var(--card) 82%, transparent)",
+            boxShadow: "var(--shadow-card)",
+          }}
+        >
+          <span
+            className="flex size-7 items-center justify-center rounded-lg"
+            style={{
+              background: "color-mix(in oklab, var(--primary) 16%, transparent)",
+              color: "var(--primary)",
+            }}
+          >
             <Activity className="size-3.5" />
           </span>
           <div className="text-left">
-            <p className="font-mono text-[0.65rem] uppercase tracking-wider" style={{ color: "var(--muted-foreground)" }}>Edge Latency</p>
-            <p className="font-mono text-xs font-semibold tabular-nums" style={{ color: "var(--foreground)" }}>38ms p95 · 99.98% SLA</p>
+            <p
+              className="font-mono text-[0.65rem] uppercase tracking-wider"
+              style={{ color: "var(--muted-foreground)" }}
+            >
+              Cloud Latency
+            </p>
+            <p
+              className="font-mono text-xs font-semibold tabular-nums"
+              style={{ color: "var(--foreground)" }}
+            >
+              38ms p95 · 99.98% SLA
+            </p>
           </div>
         </div>
 
-        <div className="animate-float-delayed absolute top-44 left-12 flex items-center gap-2.5 rounded-xl border px-3.5 py-2 backdrop-blur-md" style={{ borderColor: "var(--border-strong)", background: "color-mix(in oklab, var(--card) 82%, transparent)", boxShadow: "var(--shadow-card)" }}>
-          <span className="flex size-7 items-center justify-center rounded-lg" style={{ background: "color-mix(in oklab, var(--field-crest) 16%, transparent)", color: "var(--field-crest)" }}>
+        <div
+          className="animate-float-delayed absolute top-44 left-12 flex items-center gap-2.5 rounded-xl border px-3.5 py-2 backdrop-blur-md"
+          style={{
+            borderColor: "var(--border-strong)",
+            background: "color-mix(in oklab, var(--card) 82%, transparent)",
+            boxShadow: "var(--shadow-card)",
+          }}
+        >
+          <span
+            className="flex size-7 items-center justify-center rounded-lg"
+            style={{
+              background: "color-mix(in oklab, var(--field-crest) 16%, transparent)",
+              color: "var(--field-crest)",
+            }}
+          >
             <Cpu className="size-3.5" />
           </span>
           <div className="text-left">
-            <p className="font-mono text-[0.65rem] uppercase tracking-wider" style={{ color: "var(--muted-foreground)" }}>Core Web Vitals</p>
-            <p className="font-mono text-xs font-semibold tabular-nums" style={{ color: "var(--foreground)" }}>99/100 · LCP 0.6s</p>
+            <p
+              className="font-mono text-[0.65rem] uppercase tracking-wider"
+              style={{ color: "var(--muted-foreground)" }}
+            >
+              Core Web Vitals
+            </p>
+            <p
+              className="font-mono text-xs font-semibold tabular-nums"
+              style={{ color: "var(--foreground)" }}
+            >
+              99/100 · LCP 0.6s
+            </p>
           </div>
         </div>
 
-        <div className="animate-float-delayed absolute top-8 right-6 flex items-center gap-2.5 rounded-xl border px-3.5 py-2 backdrop-blur-md" style={{ borderColor: "var(--border-strong)", background: "color-mix(in oklab, var(--card) 82%, transparent)", boxShadow: "var(--shadow-card)" }}>
-          <span className="flex size-7 items-center justify-center rounded-lg" style={{ background: "color-mix(in oklab, var(--field-hover) 18%, transparent)", color: "var(--field-hover)" }}>
+        <div
+          className="animate-float-delayed absolute top-8 right-6 flex items-center gap-2.5 rounded-xl border px-3.5 py-2 backdrop-blur-md"
+          style={{
+            borderColor: "var(--border-strong)",
+            background: "color-mix(in oklab, var(--card) 82%, transparent)",
+            boxShadow: "var(--shadow-card)",
+          }}
+        >
+          <span
+            className="flex size-7 items-center justify-center rounded-lg"
+            style={{
+              background: "color-mix(in oklab, var(--field-hover) 18%, transparent)",
+              color: "var(--field-hover)",
+            }}
+          >
             <Bot className="size-3.5" />
           </span>
           <div className="text-left">
-            <p className="font-mono text-[0.65rem] uppercase tracking-wider" style={{ color: "var(--muted-foreground)" }}>Agent Runtime</p>
-            <p className="font-mono text-xs font-semibold" style={{ color: "var(--foreground)" }}>Multi-step eval verified</p>
+            <p
+              className="font-mono text-[0.65rem] uppercase tracking-wider"
+              style={{ color: "var(--muted-foreground)" }}
+            >
+              AI Agent Engine
+            </p>
+            <p
+              className="font-mono text-xs font-semibold"
+              style={{ color: "var(--foreground)" }}
+            >
+              Multi-step eval verified
+            </p>
           </div>
         </div>
 
-        <div className="animate-float-slow absolute top-44 right-12 flex items-center gap-2.5 rounded-xl border px-3.5 py-2 backdrop-blur-md" style={{ borderColor: "var(--border-strong)", background: "color-mix(in oklab, var(--card) 82%, transparent)", boxShadow: "var(--shadow-card)" }}>
-          <span className="flex size-7 items-center justify-center rounded-lg" style={{ background: "color-mix(in oklab, var(--primary) 16%, transparent)", color: "var(--primary)" }}>
+        <div
+          className="animate-float-slow absolute top-44 right-12 flex items-center gap-2.5 rounded-xl border px-3.5 py-2 backdrop-blur-md"
+          style={{
+            borderColor: "var(--border-strong)",
+            background: "color-mix(in oklab, var(--card) 82%, transparent)",
+            boxShadow: "var(--shadow-card)",
+          }}
+        >
+          <span
+            className="flex size-7 items-center justify-center rounded-lg"
+            style={{
+              background: "color-mix(in oklab, var(--primary) 16%, transparent)",
+              color: "var(--primary)",
+            }}
+          >
             <ShieldCheck className="size-3.5" />
           </span>
           <div className="text-left">
-            <p className="font-mono text-[0.65rem] uppercase tracking-wider" style={{ color: "var(--muted-foreground)" }}>Release Pipeline</p>
-            <p className="font-mono text-xs font-semibold" style={{ color: "var(--foreground)" }}>Zero-downtime deploy ✓</p>
+            <p
+              className="font-mono text-[0.65rem] uppercase tracking-wider"
+              style={{ color: "var(--muted-foreground)" }}
+            >
+              Release Pipeline
+            </p>
+            <p
+              className="font-mono text-xs font-semibold"
+              style={{ color: "var(--foreground)" }}
+            >
+              Zero-downtime deploy ✓
+            </p>
           </div>
         </div>
       </div>
 
-      <div className="site-container relative flex flex-1 flex-col items-center pt-12 pb-14 text-center sm:pt-16 sm:pb-20">
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          custom={0}
-          variants={itemVariants}
-        >
+      <div className="site-container relative z-10 flex flex-1 flex-col items-center pt-8 pb-12 text-center sm:pt-14 sm:pb-18">
+        <div data-hero-badge className="max-w-full">
           <Link
             href="/contacts"
-            className="group inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border px-4 py-1.5 font-mono text-xs transition-colors duration-200 hover:border-[var(--primary)]"
+            className="group inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-[0.7rem] backdrop-blur-md transition-colors duration-200 hover:border-[var(--primary)] sm:gap-2 sm:px-4 sm:text-xs"
             style={{
-              borderColor: "color-mix(in oklab, var(--primary) 38%, var(--border-strong))",
+              borderColor:
+                "color-mix(in oklab, var(--primary) 38%, var(--border-strong))",
               background: "color-mix(in oklab, var(--card) 85%, transparent)",
               color: "var(--muted-foreground)",
               boxShadow: "var(--shadow-card)",
@@ -164,7 +292,9 @@ export default function HeroSection() {
               style={{ background: "var(--primary)" }}
               aria-hidden="true"
             />
-            <span style={{ color: "var(--foreground)" }}>Available for new projects</span>
+            <span className="truncate" style={{ color: "var(--foreground)" }}>
+              Enterprise software &amp; AI engineering company
+            </span>
             <span className="hidden opacity-40 sm:inline" aria-hidden="true">
               ·
             </span>
@@ -175,75 +305,73 @@ export default function HeroSection() {
               aria-hidden="true"
             />
           </Link>
-        </motion.div>
+        </div>
 
-        <motion.h1
-          initial="hidden"
-          animate="visible"
-          custom={0.08}
-          variants={itemVariants}
-          className="mt-7 max-w-4xl font-sans text-[clamp(2.5rem,1.45rem+4.2vw,4.85rem)] leading-[1.03] font-semibold tracking-[-0.045em] text-balance"
-        >
-          <span className="text-gradient-hero">We engineer digital products</span>{" "}
-          <span className="banded-text">that define categories.</span>
-        </motion.h1>
+        <h1 className="mt-6 max-w-4xl font-sans text-[clamp(1.85rem,1.15rem+3.8vw,4.6rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:mt-7">
+          <span data-hero-word className="text-gradient-hero inline">
+            We engineer enterprise software
+          </span>{" "}
+          <span data-hero-word className="banded-text inline">
+            that powers modern business.
+          </span>
+        </h1>
 
-        <motion.p
-          initial="hidden"
-          animate="visible"
-          custom={0.16}
-          variants={itemVariants}
-          className="mt-6 max-w-[58ch] font-sans text-base leading-relaxed text-pretty sm:text-lg sm:leading-relaxed"
+        <p
+          data-hero-sub
+          className="mt-5 max-w-[60ch] font-sans text-sm leading-relaxed text-pretty sm:mt-6 sm:text-lg sm:leading-relaxed"
           style={{ color: "var(--muted-foreground)" }}
         >
-          The Tech Resolver is a senior product studio crafting{" "}
+          The Tech Resolver is a full-cycle software development company
+          building{" "}
           <span style={{ color: "var(--foreground)" }} className="font-medium">
-            AI-native software, high-velocity web platforms, and scalable growth systems
+            custom web &amp; mobile platforms, autonomous AI workflows, and
+            cloud infrastructure
           </span>{" "}
-          for ambitious founders and product teams.
-        </motion.p>
+          for high-growth enterprises worldwide.
+        </p>
 
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          custom={0.24}
-          variants={itemVariants}
-          className="mt-8 flex flex-wrap items-center justify-center gap-3"
+        <div
+          data-hero-cta
+          className="mt-7 flex w-full flex-col items-stretch justify-center gap-2.5 sm:mt-8 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
         >
-          <Link href="/contacts" className="btn-brand px-6 py-3 text-[0.95rem]">
+          <Link href="/contacts" className="btn-brand w-full px-6 py-3 text-[0.95rem] sm:w-auto">
             Start a project
             <ArrowUpRight className="size-4" aria-hidden="true" />
           </Link>
-          <Link href="/projects" className="btn-ghost px-6 py-3 text-[0.95rem]">
+          <Link href="/projects" className="btn-ghost w-full px-6 py-3 text-[0.95rem] sm:w-auto">
             Explore our work
           </Link>
           <button
             type="button"
             onClick={openCommandPalette}
-            className="hidden cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2.5 font-mono text-xs transition-colors hover:border-[var(--primary)] hover:text-[var(--foreground)] sm:inline-flex"
+            className="hidden cursor-pointer items-center justify-center gap-2 rounded-lg border px-3.5 py-2.5 font-mono text-xs backdrop-blur-md transition-colors hover:border-[var(--primary)] hover:text-[var(--foreground)] sm:inline-flex"
             style={{
               borderColor: "var(--border-strong)",
-              background: "color-mix(in oklab, var(--card) 65%, transparent)",
+              background: "color-mix(in oklab, var(--card) 75%, transparent)",
               color: "var(--muted-foreground)",
             }}
             aria-label="Open command menu"
           >
-            <Command className="size-3.5" style={{ color: "var(--primary)" }} aria-hidden="true" />
+            <Command
+              className="size-3.5"
+              style={{ color: "var(--primary)" }}
+              aria-hidden="true"
+            />
             <span>Quick jump</span>
             <kbd
               className="rounded border px-1.5 py-0.5 text-[0.65rem]"
-              style={{ borderColor: "var(--border-strong)", background: "var(--muted)" }}
+              style={{
+                borderColor: "var(--border-strong)",
+                background: "var(--muted)",
+              }}
             >
               ⌘K
             </kbd>
           </button>
-        </motion.div>
+        </div>
 
-        <motion.ul
-          initial="hidden"
-          animate="visible"
-          custom={0.3}
-          variants={itemVariants}
+        <ul
+          data-hero-guarantees
           className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-sans text-xs sm:text-sm"
           style={{ color: "var(--muted-foreground)" }}
         >
@@ -257,17 +385,11 @@ export default function HeroSection() {
               <span>{item}</span>
             </li>
           ))}
-        </motion.ul>
+        </ul>
 
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          custom={0.36}
-          variants={itemVariants}
-          className="w-full"
-        >
+        <div data-hero-workbench className="w-full">
           <HeroWorkbench />
-        </motion.div>
+        </div>
       </div>
 
       <HeroTechBar />

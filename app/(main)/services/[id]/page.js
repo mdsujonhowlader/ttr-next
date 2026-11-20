@@ -62,7 +62,7 @@ export default async function SingleServicePage({ params }) {
       </PageHero>
 
       <section className="section-block">
-        <div className="site-container grid gap-8 lg:grid-cols-[1fr_300px] lg:items-start">
+        <div className="site-container grid gap-8 md:grid-cols-[1fr_280px] md:items-start">
           <div className="min-w-0">
             <div
               className="overflow-hidden rounded-2xl border"
@@ -98,7 +98,7 @@ export default async function SingleServicePage({ params }) {
             </div>
           </div>
 
-          <aside className="space-y-5 lg:sticky lg:top-24">
+          <aside className="space-y-5 md:sticky md:top-24">
             <SpotlightCard className="p-6">
               <div
                 className="flex size-12 items-center justify-center rounded-xl border"

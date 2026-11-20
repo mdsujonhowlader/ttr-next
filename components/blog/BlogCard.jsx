@@ -28,9 +28,9 @@ export default function BlogCard({ blog, featured = false }) {
         className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2"
         style={{ outlineColor: "var(--ring)" }}
       >
-        <SpotlightCard as="article" className="grid overflow-hidden lg:grid-cols-[1.2fr_1fr]">
+        <SpotlightCard as="article" className="grid overflow-hidden md:grid-cols-[1.15fr_1fr]">
           <div
-            className="relative aspect-[16/10] overflow-hidden border-b lg:aspect-auto lg:min-h-[320px] lg:border-r lg:border-b-0"
+            className="relative aspect-[16/10] overflow-hidden border-b md:aspect-auto md:min-h-[300px] md:border-r md:border-b-0"
             style={{ borderColor: "var(--border)", background: "var(--muted)" }}
           >
             {blog?.imageId?.url ? (

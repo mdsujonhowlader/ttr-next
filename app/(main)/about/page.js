@@ -11,7 +11,7 @@ import Link from "next/link";
 export const metadata = {
   title: "About Us",
   description:
-    "Learn about The Tech Resolver — a senior digital product studio crafting resilient software, AI workflows, and scalable brand experiences.",
+    "Learn about The Tech Resolver — a software engineering company delivering enterprise web applications, AI workflows, and scalable cloud platforms.",
 };
 
 const founders = [
@@ -64,10 +64,10 @@ export default function AboutPage() {
             <span className="banded-text">Outsized range.</span>
           </>
         }
-        description="We built The Tech Resolver around a simple conviction: senior builders working closely together ship better software than bloated agencies ever can."
+        description="We built The Tech Resolver around a simple conviction: senior engineers working closely together deliver more reliable enterprise software than traditional outsourcing ever can."
       >
         <div
-          className="relative mt-12 aspect-[21/9] overflow-hidden rounded-2xl border"
+          className="relative mt-10 aspect-[16/10] overflow-hidden rounded-2xl border sm:mt-12 sm:aspect-[21/9]"
           style={{
             borderColor: "var(--border-strong)",
             boxShadow: "var(--shadow-elevated)",
@@ -75,7 +75,7 @@ export default function AboutPage() {
         >
           <Image
             src="/developer-team.jpg"
-            alt="The Tech Resolver team collaborating together"
+            alt="The Tech Resolver engineering team collaborating"
             fill
             priority
             className="object-cover"
@@ -90,7 +90,7 @@ export default function AboutPage() {
           />
           <div className="absolute right-5 bottom-5 left-5 flex flex-wrap items-end justify-between gap-4 sm:right-7 sm:bottom-7 sm:left-7">
             <div>
-              <p className="label-mono">Studio headquarters</p>
+              <p className="label-mono">Company headquarters</p>
               <p
                 className="mt-1 font-sans text-sm font-medium sm:text-base"
                 style={{ color: "var(--foreground)" }}
@@ -120,7 +120,7 @@ export default function AboutPage() {
       </section>
 
       <section className="section-block">
-        <div className="site-container grid gap-10 lg:grid-cols-[0.9fr_1.3fr] lg:gap-16">
+        <div className="site-container grid gap-10 md:grid-cols-[0.9fr_1.3fr] lg:gap-16">
           <div>
             <span className="label-mono">Our mission</span>
             <h2 className="section-title mt-3">
@@ -198,7 +198,7 @@ export default function AboutPage() {
             description="No account-manager insulation. Key product and architecture decisions happen directly in the room with our founders."
           />
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          <div className="mt-10 grid gap-6 md:grid-cols-2 sm:mt-12">
             {founders.map((founder, index) => (
               <SpotlightCard
                 key={founder.name}

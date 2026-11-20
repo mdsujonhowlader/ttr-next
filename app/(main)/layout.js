@@ -25,11 +25,11 @@ export const viewport = {
 
 export const metadata = {
   title: {
-    default: "The Tech Resolver — Digital Product & AI Engineering Studio",
+    default: "The Tech Resolver — Software & AI Engineering Company",
     template: "%s · The Tech Resolver",
   },
   description:
-    "Senior product engineering studio crafting AI-native software, high-velocity web platforms, and scalable growth systems for ambitious teams.",
+    "Full-cycle software engineering company building enterprise web applications, AI systems, cloud architecture, and digital growth solutions.",
 };
 
 export default function RootLayout({ children }) {
@@ -44,7 +44,7 @@ export default function RootLayout({ children }) {
           enableSystem
           disableTransitionOnChange
         >
-          <div className="site-theme relative flex min-h-screen flex-col overflow-x-clip">
+          <div className="site-theme relative flex min-h-dvh flex-col">
             <a href="#main-content" className="skip-link">
               Skip to main content
             </a>

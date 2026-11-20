@@ -26,11 +26,11 @@ export default function PageHero({
         }}
       />
 
-      <div className="site-container relative py-16 sm:py-24">
+      <div className="site-container relative py-12 sm:py-18 lg:py-24">
         <div className="max-w-3xl">
           {eyebrow ? (
             <div
-              className="mb-6 inline-flex items-center gap-2 rounded-full border px-3 py-1"
+              className="mb-5 inline-flex items-center gap-2 rounded-full border px-3 py-1 sm:mb-6"
               style={{
                 borderColor: "var(--border-strong)",
                 background: "color-mix(in oklab, var(--card) 80%, transparent)",
@@ -47,7 +47,7 @@ export default function PageHero({
 
           <h1
             className={cn(
-              "font-sans text-[clamp(2.25rem,1.4rem+3.2vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance",
+              "font-sans text-[clamp(1.85rem,1.15rem+3.4vw,4.1rem)] leading-[1.06] font-semibold tracking-[-0.04em] text-balance",
               titleClassName
             )}
             style={{ color: "var(--foreground)" }}
@@ -56,7 +56,7 @@ export default function PageHero({
           </h1>
 
           {description ? (
-            <p className="section-subtitle mt-5 max-w-[58ch] text-base sm:text-lg">
+            <p className="section-subtitle mt-4 max-w-[58ch] text-sm sm:mt-5 sm:text-lg">
               {description}
             </p>
           ) : null}

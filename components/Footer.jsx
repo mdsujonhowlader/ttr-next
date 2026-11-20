@@ -16,12 +16,12 @@ import NewsletterForm from "./NewsletterForm";
 
 const columns = [
   {
-    title: "Studio",
+    title: "Solutions",
     links: [
       { name: "Home", href: "/" },
       { name: "Services", href: "/services" },
       { name: "Projects", href: "/projects" },
-      { name: "Field Notes", href: "/blogs" },
+      { name: "Engineering Blog", href: "/blogs" },
     ],
   },
   {
@@ -62,9 +62,9 @@ export default function Footer() {
         background: "color-mix(in oklab, var(--card) 55%, var(--background))",
       }}
     >
-      <div className="site-container py-16 sm:py-20">
-        <div className="grid gap-12 lg:grid-cols-[1.55fr_0.9fr_0.9fr_0.9fr_1.45fr]">
-          <div>
+      <div className="site-container py-14 sm:py-16 lg:py-20">
+        <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.55fr_0.9fr_0.9fr_0.9fr_1.45fr] lg:gap-12">
+          <div className="sm:col-span-2 md:col-span-3 lg:col-span-1">
             <Link href="/" className="inline-flex items-center gap-2.5">
               <span
                 className="size-2.5 rounded-full"
@@ -82,8 +82,9 @@ export default function Footer() {
               className="mt-4 max-w-xs font-sans text-sm leading-relaxed text-pretty"
               style={{ color: "var(--muted-foreground)" }}
             >
-              A senior digital product studio engineering resilient web
-              platforms, AI workflows, and high-converting brand experiences.
+              A software engineering company building enterprise web platforms,
+              AI automation systems, and scalable digital solutions for
+              businesses worldwide.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {socials.map(({ icon: Icon, label, href }) => (
@@ -207,7 +208,7 @@ export default function Footer() {
               Contact
             </Link>
             <Link href="/about" className="transition-colors hover:text-[var(--primary)]">
-              Studio
+              About
             </Link>
           </div>
         </div>

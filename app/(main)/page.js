@@ -10,9 +10,9 @@ import SmallContactSection from "@/components/SmallContactSection";
 import WhatWeDoSection from "@/components/services/WhatWeDoSection";
 
 export const metadata = {
-  title: "The Tech Resolver — Digital Product & AI Engineering Studio",
+  title: "The Tech Resolver — Software & AI Engineering Company",
   description:
-    "Senior product engineering studio crafting AI-native software, high-velocity web platforms, and scalable growth systems for ambitious teams.",
+    "Full-cycle software development company engineering enterprise web applications, AI systems, cloud infrastructure, and digital growth solutions.",
 };
 
 export default function Home() {

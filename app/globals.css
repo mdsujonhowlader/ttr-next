@@ -202,6 +202,7 @@
   color-scheme: light dark;
   --in-oklab: ;
   --in-oklch: ;
+  --target-size: 24px;
   --spring-easing: linear(
     0, 0.016 0.5%, 0.06 1%, 0.226 2%, 1.116 5.4%, 1.375 6.6%, 1.527 7.7%,
     1.565 8.2%, 1.585 8.8%, 1.581 9.3%, 1.559 9.8%, 1.458 10.9%, 0.937 14.3%,
@@ -211,6 +212,29 @@
     1.045 42.4%, 1.069 44.5%, 1.059 46.3%, 0.979 50.9%, 0.96 53.4%, 0.966 55.3%,
     1.013 59.9%, 1.024 62.3%, 0.986 71.2%, 1.008 79.9%, 0.995 88.9%, 1
   );
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+html {
+  scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+}
+
+.site-theme {
+  overflow-wrap: break-word;
+}
+
+.site-theme :where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+.site-theme :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], nav a) {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -382,12 +406,12 @@ html:not(.dark) .site-theme {
 }
 
 @utility section-block {
-  @apply relative border-b py-20 sm:py-28;
+  @apply relative border-b py-14 sm:py-20 lg:py-24;
   border-color: var(--border);
 }
 
 @utility panel {
-  @apply rounded-2xl border p-6;
+  @apply rounded-2xl border p-5 sm:p-6;
   border-color: var(--border);
   background: var(--card);
   box-shadow: var(--shadow-card);
@@ -581,6 +605,11 @@ html:not(.dark) .site-theme {
 }
 
 /* Interactive Hero Content Reveal Layer (registered custom properties) */
+.hero-webgl-stage {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 720px;
+}
+
 .hero-interactive-stage {
   --inner-size: 0px;
   --outer-size: 0px;

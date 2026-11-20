@@ -40,7 +40,7 @@ export default async function WhatWeDoSection() {
         ) : (
           <div className="panel mt-12 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>
-              <p className="label-mono">Studio services</p>
+              <p className="label-mono">Software solutions</p>
               <p
                 className="mt-2 font-sans text-base font-medium"
                 style={{ color: "var(--foreground)" }}

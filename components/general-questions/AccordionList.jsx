@@ -34,8 +34,8 @@ export default function AccordionList({ question = [] }) {
 
   return (
     <section className="section-block border-b-0" aria-labelledby="faq-heading">
-      <div className="site-container grid gap-12 lg:grid-cols-[0.85fr_1.35fr] lg:items-start">
-        <div className="lg:sticky lg:top-24">
+      <div className="site-container grid gap-10 md:grid-cols-[0.88fr_1.32fr] md:items-start lg:gap-12">
+        <div className="md:sticky md:top-24">
           <SectionHeading
             id="faq-heading"
             eyebrow="08 / FAQ"

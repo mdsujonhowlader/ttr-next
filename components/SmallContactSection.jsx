@@ -45,9 +45,9 @@ export default function SmallContactSection() {
           description="Share what you're building. We'll respond within 24 hours with thoughtful architecture ideas, a clear scope, and an honest timeline."
         />
 
-        <SpotlightCard className="mt-12 grid overflow-hidden rounded-3xl lg:grid-cols-[1.05fr_1.15fr]">
+        <SpotlightCard className="mt-10 grid overflow-hidden rounded-3xl md:grid-cols-[1.02fr_1.18fr] sm:mt-12">
           <div
-            className="flex flex-col justify-between border-b p-7 sm:p-10 lg:border-r lg:border-b-0"
+            className="flex flex-col justify-between border-b p-6 sm:p-8 md:border-r md:border-b-0 lg:p-10"
             style={{
               borderColor: "var(--border)",
               background: "color-mix(in oklab, var(--muted) 45%, var(--card))",

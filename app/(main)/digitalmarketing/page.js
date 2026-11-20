@@ -112,7 +112,7 @@ export default function DigitalMarketingPage() {
       </PageHero>
 
       <section className="section-block">
-        <div className="site-container grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        <div className="site-container grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-center">
           <div>
             <SectionHeading
               eyebrow="Full funnel"
@@ -264,7 +264,7 @@ export default function DigitalMarketingPage() {
       </section>
 
       <section className="section-block">
-        <div className="site-container grid gap-10 lg:grid-cols-2 lg:items-center">
+        <div className="site-container grid gap-10 md:grid-cols-2 md:items-center">
           <div>
             <SectionHeading
               eyebrow="Why The Tech Resolver"

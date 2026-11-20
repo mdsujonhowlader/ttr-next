@@ -65,7 +65,7 @@ export default function LoginPage() {
               Admin sign in
             </h1>
             <p className="section-subtitle mx-auto mt-2 text-center text-sm">
-              Authenticate to access The Tech Resolver studio dashboard.
+              Authenticate to access The Tech Resolver company dashboard.
             </p>
           </div>
 
@@ -134,7 +134,7 @@ export default function LoginPage() {
             className="mt-6 text-center font-mono text-xs"
             style={{ color: "var(--muted-foreground)" }}
           >
-            Authorized studio personnel only.
+            Authorized company personnel only.
           </p>
         </div>
       </div>

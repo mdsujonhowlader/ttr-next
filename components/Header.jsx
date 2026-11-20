@@ -71,7 +71,7 @@ export default function Header() {
           background: "color-mix(in oklab, var(--muted) 55%, var(--background))",
         }}
       >
-        <div className="site-container flex min-h-9 flex-wrap items-center justify-center gap-x-2.5 gap-y-1 py-1.5 text-center font-mono text-[0.72rem]">
+        <div className="site-container flex min-h-9 flex-wrap items-center justify-center gap-x-2.5 gap-y-1 py-1.5 text-center font-mono text-[0.7rem] sm:text-xs">
           <span
             className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-wider"
             style={{
@@ -80,17 +80,20 @@ export default function Header() {
             }}
           >
             <Sparkles className="size-2.5" aria-hidden="true" />
-            Studio 2.0
+            Platform 2.0
           </span>
-          <span style={{ color: "var(--muted-foreground)" }}>
-            Now shipping AI-native products &amp; autonomous agent workflows.
+          <span className="hidden sm:inline" style={{ color: "var(--muted-foreground)" }}>
+            Enterprise software engineering, cloud systems &amp; AI automation.
+          </span>
+          <span className="sm:hidden" style={{ color: "var(--muted-foreground)" }}>
+            Enterprise software &amp; AI systems.
           </span>
           <Link
             href="/blogs"
             className="inline-flex items-center gap-1 font-medium underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--primary)] hover:decoration-[var(--primary)]"
             style={{ color: "var(--foreground)" }}
           >
-            Read field notes
+            Read notes
             <ArrowUpRight className="size-3" aria-hidden="true" />
           </Link>
         </div>
@@ -103,15 +106,15 @@ export default function Header() {
           background: "color-mix(in oklab, var(--background) 82%, transparent)",
         }}
       >
-        <div className="site-container flex min-h-16 items-center justify-between gap-4 py-2.5">
+        <div className="site-container flex min-h-16 items-center justify-between gap-2 py-2.5 sm:gap-4">
           <Link
             href="/"
-            className="group flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4"
+            className="group flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 sm:gap-2.5"
             style={{ outlineColor: "var(--ring)" }}
             aria-label="The Tech Resolver home"
           >
             <span
-              className="flex size-8 items-center justify-center rounded-lg border transition-colors duration-200 group-hover:border-[var(--primary)]"
+              className="flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-200 group-hover:border-[var(--primary)]"
               style={{
                 borderColor: "var(--border-strong)",
                 background: "var(--card)",
@@ -121,7 +124,7 @@ export default function Header() {
               <BrandMark />
             </span>
             <span
-              className="font-sans text-[0.95rem] font-semibold tracking-tight"
+              className="font-sans text-sm font-semibold tracking-tight whitespace-nowrap sm:text-[0.95rem]"
               style={{ color: "var(--foreground)" }}
             >
               the<span style={{ color: "var(--primary)" }}>tech</span>resolver
@@ -129,7 +132,7 @@ export default function Header() {
           </Link>
 
           <nav
-            className="hidden items-center gap-1 rounded-full border p-1 md:flex"
+            className="hidden items-center gap-0.5 rounded-full border p-1 md:flex lg:gap-1"
             style={{
               borderColor: "var(--border)",
               background: "color-mix(in oklab, var(--card) 75%, transparent)",
@@ -144,7 +147,7 @@ export default function Header() {
                   href={item.link}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2",
+                    "relative inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 font-sans text-xs font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 lg:px-3.5 lg:text-sm",
                     active
                       ? "bg-[var(--muted)] text-[var(--foreground)]"
                       : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
@@ -153,7 +156,7 @@ export default function Header() {
                 >
                   {active ? (
                     <span
-                      className="size-1.5 rounded-full"
+                      className="size-1.5 shrink-0 rounded-full"
                       style={{ background: "var(--primary)" }}
                       aria-hidden="true"
                     />
@@ -164,7 +167,7 @@ export default function Header() {
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() =>
@@ -172,17 +175,16 @@ export default function Header() {
               }
               aria-label="Open command palette (Ctrl+K or Command+K)"
               title="Command palette (⌘K)"
-              className="hidden h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 font-mono text-xs transition-colors hover:border-[var(--primary)] hover:text-[var(--foreground)] sm:inline-flex"
+              className="flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 font-mono text-xs transition-colors hover:border-[var(--primary)] hover:text-[var(--foreground)] sm:px-3"
               style={{
                 borderColor: "var(--border-strong)",
                 background: "color-mix(in oklab, var(--card) 75%, transparent)",
                 color: "var(--muted-foreground)",
               }}
             >
-              <Command className="size-3.5" style={{ color: "var(--primary)" }} aria-hidden="true" />
-              <span className="hidden xl:inline">Search</span>
+              <Command className="size-3.5 shrink-0" style={{ color: "var(--primary)" }} aria-hidden="true" />
               <kbd
-                className="rounded border px-1.5 py-0.5 text-[0.65rem]"
+                className="hidden rounded border px-1.5 py-0.5 text-[0.65rem] sm:inline-block"
                 style={{
                   borderColor: "var(--border-strong)",
                   background: "var(--muted)",
@@ -191,20 +193,23 @@ export default function Header() {
                 ⌘K
               </kbd>
             </button>
+
             <ThemeToggle />
+
             <a
               href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-brand hidden shrink-0 whitespace-nowrap lg:inline-flex"
+              className="btn-brand hidden shrink-0 px-3.5 py-2 text-xs whitespace-nowrap md:inline-flex lg:px-4 lg:py-2.5 lg:text-sm"
             >
               Start a project
               <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
             </a>
+
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="flex size-10 items-center justify-center rounded-lg border transition-colors hover:bg-[var(--muted)] md:hidden"
+              className="flex size-10 shrink-0 items-center justify-center rounded-lg border transition-colors hover:bg-[var(--muted)] md:hidden"
               style={{
                 borderColor: "var(--border-strong)",
                 color: "var(--foreground)",
@@ -242,19 +247,19 @@ export default function Header() {
                 leaveTo="translate-x-full"
               >
                 <DialogPanel
-                  className="flex h-full w-full max-w-xs flex-col border-l p-6"
+                  className="flex h-dvh w-full max-w-xs flex-col overflow-y-auto border-l p-6"
                   style={{
                     borderColor: "var(--border-strong)",
                     background: "var(--background)",
                   }}
                 >
-                  <div className="mb-8 flex items-center justify-between">
+                  <div className="mb-6 flex items-center justify-between">
                     <span className="label-mono">Navigation</span>
                     <button
                       type="button"
                       onClick={() => setOpen(false)}
                       aria-label="Close menu"
-                      className="flex size-9 items-center justify-center rounded-lg border transition-colors hover:bg-[var(--muted)]"
+                      className="flex size-10 items-center justify-center rounded-lg border transition-colors hover:bg-[var(--muted)]"
                       style={{
                         borderColor: "var(--border-strong)",
                         color: "var(--foreground)",
@@ -283,7 +288,7 @@ export default function Header() {
                           <span>{item.title}</span>
                           {active ? (
                             <span
-                              className="size-1.5 rounded-full"
+                              className="size-2 rounded-full"
                               style={{ background: "var(--primary)" }}
                               aria-hidden="true"
                             />
@@ -293,7 +298,7 @@ export default function Header() {
                     })}
                   </nav>
 
-                  <div className="mt-auto pt-8">
+                  <div className="mt-auto space-y-3 pt-8">
                     <a
                       href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
                       target="_blank"

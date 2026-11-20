@@ -66,7 +66,7 @@ const tracks = [
       { step: "Telemetry", status: "Real-time cost, latency & accuracy evals", latency: "Live", state: "active" },
     ],
     codeSnippet: [
-      "const agent = createStudioAgent({",
+      "const agent = createEnterpriseAgent({",
       "  tools: [searchDocs, queryDatabase, triggerWorkflow],",
       "  guardrails: { schemaStrict: true, evalThreshold: 0.98 },",
       "});",
@@ -176,7 +176,7 @@ export default function HeroWorkbench() {
           </div>
           <span className="inline-flex items-center gap-1.5 font-mono text-xs" style={{ color: "var(--muted-foreground)" }}>
             <Terminal className="size-3.5" style={{ color: "var(--primary)" }} aria-hidden="true" />
-            studio.thetechresolver / live-architecture
+            cloud.thetechresolver / live-architecture
           </span>
         </div>
 
@@ -217,7 +217,7 @@ export default function HeroWorkbench() {
       {/* Capability selector tabs */}
       <div
         role="tablist"
-        aria-label="Studio engineering capabilities"
+        aria-label="Software engineering capabilities"
         className="no-scrollbar flex gap-1.5 overflow-x-auto border-b p-2 sm:p-3"
         style={{ borderColor: "var(--border)" }}
       >
@@ -272,9 +272,9 @@ export default function HeroWorkbench() {
           animate={{ opacity: 1, y: 0 }}
           exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.15fr_1fr] lg:gap-8"
+          className="grid gap-6 p-4 sm:p-6 md:grid-cols-[1.12fr_1fr] lg:gap-8 lg:p-7"
         >
-          <div className="flex flex-col justify-between">
+          <div className="flex min-w-0 flex-col justify-between">
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-xs" style={{ color: "var(--primary)" }}>
                 <ActiveIcon className="size-4" aria-hidden="true" />
@@ -378,7 +378,7 @@ export default function HeroWorkbench() {
 
           {/* Right side: live studio architecture blueprint */}
           <div
-            className="flex flex-col justify-between rounded-xl border p-4 sm:p-5"
+            className="flex min-w-0 flex-col justify-between rounded-xl border p-4 sm:p-5"
             style={{
               borderColor: "var(--border)",
               background: "color-mix(in oklab, var(--background) 78%, var(--muted))",
@@ -457,8 +457,8 @@ export default function HeroWorkbench() {
               className="flex items-center justify-between border-t pt-3 font-mono text-[0.7rem]"
               style={{ borderColor: "var(--border)", color: "var(--muted-foreground)" }}
             >
-              <span>Direct access to founders</span>
-              <span style={{ color: "var(--primary)" }}>Zero agency drag</span>
+              <span>Dedicated senior engineering teams</span>
+              <span style={{ color: "var(--primary)" }}>Production-grade SLA</span>
             </div>
           </div>
         </motion.div>

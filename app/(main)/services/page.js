@@ -84,8 +84,8 @@ export default async function ServicesPage() {
       </section>
 
       <section className="section-block">
-        <div className="site-container grid gap-6 lg:grid-cols-[1.35fr_0.9fr]">
-          <SpotlightCard className="p-7 sm:p-9">
+        <div className="site-container grid gap-6 md:grid-cols-[1.28fr_0.92fr]">
+          <SpotlightCard className="p-6 sm:p-8 lg:p-9">
             <span className="label-mono">How we work</span>
             <h2 className="section-title mt-3">A process built for momentum.</h2>
             <p className="section-subtitle">
@@ -156,7 +156,7 @@ export default async function ServicesPage() {
             </div>
 
             <div className="mt-8 border-t pt-5" style={{ borderColor: "var(--border)" }}>
-              <p className="label-mono">Studio availability</p>
+              <p className="label-mono">Engineering capacity</p>
               <p className="mt-2 flex items-center gap-2 font-sans text-sm font-medium" style={{ color: "var(--foreground)" }}>
                 <span className="blink-soft size-2 rounded-full" style={{ background: "var(--primary)" }} aria-hidden="true" />
                 Accepting new Q1 2027 engagements

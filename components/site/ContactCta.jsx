@@ -34,15 +34,15 @@ export default function ContactCta({
             }}
           />
 
-          <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <SectionHeading
               eyebrow={eyebrow}
               title={title}
               description={description}
             />
 
-            <div className="flex flex-wrap items-center gap-3">
-              <Link href={href} className="btn-brand px-5 py-3">
+            <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center md:shrink-0">
+              <Link href={href} className="btn-brand w-full px-5 py-3 sm:w-auto">
                 {label}
                 <ArrowUpRight className="size-4" />
               </Link>
@@ -50,7 +50,7 @@ export default function ContactCta({
                 href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-ghost px-5 py-3"
+                className="btn-ghost w-full px-5 py-3 sm:w-auto"
               >
                 <Calendar className="size-4" />
                 Book a discovery call

@@ -124,7 +124,7 @@ export default async function ProjectDetailPage({ params }) {
           <p className="section-subtitle max-w-[60ch]">{project.projectShortDesc}</p>
 
           <div
-            className="relative mt-10 aspect-[21/10] overflow-hidden rounded-2xl border"
+            className="relative mt-8 aspect-[16/10] overflow-hidden rounded-2xl border sm:mt-10 sm:aspect-[21/10]"
             style={{
               borderColor: "var(--border-strong)",
               background: "var(--muted)",
@@ -152,7 +152,7 @@ export default async function ProjectDetailPage({ params }) {
       </section>
 
       <section className="section-block">
-        <div className="site-container grid gap-10 lg:grid-cols-[1fr_300px] lg:items-start lg:gap-14">
+        <div className="site-container grid gap-10 md:grid-cols-[1fr_280px] md:items-start lg:gap-14">
           <div className="min-w-0 space-y-8">
             <div className="grid gap-3 sm:grid-cols-2">
               <div
