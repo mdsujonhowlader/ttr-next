@@ -5,6 +5,7 @@ import LanguagesAndTools from "@/components/LanguagesAndTools";
 import OurProduct from "@/components/OurProduct";
 import ReviewSection from "@/components/ReviewSection";
 import HowWeShip from "@/components/site/HowWeShip";
+import StudioBentoSection from "@/components/site/StudioBentoSection";
 import SmallContactSection from "@/components/SmallContactSection";
 import WhatWeDoSection from "@/components/services/WhatWeDoSection";
 
@@ -20,6 +21,7 @@ export default function Home() {
       <HeroSection />
       <BrandCompany />
       <WhatWeDoSection />
+      <StudioBentoSection />
       <OurProduct />
       <HowWeShip />
       <ReviewSection />

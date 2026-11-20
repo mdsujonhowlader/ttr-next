@@ -22,7 +22,7 @@ export default function LanguagesAndTools() {
       <div className="site-container">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
-            eyebrow="05 / Technology stack"
+            eyebrow="06 / Technology stack"
             title="Modern tools chosen for longevity."
             description="A pragmatic, battle-tested toolkit engineered for fast iteration, strong type safety, and effortless scale."
           />

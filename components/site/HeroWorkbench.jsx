@@ -4,15 +4,18 @@ import {
   ArrowUpRight,
   Bot,
   CheckCircle2,
+  Code2,
   Cpu,
   Layers,
+  Pause,
+  Play,
   Sparkles,
   Terminal,
   TrendingUp,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import SpotlightCard from "./SpotlightCard";
 
@@ -26,16 +29,22 @@ const tracks = [
     summary:
       "We take ambitious products from zero to production with resilient data models, silky React/Next.js interfaces, and disciplined weekly shipping.",
     metrics: [
-      { label: "Target LCP", value: "< 1.1s" },
+      { label: "Target LCP", value: "0.6s" },
       { label: "Release cadence", value: "Weekly" },
       { label: "Code ownership", value: "100%" },
     ],
     pipeline: [
-      { step: "Architecture", status: "Typed API & schema contracts", state: "verified" },
-      { step: "Interface", status: "Accessible design system & motion", state: "verified" },
-      { step: "Production", status: "Zero-downtime CI/CD & observability", state: "active" },
+      { step: "Architecture", status: "Typed API & schema contracts", latency: "14ms", state: "verified" },
+      { step: "Interface", status: "Accessible design system & physics motion", latency: "60fps", state: "verified" },
+      { step: "Production", status: "Zero-downtime CI/CD & edge observability", latency: "99.98%", state: "active" },
     ],
-    stack: ["Next.js", "TypeScript", "PostgreSQL", "Tailwind CSS"],
+    codeSnippet: [
+      "export async function deployRelease(build) {",
+      "  const edge = await cluster.verify({ cwv: 99 });",
+      "  return edge.promote({ zeroDowntime: true });",
+      "}",
+    ],
+    stack: ["Next.js 16", "TypeScript", "PostgreSQL", "Tailwind v4"],
     href: "/services",
   },
   {
@@ -47,16 +56,22 @@ const tracks = [
     summary:
       "From retrieval pipelines and domain copilots to multi-step tool-using agents, we ship measurable automation with guardrails and evals.",
     metrics: [
-      { label: "Streaming UX", value: "Real-time" },
-      { label: "Evaluation", value: "Automated" },
-      { label: "Guardrails", value: "Built-in" },
+      { label: "First token", value: "110ms" },
+      { label: "Evaluation", value: "99.4%" },
+      { label: "Guardrails", value: "Strict" },
     ],
     pipeline: [
-      { step: "Context Engine", status: "Structured retrieval & tool routing", state: "verified" },
-      { step: "Agent Loop", status: "Deterministic fallbacks & human approval", state: "verified" },
-      { step: "Telemetry", status: "Latency, cost & accuracy dashboards", state: "active" },
+      { step: "Context Engine", status: "Hybrid vector + structured tool routing", latency: "22ms", state: "verified" },
+      { step: "Agent Loop", status: "Deterministic schema & human-in-the-loop", latency: "Verified", state: "verified" },
+      { step: "Telemetry", status: "Real-time cost, latency & accuracy evals", latency: "Live", state: "active" },
     ],
-    stack: ["LLM APIs", "Node.js", "Go", "Vector Search"],
+    codeSnippet: [
+      "const agent = createStudioAgent({",
+      "  tools: [searchDocs, queryDatabase, triggerWorkflow],",
+      "  guardrails: { schemaStrict: true, evalThreshold: 0.98 },",
+      "});",
+    ],
+    stack: ["LLM APIs", "Tool Calling", "Go", "Vector Search"],
     href: "/projects",
   },
   {
@@ -68,14 +83,19 @@ const tracks = [
     summary:
       "Low-latency APIs, containerized infrastructure, and battle-tested databases designed so launches stay calm when demand spikes.",
     metrics: [
-      { label: "Availability", value: "99.95%" },
-      { label: "API p95", value: "< 85ms" },
+      { label: "Availability", value: "99.98%" },
+      { label: "API p95", value: "38ms" },
       { label: "Security", value: "Hardened" },
     ],
     pipeline: [
-      { step: "Core Services", status: "Go / Node microservices & queues", state: "verified" },
-      { step: "Data Layer", status: "Indexed MongoDB & PostgreSQL clusters", state: "verified" },
-      { step: "Edge Delivery", status: "AWS, Docker & global caching", state: "active" },
+      { step: "Core Services", status: "Concurrent Go & Node event workers", latency: "38ms", state: "verified" },
+      { step: "Data Layer", status: "Replicated PostgreSQL & MongoDB clusters", latency: "0-loss", state: "verified" },
+      { step: "Edge Delivery", status: "Multi-region Docker, AWS & CDN cache", latency: "Global", state: "active" },
+    ],
+    codeSnippet: [
+      "func (s *Cluster) ScalePool(ctx context.Context) error {",
+      "  return s.Replicate(ctx, WithMultiRegion(\"iad1\", \"sin1\"))",
+      "}",
     ],
     stack: ["Go", "Docker", "AWS", "MongoDB"],
     href: "/services",
@@ -89,29 +109,52 @@ const tracks = [
     summary:
       "We align brand identity, conversion-engineered landing pages, technical SEO, and paid acquisition so great software finds its market.",
     metrics: [
-      { label: "CWV Score", value: "98 / 100" },
-      { label: "Attribution", value: "Full-funnel" },
-      { label: "Iteration", value: "Data-led" },
+      { label: "CWV Score", value: "99 / 100" },
+      { label: "ROI Lift", value: "+200%" },
+      { label: "Iteration", value: "Weekly" },
     ],
     pipeline: [
-      { step: "Design System", status: "Tokenized UI kits & interactive prototypes", state: "verified" },
-      { step: "Technical SEO", status: "Semantic schema & sub-second loads", state: "verified" },
-      { step: "Acquisition", status: "Paid campaigns & conversion loops", state: "active" },
+      { step: "Design System", status: "Tokenized UI kits & interactive prototypes", latency: "WCAG AA+", state: "verified" },
+      { step: "Technical SEO", status: "Semantic schema & sub-second page loads", latency: "Rank #1", state: "verified" },
+      { step: "Acquisition", status: "Full-funnel attribution & conversion loops", latency: "+200% ROI", state: "active" },
     ],
-    stack: ["Figma", "Technical SEO", "Analytics", "CRO"],
+    codeSnippet: [
+      "trackConversion({ funnel: \"enterprise-brief\",",
+      "  lcpMs: 580, attribution: \"organic-search\",",
+      "  status: \"qualified-pipeline\"",
+      "});",
+    ],
+    stack: ["Design Systems", "Technical SEO", "Analytics", "CRO"],
     href: "/digitalmarketing",
   },
 ];
 
 export default function HeroWorkbench() {
   const [activeId, setActiveId] = useState("product");
+  const [paused, setPaused] = useState(false);
+  const [hovering, setHovering] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-  const active = tracks.find((t) => t.id === activeId) || tracks[0];
+
+  const activeIndex = tracks.findIndex((t) => t.id === activeId);
+  const active = tracks[activeIndex] || tracks[0];
   const ActiveIcon = active.icon;
+
+  useEffect(() => {
+    if (paused || hovering || prefersReducedMotion) return;
+    const timer = setInterval(() => {
+      setActiveId((current) => {
+        const idx = tracks.findIndex((t) => t.id === current);
+        return tracks[(idx + 1) % tracks.length].id;
+      });
+    }, 5200);
+    return () => clearInterval(timer);
+  }, [paused, hovering, prefersReducedMotion]);
 
   return (
     <SpotlightCard
-      className="mx-auto mt-12 w-full max-w-5xl rounded-2xl text-left sm:mt-16"
+      onMouseEnter={() => setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
+      className="border-beam mx-auto mt-10 w-full max-w-5xl rounded-2xl text-left sm:mt-12"
       style={{
         borderColor: "var(--border-strong)",
         boxShadow: "var(--shadow-elevated)",
@@ -127,20 +170,48 @@ export default function HeroWorkbench() {
       >
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="size-2.5 rounded-full opacity-75" style={{ background: "var(--field-dim)" }} />
-            <span className="size-2.5 rounded-full opacity-75" style={{ background: "var(--field-mid)" }} />
-            <span className="size-2.5 rounded-full opacity-75" style={{ background: "var(--primary)" }} />
+            <span className="size-2.5 rounded-full opacity-80" style={{ background: "var(--field-dim)" }} />
+            <span className="size-2.5 rounded-full opacity-80" style={{ background: "var(--field-mid)" }} />
+            <span className="size-2.5 rounded-full opacity-80" style={{ background: "var(--primary)" }} />
           </div>
           <span className="inline-flex items-center gap-1.5 font-mono text-xs" style={{ color: "var(--muted-foreground)" }}>
             <Terminal className="size-3.5" style={{ color: "var(--primary)" }} aria-hidden="true" />
-            studio.thetechresolver / capabilities
+            studio.thetechresolver / live-architecture
           </span>
         </div>
 
-        <span className="inline-flex items-center gap-2 rounded-full border px-2.5 py-0.5 font-mono text-[0.7rem]" style={{ borderColor: "var(--border-strong)", color: "var(--muted-foreground)" }}>
-          <span className="blink-soft size-1.5 rounded-full" style={{ background: "var(--primary)" }} aria-hidden="true" />
-          Interactive blueprint
-        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-label={paused ? "Play live capability cycle" : "Pause live capability cycle"}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[0.68rem] transition-colors hover:border-[var(--primary)] hover:text-[var(--foreground)]"
+            style={{
+              borderColor: "var(--border-strong)",
+              color: "var(--muted-foreground)",
+            }}
+          >
+            {paused ? (
+              <>
+                <Play className="size-2.5" aria-hidden="true" />
+                Play
+              </>
+            ) : (
+              <>
+                <Pause className="size-2.5" aria-hidden="true" />
+                Auto
+              </>
+            )}
+          </button>
+
+          <span
+            className="hidden items-center gap-2 rounded-full border px-2.5 py-0.5 font-mono text-[0.68rem] sm:inline-flex"
+            style={{ borderColor: "var(--border-strong)", color: "var(--muted-foreground)" }}
+          >
+            <span className="blink-soft size-1.5 rounded-full" style={{ background: "var(--primary)" }} aria-hidden="true" />
+            Interactive blueprint
+          </span>
+        </div>
       </div>
 
       {/* Capability selector tabs */}
@@ -161,7 +232,7 @@ export default function HeroWorkbench() {
               role="tab"
               aria-selected={isSelected}
               onClick={() => setActiveId(track.id)}
-              className="relative flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 font-sans text-xs font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-sm"
+              className="relative flex shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-xl px-3.5 py-2 font-sans text-xs font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-sm"
               style={{
                 color: isSelected ? "var(--foreground)" : "var(--muted-foreground)",
                 outlineColor: "var(--ring)",
@@ -170,11 +241,11 @@ export default function HeroWorkbench() {
               {isSelected ? (
                 <motion.span
                   layoutId={prefersReducedMotion ? undefined : "hero-workbench-tab"}
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.45 }}
+                  transition={{ type: "spring", bounce: 0.18, duration: 0.45 }}
                   className="absolute inset-0 rounded-xl border"
                   style={{
-                    borderColor: "color-mix(in oklab, var(--primary) 40%, var(--border-strong))",
-                    background: "color-mix(in oklab, var(--primary) 10%, var(--muted))",
+                    borderColor: "color-mix(in oklab, var(--primary) 42%, var(--border-strong))",
+                    background: "color-mix(in oklab, var(--primary) 12%, var(--muted))",
                   }}
                 />
               ) : null}
@@ -184,9 +255,7 @@ export default function HeroWorkbench() {
                 aria-hidden="true"
               />
               <span className="relative z-10">{track.label}</span>
-              <span
-                className="relative z-10 hidden font-mono text-[0.65rem] opacity-70 sm:inline"
-              >
+              <span className="relative z-10 hidden font-mono text-[0.65rem] opacity-70 sm:inline">
                 {track.code}
               </span>
             </button>
@@ -194,157 +263,206 @@ export default function HeroWorkbench() {
         })}
       </div>
 
-      {/* Active capability panel */}
-      <div
-        role="tabpanel"
-        className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.2fr_1fr] lg:gap-8"
-      >
-        <div className="flex flex-col justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 font-mono text-xs" style={{ color: "var(--primary)" }}>
-              <ActiveIcon className="size-4" aria-hidden="true" />
-              <span>Track {active.code}</span>
-            </div>
+      {/* Animated active capability panel */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={active.id}
+          role="tabpanel"
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1.15fr_1fr] lg:gap-8"
+        >
+          <div className="flex flex-col justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 font-mono text-xs" style={{ color: "var(--primary)" }}>
+                <ActiveIcon className="size-4" aria-hidden="true" />
+                <span>Track {active.code} · {active.label}</span>
+              </div>
 
-            <h2
-              className="mt-3 font-sans text-xl font-semibold tracking-tight text-balance sm:text-2xl"
-              style={{ color: "var(--foreground)" }}
-            >
-              {active.headline}
-            </h2>
+              <h2
+                className="mt-3 font-sans text-xl font-semibold tracking-tight text-balance sm:text-2xl"
+                style={{ color: "var(--foreground)" }}
+              >
+                {active.headline}
+              </h2>
 
-            <p
-              className="mt-3 font-sans text-sm leading-relaxed text-pretty sm:text-[0.95rem]"
-              style={{ color: "var(--muted-foreground)" }}
-            >
-              {active.summary}
-            </p>
-          </div>
+              <p
+                className="mt-3 font-sans text-sm leading-relaxed text-pretty sm:text-[0.95rem]"
+                style={{ color: "var(--muted-foreground)" }}
+              >
+                {active.summary}
+              </p>
 
-          <div className="mt-6">
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-              {active.metrics.map((metric) => (
-                <div
-                  key={metric.label}
-                  className="rounded-xl border p-3"
-                  style={{
-                    borderColor: "var(--border)",
-                    background: "color-mix(in oklab, var(--muted) 50%, transparent)",
-                  }}
-                >
-                  <p
-                    className="font-sans text-base font-semibold tracking-tight tabular-nums sm:text-lg"
-                    style={{ color: "var(--foreground)" }}
-                  >
-                    {metric.value}
-                  </p>
-                  <p className="mt-0.5 font-mono text-[0.65rem] uppercase tracking-wider" style={{ color: "var(--muted-foreground)" }}>
-                    {metric.label}
-                  </p>
+              {/* Live code blueprint block */}
+              <div
+                className="mt-5 overflow-hidden rounded-xl border p-3.5 font-mono text-xs"
+                style={{
+                  borderColor: "var(--border)",
+                  background: "color-mix(in oklab, var(--background) 85%, var(--muted))",
+                }}
+              >
+                <div className="mb-2 flex items-center justify-between text-[0.68rem]" style={{ color: "var(--muted-foreground)" }}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Code2 className="size-3.5" style={{ color: "var(--field-crest)" }} aria-hidden="true" />
+                    runtime.ts
+                  </span>
+                  <span style={{ color: "var(--primary)" }}>● compiled</span>
                 </div>
-              ))}
+                <pre className="overflow-x-auto leading-relaxed" style={{ color: "var(--foreground)" }}>
+                  <code>
+                    {active.codeSnippet.map((line, i) => (
+                      <div key={i} className="flex gap-3">
+                        <span className="select-none opacity-40">{i + 1}</span>
+                        <span>{line}</span>
+                      </div>
+                    ))}
+                  </code>
+                </pre>
+              </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap gap-1.5">
-                {active.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-md border px-2.5 py-1 font-mono text-[0.7rem]"
+            <div className="mt-5">
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                {active.metrics.map((metric) => (
+                  <div
+                    key={metric.label}
+                    className="rounded-xl border p-3"
                     style={{
                       borderColor: "var(--border)",
-                      background: "var(--background)",
-                      color: "var(--muted-foreground)",
+                      background: "color-mix(in oklab, var(--muted) 50%, transparent)",
                     }}
                   >
-                    {tech}
-                  </span>
+                    <p
+                      className="font-sans text-base font-semibold tracking-tight tabular-nums sm:text-lg"
+                      style={{ color: "var(--foreground)" }}
+                    >
+                      {metric.value}
+                    </p>
+                    <p className="mt-0.5 font-mono text-[0.65rem] uppercase tracking-wider" style={{ color: "var(--muted-foreground)" }}>
+                      {metric.label}
+                    </p>
+                  </div>
                 ))}
               </div>
 
-              <Link
-                href={active.href}
-                className="inline-flex items-center gap-1 font-sans text-xs font-medium transition-colors hover:underline"
-                style={{ color: "var(--primary)" }}
-              >
-                Explore track
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </Link>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {active.stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-md border px-2.5 py-1 font-mono text-[0.7rem]"
+                      style={{
+                        borderColor: "var(--border)",
+                        background: "var(--background)",
+                        color: "var(--muted-foreground)",
+                      }}
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                <Link
+                  href={active.href}
+                  className="inline-flex items-center gap-1 font-sans text-xs font-medium transition-colors hover:underline"
+                  style={{ color: "var(--primary)" }}
+                >
+                  Explore track
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Right side: live studio architecture blueprint */}
-        <div
-          className="flex flex-col justify-between rounded-xl border p-4 sm:p-5"
-          style={{
-            borderColor: "var(--border)",
-            background: "color-mix(in oklab, var(--background) 78%, var(--muted))",
-          }}
-        >
-          <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: "var(--border)" }}>
-            <span className="label-mono">Delivery pipeline</span>
-            <span className="inline-flex items-center gap-1 font-mono text-[0.68rem]" style={{ color: "var(--primary)" }}>
-              <Sparkles className="size-3" aria-hidden="true" />
-              Senior-led
-            </span>
-          </div>
+          {/* Right side: live studio architecture blueprint */}
+          <div
+            className="flex flex-col justify-between rounded-xl border p-4 sm:p-5"
+            style={{
+              borderColor: "var(--border)",
+              background: "color-mix(in oklab, var(--background) 78%, var(--muted))",
+            }}
+          >
+            <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: "var(--border)" }}>
+              <span className="label-mono">Delivery pipeline</span>
+              <span className="inline-flex items-center gap-1 font-mono text-[0.68rem]" style={{ color: "var(--primary)" }}>
+                <Sparkles className="size-3" aria-hidden="true" />
+                Live telemetry
+              </span>
+            </div>
 
-          <div className="my-4 space-y-3">
-            {active.pipeline.map((item, idx) => (
-              <div
-                key={item.step}
-                className="flex items-start gap-3 rounded-xl border p-3.5"
-                style={{
-                  borderColor:
-                    item.state === "active"
-                      ? "color-mix(in oklab, var(--primary) 35%, var(--border))"
-                      : "var(--border)",
-                  background: "var(--card)",
-                }}
-              >
-                <span
-                  className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-[0.65rem] font-medium"
+            <div className="my-4 space-y-3">
+              {active.pipeline.map((item, idx) => (
+                <motion.div
+                  key={item.step}
+                  initial={prefersReducedMotion ? false : { opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3, delay: idx * 0.07 }}
+                  className="flex items-start gap-3 rounded-xl border p-3.5"
                   style={{
-                    background:
+                    borderColor:
                       item.state === "active"
-                        ? "color-mix(in oklab, var(--primary) 16%, transparent)"
-                        : "var(--muted)",
-                    color: item.state === "active" ? "var(--primary)" : "var(--muted-foreground)",
+                        ? "color-mix(in oklab, var(--primary) 40%, var(--border))"
+                        : "var(--border)",
+                    background: "var(--card)",
                   }}
                 >
-                  {idx + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-sans text-sm font-medium" style={{ color: "var(--foreground)" }}>
-                      {item.step}
+                  <span
+                    className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-[0.65rem] font-medium"
+                    style={{
+                      background:
+                        item.state === "active"
+                          ? "color-mix(in oklab, var(--primary) 18%, transparent)"
+                          : "var(--muted)",
+                      color: item.state === "active" ? "var(--primary)" : "var(--muted-foreground)",
+                    }}
+                  >
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-sans text-sm font-medium" style={{ color: "var(--foreground)" }}>
+                        {item.step}
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="rounded border px-1.5 py-0.5 font-mono text-[0.62rem] tabular-nums"
+                          style={{
+                            borderColor: "var(--border)",
+                            background: "var(--muted)",
+                            color: item.state === "active" ? "var(--primary)" : "var(--muted-foreground)",
+                          }}
+                        >
+                          {item.latency}
+                        </span>
+                        <CheckCircle2
+                          className="size-3.5 shrink-0"
+                          style={{
+                            color: item.state === "active" ? "var(--primary)" : "var(--muted-foreground)",
+                          }}
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+                    <p className="mt-0.5 font-sans text-xs" style={{ color: "var(--muted-foreground)" }}>
+                      {item.status}
                     </p>
-                    <CheckCircle2
-                      className="size-3.5 shrink-0"
-                      style={{
-                        color: item.state === "active" ? "var(--primary)" : "var(--muted-foreground)",
-                      }}
-                      aria-hidden="true"
-                    />
                   </div>
-                  <p className="mt-0.5 font-sans text-xs" style={{ color: "var(--muted-foreground)" }}>
-                    {item.status}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+                </motion.div>
+              ))}
+            </div>
 
-          <div
-            className="flex items-center justify-between border-t pt-3 font-mono text-[0.7rem]"
-            style={{ borderColor: "var(--border)", color: "var(--muted-foreground)" }}
-          >
-            <span>Direct access to founders</span>
-            <span style={{ color: "var(--primary)" }}>Zero agency drag</span>
+            <div
+              className="flex items-center justify-between border-t pt-3 font-mono text-[0.7rem]"
+              style={{ borderColor: "var(--border)", color: "var(--muted-foreground)" }}
+            >
+              <span>Direct access to founders</span>
+              <span style={{ color: "var(--primary)" }}>Zero agency drag</span>
+            </div>
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </AnimatePresence>
     </SpotlightCard>
   );
 }

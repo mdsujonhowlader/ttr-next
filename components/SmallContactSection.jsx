@@ -40,7 +40,7 @@ export default function SmallContactSection() {
     <section className="section-block">
       <div className="site-container">
         <SectionHeading
-          eyebrow="06 / Start a project"
+          eyebrow="07 / Start a project"
           title="Have an ambitious idea in mind?"
           description="Share what you're building. We'll respond within 24 hours with thoughtful architecture ideas, a clear scope, and an honest timeline."
         />

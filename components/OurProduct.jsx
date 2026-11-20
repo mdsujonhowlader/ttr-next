@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, BriefcaseBusiness, ShoppingBag, Users } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -27,7 +27,7 @@ export default function OurProduct() {
       <div className="site-container">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
-            eyebrow="02 / Product showcase"
+            eyebrow="03 / Product showcase"
             title="Platforms built for everyday reliability."
             description="A curated look at the operational software, commerce engines, and custom platforms we design and engineer for real businesses."
           />
@@ -95,9 +95,23 @@ export default function OurProduct() {
         </p>
 
         {/* Product cards grid */}
-        <div role="tabpanel" className="mt-6 grid gap-5 md:grid-cols-2">
-          {activeGroup.contents.map((item) => (
-            <SpotlightCard key={item.id} as="article" className="group flex flex-col">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeGroup.id}
+            role="tabpanel"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-6 grid gap-5 md:grid-cols-2"
+          >
+            {activeGroup.contents.map((item) => (
+              <SpotlightCard
+                key={item.id}
+                as="article"
+                tilt
+                className="group flex flex-col"
+              >
               <div
                 className="relative aspect-[16/10] overflow-hidden border-b"
                 style={{
@@ -174,9 +188,10 @@ export default function OurProduct() {
                   </Link>
                 </div>
               </div>
-            </SpotlightCard>
-          ))}
-        </div>
+              </SpotlightCard>
+            ))}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

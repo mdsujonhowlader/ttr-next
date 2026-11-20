@@ -43,7 +43,7 @@ export default function HowWeShip() {
     <section className="section-block">
       <div className="site-container">
         <SectionHeading
-          eyebrow="03 / Engineering standard"
+          eyebrow="04 / Engineering standard"
           title="How we ship — without agency drag."
           description="No layers of account managers or bloated slide decks. You collaborate directly with senior product engineers who own every detail."
         />

@@ -180,10 +180,37 @@
 }
 
 /* --- Public site: Precision Studio Design System --------------------- */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --inner-size {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --outer-size {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   color-scheme: light dark;
   --in-oklab: ;
   --in-oklch: ;
+  --spring-easing: linear(
+    0, 0.016 0.5%, 0.06 1%, 0.226 2%, 1.116 5.4%, 1.375 6.6%, 1.527 7.7%,
+    1.565 8.2%, 1.585 8.8%, 1.581 9.3%, 1.559 9.8%, 1.458 10.9%, 0.937 14.3%,
+    0.784 15.5%, 0.693 16.6%, 0.67 17.1%, 0.657 17.7%, 0.671 18.7%, 0.729 19.8%,
+    1.042 23.3%, 1.13 24.5%, 1.182 25.6%, 1.201 26.7%, 1.192 27.7%, 1.156 28.8%,
+    0.977 32.2%, 0.925 33.4%, 0.894 34.5%, 0.882 35.6%, 0.887 36.6%, 0.907 37.7%,
+    1.045 42.4%, 1.069 44.5%, 1.059 46.3%, 0.979 50.9%, 0.96 53.4%, 0.966 55.3%,
+    1.013 59.9%, 1.024 62.3%, 0.986 71.2%, 1.008 79.9%, 0.995 88.9%, 1
+  );
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -501,7 +528,11 @@ html:not(.dark) .site-theme {
   border: 1px solid var(--border);
   background: var(--card);
   box-shadow: var(--shadow-card);
-  transition: border-color 250ms ease, box-shadow 250ms ease, transform 250ms ease;
+  transition:
+    border-color 250ms ease,
+    box-shadow 250ms ease,
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-timing-function: ease, ease, var(--spring-easing);
 }
 
 .spotlight-card::before {
@@ -512,18 +543,152 @@ html:not(.dark) .site-theme {
   opacity: 0;
   transition: opacity 300ms ease;
   background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 0%),
-    color-mix(in oklab, var(--primary) 12%, transparent),
-    transparent 65%
+    460px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in oklab, var(--primary) 14%, transparent),
+    color-mix(in oklab, var(--field-crest) 6%, transparent) 40%,
+    transparent 70%
   );
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in oklab, var(--primary) 65%, var(--field-crest)),
+    transparent 75%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
 
 .spotlight-card:hover {
   border-color: color-mix(in oklab, var(--primary) 35%, var(--border-strong));
 }
 
-.spotlight-card:hover::before {
+.spotlight-card:hover::before,
+.spotlight-card:hover::after {
   opacity: 1;
+}
+
+/* Interactive Hero Content Reveal Layer (registered custom properties) */
+.hero-interactive-stage {
+  --inner-size: 0px;
+  --outer-size: 0px;
+}
+
+.hero-interactive-stage:hover {
+  --inner-size: 140px;
+  --outer-size: 380px;
+}
+
+.hero-reveal-layer {
+  pointer-events: none;
+  transition: --inner-size 0.35s ease-out, --outer-size 0.35s ease-out;
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--primary) 38%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--field-crest) 38%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--mouse-x, 50%) var(--mouse-y, 35%),
+    black var(--inner-size, 0%),
+    transparent var(--outer-size, 0%)
+  );
+  mask-image: radial-gradient(
+    circle at var(--mouse-x, 50%) var(--mouse-y, 35%),
+    black var(--inner-size, 0%),
+    transparent var(--outer-size, 0%)
+  );
+  mask-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal-layer,
+  .spotlight-card {
+    transition: none !important;
+  }
+}
+
+/* Rotating conic border beam for flagship hero & bento surfaces */
+@keyframes spin-beam {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.border-beam {
+  position: relative;
+}
+
+.border-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--beam-angle, 0deg) at 50% 50%,
+    transparent 0deg,
+    transparent 280deg,
+    var(--primary) 325deg,
+    var(--field-crest) 350deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.75;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spin-beam 7s linear infinite;
+  }
+}
+
+/* Animated SVG data packet stream */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 10;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: dash-flow 1.8s linear infinite;
+  }
+}
+
+/* Floating ambient telemetry badges */
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float-slow {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: float-slow 5.5s ease-in-out infinite;
+  }
+}
+
+.animate-float-delayed {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: float-slow 6.5s ease-in-out 1.5s infinite;
+  }
 }
 
 /* Pure CSS scroll-driven reading progress bar */

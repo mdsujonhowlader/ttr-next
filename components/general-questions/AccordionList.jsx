@@ -38,7 +38,7 @@ export default function AccordionList({ question = [] }) {
         <div className="lg:sticky lg:top-24">
           <SectionHeading
             id="faq-heading"
-            eyebrow="07 / FAQ"
+            eyebrow="08 / FAQ"
             title="Frequently asked questions."
             description="Straight answers about how we scope, price, build, and support software engagements."
           />

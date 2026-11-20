@@ -6,11 +6,12 @@ import {
   Transition,
   TransitionChild,
 } from "@headlessui/react";
-import { ArrowUpRight, Menu, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Command, Menu, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useState } from "react";
 
+import CommandPalette from "@/components/site/CommandPalette";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "./ui/ThemeToggle";
 
@@ -164,6 +165,32 @@ export default function Header() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(new CustomEvent("ttr:open-command-palette"))
+              }
+              aria-label="Open command palette (Ctrl+K or Command+K)"
+              title="Command palette (⌘K)"
+              className="hidden h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 font-mono text-xs transition-colors hover:border-[var(--primary)] hover:text-[var(--foreground)] sm:inline-flex"
+              style={{
+                borderColor: "var(--border-strong)",
+                background: "color-mix(in oklab, var(--card) 75%, transparent)",
+                color: "var(--muted-foreground)",
+              }}
+            >
+              <Command className="size-3.5" style={{ color: "var(--primary)" }} aria-hidden="true" />
+              <span className="hidden xl:inline">Search</span>
+              <kbd
+                className="rounded border px-1.5 py-0.5 text-[0.65rem]"
+                style={{
+                  borderColor: "var(--border-strong)",
+                  background: "var(--muted)",
+                }}
+              >
+                ⌘K
+              </kbd>
+            </button>
             <ThemeToggle />
             <a
               href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
@@ -283,6 +310,7 @@ export default function Header() {
           </Dialog>
         </Transition>
       </header>
+      <CommandPalette />
     </>
   );
 }

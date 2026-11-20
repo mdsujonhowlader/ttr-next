@@ -21,7 +21,7 @@ export default function ServiceCard({
   const [iconFailed, setIconFailed] = useState(false);
 
   const cardInner = (
-    <SpotlightCard className="group flex h-full min-h-[268px] flex-col p-6 sm:p-7">
+    <SpotlightCard tilt className="group flex h-full min-h-[268px] flex-col p-6 sm:p-7">
       <div className="relative flex items-start justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <span

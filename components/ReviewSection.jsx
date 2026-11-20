@@ -70,7 +70,7 @@ export default function ReviewSection() {
       <div className="site-container">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
-            eyebrow="04 / Client stories"
+            eyebrow="05 / Client stories"
             title="Trusted by founders & engineering leaders."
             description="Verified feedback from the product teams we've partnered with from first commit to scale."
           />
