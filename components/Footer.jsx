@@ -12,6 +12,8 @@ import {
   Youtube,
 } from "lucide-react";
 
+import WhatsAppIcon from "@/components/site/WhatsAppIcon";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import NewsletterForm from "./NewsletterForm";
 
 const columns = [
@@ -36,6 +38,7 @@ const columns = [
   {
     title: "Connect",
     links: [
+      { name: "WhatsApp", href: buildWhatsAppUrl(), external: true },
       { name: "GitHub", href: "https://github.com", external: true },
       { name: "X / Twitter", href: "https://x.com", external: true },
       { name: "LinkedIn", href: "https://linkedin.com", external: true },
@@ -45,6 +48,7 @@ const columns = [
 ];
 
 const socials = [
+  { icon: WhatsAppIcon, label: "WhatsApp", href: buildWhatsAppUrl() },
   { icon: Github, label: "GitHub", href: "https://github.com" },
   { icon: Twitter, label: "X", href: "https://x.com" },
   { icon: Linkedin, label: "LinkedIn", href: "https://linkedin.com" },
@@ -175,6 +179,19 @@ export default function Footer() {
                 />
                 +880 1797-125469
               </a>
+              <a
+                href={buildWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2.5 transition-colors hover:text-[var(--primary)]"
+              >
+                <WhatsAppIcon
+                  className="size-4 shrink-0"
+                  style={{ color: "var(--primary)" }}
+                />
+                <span>Chat on WhatsApp</span>
+                <ArrowUpRight className="size-3 opacity-60" aria-hidden="true" />
+              </a>
             </div>
             <div className="mt-7">
               <p
@@ -191,7 +208,7 @@ export default function Footer() {
 
       <div className="border-t" style={{ borderColor: "var(--border)" }}>
         <div
-          className="site-container flex flex-col items-center justify-between gap-4 py-5 font-mono text-xs sm:flex-row"
+          className="site-container flex flex-col items-center justify-between gap-4 pt-5 pb-20 font-mono text-xs sm:flex-row"
           style={{ color: "var(--muted-foreground)" }}
         >
           <p>&copy; {new Date().getFullYear()} The Tech Resolver. All rights reserved.</p>

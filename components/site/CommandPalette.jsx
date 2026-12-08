@@ -27,6 +27,9 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 
+import WhatsAppIcon from "./WhatsAppIcon";
+import { WHATSAPP_DISPLAY, buildWhatsAppUrl } from "@/lib/whatsapp";
+
 export default function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -104,6 +107,15 @@ export default function CommandPalette() {
             "_blank",
             "noopener,noreferrer"
           ),
+      },
+      {
+        id: "whatsapp-chat",
+        group: "Quick Actions",
+        label: `Chat on WhatsApp (${WHATSAPP_DISPLAY})`,
+        hint: "WhatsApp ↗",
+        icon: WhatsAppIcon,
+        run: () =>
+          window.open(buildWhatsAppUrl(), "_blank", "noopener,noreferrer"),
       },
       {
         id: "copy-email",

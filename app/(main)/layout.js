@@ -1,5 +1,6 @@
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import WhatsAppWidget from "@/components/site/WhatsAppWidget";
 import ThemeProvider from "@/components/ui/ThemeProvider";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
@@ -57,8 +58,10 @@ export default function RootLayout({ children }) {
               {children}
             </main>
             <Footer />
+            <WhatsAppWidget />
             <Toaster
               position="bottom-right"
+              containerStyle={{ bottom: 88, right: 20 }}
               toastOptions={{
                 style: {
                   background: "var(--popover)",

@@ -15,10 +15,9 @@ const AdminSchema = new Schema(
   { collection: "admin" }
 );
 
-AdminSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+AdminSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 12);
-  next();
 });
 
 AdminSchema.methods.comparePassword = async function (candidatePassword) {

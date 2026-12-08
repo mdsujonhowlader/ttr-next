@@ -8,6 +8,8 @@ import { toast } from "react-hot-toast";
 import { submitContact } from "@/actions/contactAction";
 import SectionHeading from "@/components/site/SectionHeading";
 import SpotlightCard from "@/components/site/SpotlightCard";
+import WhatsAppIcon from "@/components/site/WhatsAppIcon";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 const perks = [
   "Direct access to senior engineers & founders",
@@ -101,10 +103,10 @@ export default function SmallContactSection() {
             </div>
 
             <div
-              className="mt-10 border-t pt-5 font-mono text-xs"
+              className="mt-10 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t pt-5 font-mono text-xs"
               style={{ borderColor: "var(--border)", color: "var(--muted-foreground)" }}
             >
-              Prefer a live call?{" "}
+              <span>Prefer a live chat?</span>
               <a
                 href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
                 target="_blank"
@@ -113,6 +115,17 @@ export default function SmallContactSection() {
                 style={{ color: "var(--foreground)" }}
               >
                 Book 30 min directly
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href={buildWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium underline underline-offset-4 transition-colors hover:text-[var(--primary)]"
+                style={{ color: "var(--foreground)" }}
+              >
+                <WhatsAppIcon className="size-3.5" style={{ color: "#25D366" }} />
+                Chat on WhatsApp
               </a>
             </div>
           </div>

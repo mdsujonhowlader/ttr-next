@@ -3,6 +3,8 @@
 import { submitContact } from "@/actions/contactAction";
 import PageHero from "@/components/site/PageHero";
 import SpotlightCard from "@/components/site/SpotlightCard";
+import WhatsAppIcon from "@/components/site/WhatsAppIcon";
+import { WHATSAPP_DISPLAY, buildWhatsAppUrl } from "@/lib/whatsapp";
 import {
   AlertCircle,
   Calendar,
@@ -26,12 +28,21 @@ import { toast } from "react-hot-toast";
 
 const details = [
   { icon: MapPin, label: "Office", value: "Banasree Block-D, Dhaka", copyable: false },
+  {
+    icon: WhatsAppIcon,
+    label: "WhatsApp",
+    value: WHATSAPP_DISPLAY,
+    href: buildWhatsAppUrl(),
+    external: true,
+    copyable: true,
+  },
   { icon: Phone, label: "Phone", value: "+880 1797-125469", href: "tel:+8801797125469", copyable: true },
   { icon: Clock, label: "Work hours", value: "Everyday 09:00 — 19:00 BST", copyable: false },
   { icon: Mail, label: "Email", value: "info@techresolver.com", href: "mailto:info@techresolver.com", copyable: true },
 ];
 
 const socials = [
+  { icon: WhatsAppIcon, label: "WhatsApp", href: buildWhatsAppUrl() },
   { icon: Facebook, label: "Facebook", href: "https://facebook.com/thetechresolver" },
   { icon: Twitter, label: "X", href: "https://x.com" },
   { icon: Instagram, label: "Instagram", href: "https://instagram.com" },
@@ -108,6 +119,15 @@ export default function ContactPage() {
           <a href="mailto:info@techresolver.com" className="btn-brand">
             <Mail className="size-4" aria-hidden="true" />
             Email us directly
+          </a>
+          <a
+            href={buildWhatsAppUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-ghost"
+          >
+            <WhatsAppIcon className="size-4" style={{ color: "#25D366" }} />
+            Chat on WhatsApp
           </a>
           <a
             href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
@@ -249,7 +269,7 @@ export default function ContactPage() {
               </h2>
 
               <div className="mt-6 divide-y" style={{ borderColor: "var(--border)" }}>
-                {details.map(({ icon: Icon, label, value, href, copyable }) => (
+                {details.map(({ icon: Icon, label, value, href, external, copyable }) => (
                   <div
                     key={label}
                     className="flex items-center justify-between gap-3 py-4 first:pt-0 last:pb-0"
@@ -270,6 +290,8 @@ export default function ContactPage() {
                         {href ? (
                           <a
                             href={href}
+                            target={external ? "_blank" : undefined}
+                            rel={external ? "noopener noreferrer" : undefined}
                             className="mt-0.5 block truncate font-sans text-sm font-medium transition-colors hover:text-[var(--primary)]"
                             style={{ color: "var(--foreground)" }}
                           >

@@ -2,6 +2,8 @@ import { ArrowUpRight, Calendar } from "lucide-react";
 import Link from "next/link";
 
 import SectionHeading from "./SectionHeading";
+import WhatsAppIcon from "./WhatsAppIcon";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export default function ContactCta({
   eyebrow = "Start a conversation",
@@ -54,6 +56,15 @@ export default function ContactCta({
               >
                 <Calendar className="size-4" />
                 Book a discovery call
+              </a>
+              <a
+                href={buildWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost w-full px-5 py-3 sm:w-auto"
+              >
+                <WhatsAppIcon className="size-4" style={{ color: "#25D366" }} />
+                WhatsApp
               </a>
             </div>
           </div>
