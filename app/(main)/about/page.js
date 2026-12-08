@@ -1,3 +1,5 @@
+import { getPageContent } from "@/actions/pageContentAction";
+import { getReviews } from "@/actions/reviewAction";
 import ReviewSection from "@/components/ReviewSection";
 import ContactCta from "@/components/site/ContactCta";
 import PageHero from "@/components/site/PageHero";
@@ -52,19 +54,34 @@ const principles = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [aboutContent, reviews] = await Promise.all([
+    getPageContent("about"),
+    getReviews(),
+  ]);
+  const teamFounders =
+    Array.isArray(aboutContent?.founders) && aboutContent.founders.length > 0
+      ? aboutContent.founders
+      : founders;
+  const heroImg = aboutContent?.heroImage || "/developer-team.jpg";
+
   return (
     <>
       <PageHero
         eyebrow="04 / About"
         title={
           <>
-            Small senior team.
+            {aboutContent?.heroTitlePrimary || "Small senior team."}
             <br />
-            <span className="banded-text">Outsized range.</span>
+            <span className="banded-text">
+              {aboutContent?.heroTitleAccent || "Outsized range."}
+            </span>
           </>
         }
-        description="We built The Tech Resolver around a simple conviction: senior engineers working closely together deliver more reliable enterprise software than traditional outsourcing ever can."
+        description={
+          aboutContent?.heroDescription ||
+          "We built The Tech Resolver around a simple conviction: senior engineers working closely together deliver more reliable enterprise software than traditional outsourcing ever can."
+        }
       >
         <div
           className="relative mt-10 aspect-[16/10] overflow-hidden rounded-2xl border sm:mt-12 sm:aspect-[21/9]"
@@ -74,7 +91,7 @@ export default function AboutPage() {
           }}
         >
           <Image
-            src="/developer-team.jpg"
+            src={heroImg}
             alt="The Tech Resolver engineering team collaborating"
             fill
             priority
@@ -97,7 +114,8 @@ export default function AboutPage() {
                 className="mt-1 font-sans text-sm font-medium sm:text-base"
                 style={{ color: "var(--foreground)" }}
               >
-                Dhaka, Bangladesh · Partnering with teams worldwide
+                {aboutContent?.headquarters ||
+                  "Dhaka, Bangladesh · Partnering with teams worldwide"}
               </p>
             </div>
             <Link href="/contacts" className="btn-brand">
@@ -201,7 +219,7 @@ export default function AboutPage() {
           />
 
           <div className="mt-10 grid gap-6 md:grid-cols-2 sm:mt-12">
-            {founders.map((founder, index) => (
+            {teamFounders.map((founder, index) => (
               <SpotlightCard
                 key={founder.name}
                 as="article"
@@ -271,7 +289,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <ReviewSection />
+      <ReviewSection reviews={reviews} />
 
       <ContactCta
         eyebrow="Join forces"

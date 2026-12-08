@@ -34,7 +34,20 @@ function openCommandPalette() {
   }
 }
 
-export default function HeroSection() {
+export default function HeroSection({ content = null }) {
+  const heroPill =
+    content?.heroPill || "Enterprise software & AI engineering company";
+  const heroBadge = content?.heroBadge || "Booking Q1 2027";
+  const heroTitlePrimary =
+    content?.heroTitlePrimary || "We engineer enterprise software";
+  const heroTitleAccent =
+    content?.heroTitleAccent || "that powers modern business.";
+  const heroSubtitle = content?.heroSubtitle || "";
+  const heroGuarantees =
+    Array.isArray(content?.guarantees) && content.guarantees.length > 0
+      ? content.guarantees
+      : guarantees;
+
   const stageRef = useRef(null);
   const rectRef = useRef(null);
   const rafRef = useRef(0);
@@ -305,12 +318,12 @@ export default function HeroSection() {
               aria-hidden="true"
             />
             <span className="truncate" style={{ color: "var(--foreground)" }}>
-              Enterprise software &amp; AI engineering company
+              {heroPill}
             </span>
             <span className="hidden opacity-40 sm:inline" aria-hidden="true">
               ·
             </span>
-            <span className="hidden sm:inline">Booking Q1 2027</span>
+            <span className="hidden sm:inline">{heroBadge}</span>
             <ArrowUpRight
               className="size-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               style={{ color: "var(--primary)" }}
@@ -321,10 +334,10 @@ export default function HeroSection() {
 
         <h1 className="mt-6 max-w-4xl font-sans text-[clamp(1.85rem,1.15rem+3.8vw,4.6rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:mt-7">
           <span data-hero-word className="text-gradient-hero inline">
-            We engineer enterprise software
+            {heroTitlePrimary}
           </span>{" "}
           <span data-hero-word className="banded-text inline">
-            that powers modern business.
+            {heroTitleAccent}
           </span>
         </h1>
 
@@ -333,13 +346,17 @@ export default function HeroSection() {
           className="mt-5 max-w-[60ch] font-sans text-sm leading-relaxed text-pretty sm:mt-6 sm:text-lg sm:leading-relaxed"
           style={{ color: "var(--muted-foreground)" }}
         >
-          The Tech Resolver is a full-cycle software development company
-          building{" "}
-          <span style={{ color: "var(--foreground)" }} className="font-medium">
-            custom web &amp; mobile platforms, autonomous AI workflows, and
-            cloud infrastructure
-          </span>{" "}
-          for high-growth enterprises worldwide.
+          {heroSubtitle || (
+            <>
+              The Tech Resolver is a full-cycle software development company
+              building{" "}
+              <span style={{ color: "var(--foreground)" }} className="font-medium">
+                custom web &amp; mobile platforms, autonomous AI workflows, and
+                cloud infrastructure
+              </span>{" "}
+              for high-growth enterprises worldwide.
+            </>
+          )}
         </p>
 
         <div
@@ -387,7 +404,7 @@ export default function HeroSection() {
           className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-sans text-xs sm:text-sm"
           style={{ color: "var(--muted-foreground)" }}
         >
-          {guarantees.map((item) => (
+          {heroGuarantees.map((item) => (
             <li key={item} className="inline-flex items-center gap-1.5">
               <CheckCircle2
                 className="size-3.5 shrink-0"

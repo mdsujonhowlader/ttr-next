@@ -1,5 +1,6 @@
 import { getCompanies, getTechStack } from "@/actions/brandsTechAction";
 import { getFaqs } from "@/actions/faqAction";
+import { getPageContent } from "@/actions/pageContentAction";
 import { getProductCategories } from "@/actions/productAction";
 import { getReviews } from "@/actions/reviewAction";
 import BrandCompany from "@/components/BrandCompany";
@@ -14,22 +15,24 @@ import StudioBentoSection from "@/components/site/StudioBentoSection";
 import SmallContactSection from "@/components/SmallContactSection";
 
 export default async function Home() {
-  const [products, reviews, faqs, companies, techStack] = await Promise.all([
-    getProductCategories(),
-    getReviews(),
-    getFaqs(),
-    getCompanies(),
-    getTechStack(),
-  ]);
+  const [homeContent, products, reviews, faqs, companies, techStack] =
+    await Promise.all([
+      getPageContent("home"),
+      getProductCategories(),
+      getReviews(),
+      getFaqs(),
+      getCompanies(),
+      getTechStack(),
+    ]);
 
   return (
     <>
-      <HeroSection />
-      <BrandCompany companies={companies} />
+      <HeroSection content={homeContent} />
+      <BrandCompany companies={companies} stats={homeContent?.stats} />
       <WhatWeDoSection />
       <StudioBentoSection />
       <OurProduct products={products} />
-      <HowWeShip />
+      <HowWeShip content={homeContent} />
       <ReviewSection reviews={reviews} />
       <LanguagesAndTools tools={techStack} />
       <SmallContactSection />

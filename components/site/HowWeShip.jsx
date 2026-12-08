@@ -38,18 +38,32 @@ const steps = [
   },
 ];
 
-export default function HowWeShip() {
+const stepIcons = [Compass, Layers, Rocket, ShieldCheck];
+
+export default function HowWeShip({ content = null }) {
+  const processSteps =
+    Array.isArray(content?.processSteps) && content.processSteps.length > 0
+      ? content.processSteps.map((s, idx) => ({
+          ...s,
+          number: s.number || String(idx + 1).padStart(2, "0"),
+          icon: stepIcons[idx % stepIcons.length],
+        }))
+      : steps;
+
   return (
     <section className="section-block cv-auto-section">
       <div className="site-container">
         <SectionHeading
-          eyebrow="04 / Engineering standard"
-          title="How we ship — without agency drag."
-          description="No layers of account managers or bloated slide decks. You collaborate directly with senior product engineers who own every detail."
+          eyebrow={content?.processEyebrow || "04 / Engineering standard"}
+          title={content?.processTitle || "How we ship — without agency drag."}
+          description={
+            content?.processDescription ||
+            "No layers of account managers or bloated slide decks. You collaborate directly with senior product engineers who own every detail."
+          }
         />
 
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step, index) => {
+          {processSteps.map((step, index) => {
             const Icon = step.icon;
             return (
               <Reveal key={step.number} delay={index * 0.06}>

@@ -1,3 +1,4 @@
+import { getPageContent } from "@/actions/pageContentAction";
 import ContactCta from "@/components/site/ContactCta";
 import PageHero from "@/components/site/PageHero";
 import SectionHeading from "@/components/site/SectionHeading";
@@ -86,19 +87,30 @@ const reasons = [
   "Modern analytics, experimentation, and automation stack",
 ];
 
-export default function DigitalMarketingPage() {
+export default async function DigitalMarketingPage() {
+  const content = await getPageContent("digitalMarketing");
+  const marketingReasons =
+    Array.isArray(content?.reasons) && content.reasons.length > 0
+      ? content.reasons
+      : reasons;
+
   return (
     <>
       <PageHero
         eyebrow="06 / Growth"
         title={
           <>
-            Marketing engineered
+            {content?.heroTitlePrimary || "Marketing engineered"}
             <br />
-            <span className="banded-text">to move real numbers.</span>
+            <span className="banded-text">
+              {content?.heroTitleAccent || "to move real numbers."}
+            </span>
           </>
         }
-        description="We pair technical product engineering with disciplined growth strategy to help ambitious companies acquire, convert, and retain customers."
+        description={
+          content?.heroDescription ||
+          "We pair technical product engineering with disciplined growth strategy to help ambitious companies acquire, convert, and retain customers."
+        }
       >
         <StatStrip
           className="mt-12"
@@ -275,7 +287,7 @@ export default function DigitalMarketingPage() {
               description="Most agencies stop at slides. Because we also engineer your web platform, we turn insights into shipped conversion lifts fast."
             />
             <ul className="mt-8 space-y-3.5">
-              {reasons.map((reason) => (
+              {marketingReasons.map((reason) => (
                 <li
                   key={reason}
                   className="flex items-start gap-2.5 font-sans text-sm"
