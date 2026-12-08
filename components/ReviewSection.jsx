@@ -49,7 +49,9 @@ const clients = [
   },
 ];
 
-export default function ReviewSection() {
+export default function ReviewSection({ reviews = null }) {
+  const items =
+    Array.isArray(reviews) && reviews.length > 0 ? reviews : clients;
   const swiperRef = useRef(null);
   const [paused, setPaused] = useState(false);
 
@@ -143,16 +145,16 @@ export default function ReviewSection() {
           modules={[Autoplay]}
           className="mt-12 w-full"
         >
-          {clients.map((person) => (
+          {items.map((person) => (
             <SwiperSlide key={person.id} className="h-auto">
               <SpotlightCard as="figure" className="flex h-full flex-col p-6">
                 <div className="flex items-center justify-between">
                   <div
                     className="flex gap-1"
                     style={{ color: "var(--field-mid)" }}
-                    aria-label="5 out of 5 stars"
+                    aria-label={`${person.rating || 5} out of 5 stars`}
                   >
-                    {Array.from({ length: 5 }).map((_, i) => (
+                    {Array.from({ length: person.rating || 5 }).map((_, i) => (
                       <Star key={i} className="size-3.5 fill-current" aria-hidden="true" />
                     ))}
                   </div>

@@ -21,13 +21,13 @@ const highlights = [
   { prefix: "< ", numeric: 24, suffix: "h", label: "Engineering response SLA" },
 ];
 
-function LogoRow({ duplicate = false }) {
+function LogoRow({ items, duplicate = false }) {
   return (
     <div
       className="flex shrink-0 items-center gap-4 pr-4 sm:gap-6 sm:pr-6"
       aria-hidden={duplicate || undefined}
     >
-      {logos.map((logo, i) => (
+      {items.map((logo, i) => (
         <div
           key={`${logo.name}-${i}`}
           className="flex h-16 w-40 shrink-0 items-center justify-center rounded-xl border px-5 transition-colors duration-200 hover:border-[var(--border-strong)] sm:w-44"
@@ -37,7 +37,7 @@ function LogoRow({ duplicate = false }) {
           }}
         >
           <Image
-            src={logo.src}
+            src={logo.src || logo.logo}
             width={160}
             height={64}
             alt={duplicate ? "" : `${logo.name} logo`}
@@ -51,7 +51,15 @@ function LogoRow({ duplicate = false }) {
   );
 }
 
-export default function BrandCompany() {
+export default function BrandCompany({ companies = null, stats = null }) {
+  const baseLogos =
+    Array.isArray(companies) && companies.length > 0
+      ? companies.map((c) => ({ name: c.name, src: c.logo }))
+      : logos;
+  const marqueeItems =
+    baseLogos.length < 6 ? [...baseLogos, ...baseLogos] : baseLogos;
+  const statItems =
+    Array.isArray(stats) && stats.length > 0 ? stats : highlights;
   const [paused, setPaused] = useState(false);
   const statsRef = useRef(null);
 
@@ -137,8 +145,8 @@ export default function BrandCompany() {
 
       <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
         <div className="marquee-track" data-paused={paused ? "true" : "false"}>
-          <LogoRow />
-          <LogoRow duplicate />
+          <LogoRow items={marqueeItems} />
+          <LogoRow items={marqueeItems} duplicate />
         </div>
       </div>
 
@@ -151,7 +159,7 @@ export default function BrandCompany() {
             background: "var(--border)",
           }}
         >
-          {highlights.map((stat, idx) => (
+          {statItems.map((stat, idx) => (
             <div
               key={stat.label}
               className="px-4 py-4 text-center sm:px-6 sm:py-5 sm:text-left"

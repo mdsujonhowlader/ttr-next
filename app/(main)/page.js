@@ -1,33 +1,39 @@
-import Accordion from "@/components/general-questions/Accordion";
+import { getCompanies, getTechStack } from "@/actions/brandsTechAction";
+import { getFaqs } from "@/actions/faqAction";
+import { getProductCategories } from "@/actions/productAction";
+import { getReviews } from "@/actions/reviewAction";
 import BrandCompany from "@/components/BrandCompany";
+import Accordion from "@/components/general-questions/Accordion";
 import HeroSection from "@/components/HeroSection";
 import LanguagesAndTools from "@/components/LanguagesAndTools";
 import OurProduct from "@/components/OurProduct";
 import ReviewSection from "@/components/ReviewSection";
+import WhatWeDoSection from "@/components/services/WhatWeDoSection";
 import HowWeShip from "@/components/site/HowWeShip";
 import StudioBentoSection from "@/components/site/StudioBentoSection";
 import SmallContactSection from "@/components/SmallContactSection";
-import WhatWeDoSection from "@/components/services/WhatWeDoSection";
 
-export const metadata = {
-  title: "The Tech Resolver — Software & AI Engineering Company",
-  description:
-    "Full-cycle software development company engineering enterprise web applications, AI systems, cloud infrastructure, and digital growth solutions.",
-};
+export default async function Home() {
+  const [products, reviews, faqs, companies, techStack] = await Promise.all([
+    getProductCategories(),
+    getReviews(),
+    getFaqs(),
+    getCompanies(),
+    getTechStack(),
+  ]);
 
-export default function Home() {
   return (
     <>
       <HeroSection />
-      <BrandCompany />
+      <BrandCompany companies={companies} />
       <WhatWeDoSection />
       <StudioBentoSection />
-      <OurProduct />
+      <OurProduct products={products} />
       <HowWeShip />
-      <ReviewSection />
-      <LanguagesAndTools />
+      <ReviewSection reviews={reviews} />
+      <LanguagesAndTools tools={techStack} />
       <SmallContactSection />
-      <Accordion />
+      <Accordion faqs={faqs} />
     </>
   );
 }

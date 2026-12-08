@@ -16,11 +16,13 @@ const categoryIcons = {
   workforce: Users,
 };
 
-export default function OurProduct() {
-  const [selectedId, setSelectedId] = useState(ourProducts[0].id);
+export default function OurProduct({ products = null }) {
+  const groups =
+    Array.isArray(products) && products.length > 0 ? products : ourProducts;
+  const [selectedId, setSelectedId] = useState(groups[0].id);
   const prefersReducedMotion = useReducedMotion();
   const activeGroup =
-    ourProducts.find((group) => group.id === selectedId) || ourProducts[0];
+    groups.find((group) => group.id === selectedId) || groups[0];
 
   return (
     <section className="section-block cv-auto-section">
@@ -44,7 +46,7 @@ export default function OurProduct() {
           aria-label="Product solution categories"
           className="mt-10 flex flex-wrap items-center gap-2"
         >
-          {ourProducts.map((group, index) => {
+          {groups.map((group, index) => {
             const Icon = categoryIcons[group.id] || BriefcaseBusiness;
             const isSelected = group.id === activeGroup.id;
 

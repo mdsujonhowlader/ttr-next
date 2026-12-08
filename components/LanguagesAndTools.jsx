@@ -9,13 +9,15 @@ import languagesAndTools from "@/utils/languageandtools";
 
 const categories = ["All", "Frontend", "Backend", "Data & Cloud"];
 
-export default function LanguagesAndTools() {
+export default function LanguagesAndTools({ tools = null }) {
+  const allTools =
+    Array.isArray(tools) && tools.length > 0 ? tools : languagesAndTools;
   const [selected, setSelected] = useState("All");
 
   const visibleTools =
     selected === "All"
-      ? languagesAndTools
-      : languagesAndTools.filter((tool) => tool.category === selected);
+      ? allTools
+      : allTools.filter((tool) => tool.category === selected);
 
   return (
     <section className="section-block cv-auto-section">
