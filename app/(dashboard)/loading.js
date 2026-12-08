@@ -1,17 +1,13 @@
-export default function LoadingFullApp() {
+export default function LoadingDashboard() {
   return (
-    <div className="fixed top-0 left-0 w-full h-1 bg-gray-200 z-50">
-      <div className="h-1 bg-green-500 w-1/4 animate-loadingBar" />
-      <style>{`
-        @keyframes loadingBar {
-          0% { transform: translateX(-100%); }
-          100% { transform: translateX(400%); }
-        }
-        .animate-loadingBar {
-          animation: loadingBar 2s linear infinite;
-          will-change: transform;
-        }
-      `}</style>
+    <div
+      className="fixed top-0 left-0 z-50 h-0.5 w-full overflow-hidden"
+      style={{ background: "var(--border)" }}
+    >
+      <div
+        className="h-full w-1/3 animate-pulse"
+        style={{ background: "var(--primary)" }}
+      />
     </div>
   );
 }

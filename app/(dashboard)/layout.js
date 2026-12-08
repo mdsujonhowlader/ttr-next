@@ -1,21 +1,40 @@
-import { ToastAlertProvider } from "@/context";
-import { Toaster } from "react-hot-toast";
-import { redirect } from "next/navigation";
+import ThemeProvider from "@/components/ui/ThemeProvider";
 import { getAdminSession } from "@/lib/auth";
-import { Jost } from "next/font/google";
+import { Geist, JetBrains_Mono } from "next/font/google";
+import { redirect } from "next/navigation";
+import { Toaster } from "react-hot-toast";
 import "../globals.css";
-import Header from "./_components/Header";
-import Sidebar from "./_components/Sidebar";
-import { SidebarProvider } from "./_components/SidebarContext";
+import DashboardShell from "./_components/DashboardShell";
 
-const jostSans = Jost({
-  variable: "--font-jost-sans",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
+  display: "swap",
+  adjustFontFallback: true,
 });
 
+const mono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  display: "swap",
+  adjustFontFallback: true,
+});
+
+export const viewport = {
+  colorScheme: "dark light",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+  ],
+};
+
 export const metadata = {
-  title: "The Tech Resolver Dashboard",
-  description: "Lets make wolrd Better",
+  title: {
+    default: "Admin Console · The Tech Resolver",
+    template: "%s · Admin Console",
+  },
+  description:
+    "Content, settings, and operations console for The Tech Resolver.",
 };
 
 export default async function DashboardRootLayout({ children }) {
@@ -23,23 +42,34 @@ export default async function DashboardRootLayout({ children }) {
   if (!session) redirect("/login");
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body
-        className={`${jostSans.variable}  antialiased bg-slate-100`}
+        className={`${geist.variable} ${mono.variable} bg-background text-foreground antialiased`}
       >
-        <SidebarProvider>
-          <div className="min-h-screen">
-            <Sidebar />
-            <div className="transition-all duration-300 md:ml-64">
-              <Header />
-              <main className="p-6">
-                <ToastAlertProvider position="bottom-right" />
-                <Toaster position="bottom-right" />
-                {children}
-              </main>
-            </div>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <div className="site-theme min-h-dvh">
+            <a href="#dashboard-main" className="skip-link">
+              Skip to main content
+            </a>
+            <DashboardShell>{children}</DashboardShell>
+            <Toaster
+              position="bottom-right"
+              toastOptions={{
+                style: {
+                  background: "var(--popover)",
+                  color: "var(--popover-foreground)",
+                  border: "1px solid var(--border-strong)",
+                  fontSize: "0.875rem",
+                },
+              }}
+            />
           </div>
-        </SidebarProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

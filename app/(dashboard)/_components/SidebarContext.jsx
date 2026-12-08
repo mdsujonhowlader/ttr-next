@@ -2,13 +2,22 @@
 
 import { createContext, useContext, useState } from "react";
 
-const SidebarContext = createContext();
+const SidebarContext = createContext(null);
 
 export function SidebarProvider({ children }) {
   const [open, setOpen] = useState(true);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <SidebarContext.Provider value={{ open, setOpen, width: open ? 256 : 80 }}>
+    <SidebarContext.Provider
+      value={{
+        open,
+        setOpen,
+        mobileOpen,
+        setMobileOpen,
+        width: open ? 256 : 76,
+      }}
+    >
       {children}
     </SidebarContext.Provider>
   );

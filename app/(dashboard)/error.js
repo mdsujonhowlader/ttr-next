@@ -1,15 +1,24 @@
 "use client";
 
-export default function Error({ reset }) {
+export default function DashboardError({ reset }) {
   return (
-    <div className="rounded-xl border border-red-200 bg-white p-8 text-center dark:border-red-900 dark:bg-gray-800">
-      <h1 className="text-xl font-semibold text-red-600">Something went wrong</h1>
-      <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-        The dashboard could not be loaded.
+    <div className="panel mx-auto my-12 max-w-lg text-center">
+      <span className="label-mono" style={{ color: "var(--field-dim)" }}>
+        Dashboard Error
+      </span>
+      <h1
+        className="mt-2 font-sans text-xl font-semibold"
+        style={{ color: "var(--foreground)" }}
+      >
+        Something went wrong
+      </h1>
+      <p className="mt-2 text-sm" style={{ color: "var(--muted-foreground)" }}>
+        This dashboard section could not be loaded. Try refreshing the view.
       </p>
       <button
+        type="button"
         onClick={reset}
-        className="mt-5 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+        className="btn-brand mt-5 px-5 py-2.5 text-sm"
       >
         Try again
       </button>

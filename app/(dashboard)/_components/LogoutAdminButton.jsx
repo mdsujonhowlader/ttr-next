@@ -1,8 +1,8 @@
 "use client";
-import { Button } from "@headlessui/react";
+
+import { logoutAdmin } from "@/actions/loginAction";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { logoutAdmin } from "@/actions/loginAction";
 
 export default function LogoutAdminButton() {
   const router = useRouter();
@@ -13,12 +13,14 @@ export default function LogoutAdminButton() {
   }
 
   return (
-    <Button
+    <button
+      type="button"
       onClick={handleLogout}
-      className="inline-flex mt-2 justify-start hover:bg-gray-50 items-center  gap-2 cursor-pointer font-medium w-full text-sm px-4 py-2"
+      className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-rose-500/10"
+      style={{ color: "var(--field-dim)" }}
     >
-      Logout
-      <LogOut className="size-3 stroke-1" />
-    </Button>
+      <LogOut className="size-4" aria-hidden="true" />
+      <span>Sign out</span>
+    </button>
   );
 }
