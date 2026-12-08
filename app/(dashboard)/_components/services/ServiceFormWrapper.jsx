@@ -1,153 +1,217 @@
 "use client";
 
-import { postServices } from "@/actions/servicAction";
-import { Button, Field, Input, Label, Textarea } from "@headlessui/react";
+import { postServices, updateService } from "@/actions/servicAction";
+import { ArrowLeft, FileText, ImageIcon, Layers, Loader2, Save } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import TiptapEditor from "../rich-text-editor/TiptapEditor";
 import FileUploaderButton from "./FileUploaderButton";
 import IconUploaderButton from "./IconUploaderButton";
-import { Save, Layers, ImageIcon, FileText, ArrowLeft } from "lucide-react";
-import Link from "next/link";
 
-export default function ServiceFormWrapper({ safeImages }) {
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [selectedIcon, setSelectedIcon] = useState(null);
+export default function ServiceFormWrapper({ safeImages, initialService = null }) {
+  const router = useRouter();
+  const isEdit = Boolean(initialService?.id);
+
+  const [title, setTitle] = useState(initialService?.title || "");
+  const [shortDescription, setShortDescription] = useState(
+    initialService?.shortdescription || ""
+  );
+  const [selectedImage, setSelectedImage] = useState(
+    initialService?.imageId
+      ? {
+          _id: initialService.imageId._id || initialService.imageId.id,
+          url: initialService.imageId.url,
+          filename: initialService.imageId.filename || "Featured image",
+        }
+      : null
+  );
+  const [selectedIcon, setSelectedIcon] = useState(
+    initialService?.iconId
+      ? {
+          _id: initialService.iconId._id || initialService.iconId.id,
+          url: initialService.iconId.url,
+          filename: initialService.iconId.filename || "Service icon",
+        }
+      : null
+  );
+  const [editorContent, setEditorContent] = useState(
+    initialService?.longDescription || ""
+  );
   const [saving, setSaving] = useState(false);
   const editorRef = useRef(null);
-  const [editorContent, setEditorContent] = useState("");
 
-  async function handleSubmit(formData) {
+  async function handleSubmit(e) {
+    e.preventDefault();
     setSaving(true);
+
+    const formData = new FormData();
+    formData.append("title", title);
+    formData.append("shortdescription", shortDescription);
+    formData.append("iconId", selectedIcon?._id || "");
+    formData.append("imageId", selectedImage?._id || "");
     formData.append("longDescription", editorContent);
-    
-    const res = await postServices(formData);
-    if (res.success) {
+
+    const res = isEdit
+      ? await updateService(initialService.id, formData)
+      : await postServices(formData);
+
+    setSaving(false);
+
+    if (res?.success) {
       toast.success(res.msg);
-      setSelectedImage(null);
-      setSelectedIcon(null);
-      if (editorRef.current) {
-        editorRef.current.commands.clearContent();
+      if (isEdit) {
+        router.push("/dashboard/services/view-services");
+        router.refresh();
+      } else {
+        setTitle("");
+        setShortDescription("");
+        setSelectedImage(null);
+        setSelectedIcon(null);
+        setEditorContent("");
+        editorRef.current?.commands.clearContent();
       }
-    } else if (res.errors) {
-      Object.values(res.errors).forEach((err) => {
+    } else if (res?.errors) {
+      res.errors.forEach((err) => {
         toast.error(typeof err === "string" ? err : err.message);
       });
     } else {
-      toast.error(res.msg || "Failed to create service");
+      toast.error(res?.error || res?.msg || "Failed to save service");
     }
-    setSaving(false);
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <div className="mb-6">
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div>
         <Link
           href="/dashboard/services/view-services"
-          className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+          className="inline-flex items-center gap-2 text-sm font-medium transition-colors hover:text-[var(--primary)]"
+          style={{ color: "var(--muted-foreground)" }}
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="size-4" aria-hidden="true" />
           Back to Services
         </Link>
       </div>
 
-      <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden">
-        <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Add New Service
+      <div className="panel overflow-hidden p-0">
+        <div
+          className="border-b px-6 py-5"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <span className="label-mono">
+            {isEdit ? "Edit Service" : "New Service"}
+          </span>
+          <h1
+            className="mt-1 font-sans text-2xl font-semibold tracking-tight"
+            style={{ color: "var(--foreground)" }}
+          >
+            {isEdit ? `Edit: ${initialService.title}` : "Add New Service"}
           </h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">
-            Create a new service for your clients
+          <p className="mt-1 text-sm" style={{ color: "var(--muted-foreground)" }}>
+            Services appear on the home page and `/services`.
           </p>
         </div>
 
-        <form action={handleSubmit} className="p-6 space-y-6">
-          <Field className="w-full">
-            <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Service Title
-            </Label>
-            <Input
+        <form onSubmit={handleSubmit} className="space-y-6 p-6">
+          <div className="space-y-2">
+            <label htmlFor="service-title" className="label-mono block">
+              Service Title *
+            </label>
+            <input
+              id="service-title"
               name="title"
               type="text"
-              placeholder="Enter service name"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g., Custom Web & AI Engineering"
               required
-              className="mt-2 px-4 w-fullw-full py-2.5 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              className="field-line"
             />
-          </Field>
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Field>
-              <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                <div className="flex items-center gap-2">
-                  <Layers className="w-4 h-4" />
-                  Service Icon
-                </div>
-              </Label>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="space-y-2">
+              <div className="label-mono flex items-center gap-1.5">
+                <Layers className="size-3.5" aria-hidden="true" />
+                <span>Service Icon *</span>
+              </div>
               <IconUploaderButton
                 safeImages={safeImages}
                 selectedIcon={selectedIcon}
                 setSelectedIcon={setSelectedIcon}
               />
-            </Field>
+            </div>
 
-            <Field>
-              <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                <div className="flex items-center gap-2">
-                  <ImageIcon className="w-4 h-4" />
-                  Featured Image
-                </div>
-              </Label>
+            <div className="space-y-2">
+              <div className="label-mono flex items-center gap-1.5">
+                <ImageIcon className="size-3.5" aria-hidden="true" />
+                <span>Featured Image *</span>
+              </div>
               <FileUploaderButton
                 safeImages={safeImages}
                 selectedImage={selectedImage}
                 setSelectedImage={setSelectedImage}
               />
-            </Field>
+            </div>
           </div>
 
-          <Field>
-            <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4" />
-                Short Description
-              </div>
-            </Label>
-            <Textarea
+          <div className="space-y-2">
+            <label
+              htmlFor="service-short-desc"
+              className="label-mono flex items-center gap-1.5"
+            >
+              <FileText className="size-3.5" aria-hidden="true" />
+              <span>Short Description *</span>
+            </label>
+            <textarea
+              id="service-short-desc"
               name="shortdescription"
-              placeholder="Brief description of the service"
+              value={shortDescription}
+              onChange={(e) => setShortDescription(e.target.value)}
+              placeholder="Brief summary displayed on service cards"
               rows={3}
               required
-              className="mt-2 px-4 py-2.5 w-full bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+              className="field-line"
             />
-          </Field>
+          </div>
 
-          <Field>
-            <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Long Description
-            </Label>
-            <div className="mt-2">
-              <TiptapEditor
-                onContentChange={setEditorContent}
-                editorRef={editorRef}
-              />
-            </div>
-          </Field>
+          <div className="space-y-2">
+            <span className="label-mono block">Long Description *</span>
+            <TiptapEditor
+              initialContent={initialService?.longDescription || ""}
+              onContentChange={setEditorContent}
+              editorRef={editorRef}
+            />
+          </div>
 
-          <div className="pt-4 flex items-center justify-between gap-4 border-t border-gray-200 dark:border-gray-700">
+          <div
+            className="flex items-center justify-between gap-4 border-t pt-5"
+            style={{ borderColor: "var(--border)" }}
+          >
             <Link
               href="/dashboard/services/view-services"
-              className="px-4 py-2.5 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+              className="btn-ghost px-4 py-2.5 text-sm"
             >
               Cancel
             </Link>
-            <Button
+            <button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
+              className="btn-brand px-6 py-2.5 text-sm disabled:opacity-60"
             >
-              <Save className="w-4 h-4" />
-              {saving ? "Saving..." : "Save Service"}
-            </Button>
+              {saving ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="size-4" aria-hidden="true" />
+                  {isEdit ? "Update Service" : "Save Service"}
+                </>
+              )}
+            </button>
           </div>
         </form>
       </div>

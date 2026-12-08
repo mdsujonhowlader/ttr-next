@@ -1,27 +1,27 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { Search, Filter, SortAsc, SortDesc, X, Calendar } from "lucide-react";
-import { Button } from "@headlessui/react";
+import { Calendar, ExternalLink, Filter, Pencil, Search, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useMemo, useState } from "react";
 import DeleteBlogButton from "./DeleteBlogButton";
 
-export default function BlogFilters({ initialBlogs }) {
+export default function BlogFilters({ initialBlogs = [] }) {
   const [search, setSearch] = useState("");
   const [selectedTag, setSelectedTag] = useState("");
   const [sortBy, setSortBy] = useState("newest");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
   const [showFilters, setShowFilters] = useState(false);
 
-  const allTags = [...new Set(initialBlogs.flatMap((b) => b.tags || []))];
+  const allTags = useMemo(
+    () => [...new Set(initialBlogs.flatMap((b) => b.tags || []))],
+    [initialBlogs]
+  );
 
   const blogs = useMemo(() => {
-    let filtered = [...(initialBlogs || [])];
+    let filtered = [...initialBlogs];
 
-    if (search) {
-      const s = search.toLowerCase();
+    if (search.trim()) {
+      const s = search.trim().toLowerCase();
       filtered = filtered.filter(
         (b) =>
           b.title?.toLowerCase().includes(s) ||
@@ -33,223 +33,231 @@ export default function BlogFilters({ initialBlogs }) {
       filtered = filtered.filter((b) => b.tags?.includes(selectedTag));
     }
 
-    if (dateFrom) {
-      filtered = filtered.filter(
-        (b) => new Date(b.createdAt) >= new Date(dateFrom)
-      );
-    }
-
-    if (dateTo) {
-      filtered = filtered.filter(
-        (b) => new Date(b.createdAt) <= new Date(dateTo)
-      );
-    }
-
     if (sortBy === "newest") {
-      filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      filtered.sort(
+        (a, b) =>
+          (new Date(b.createdAt).getTime() || 0) -
+          (new Date(a.createdAt).getTime() || 0)
+      );
     } else if (sortBy === "oldest") {
-      filtered.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      filtered.sort(
+        (a, b) =>
+          (new Date(a.createdAt).getTime() || 0) -
+          (new Date(b.createdAt).getTime() || 0)
+      );
     } else if (sortBy === "az") {
-      filtered.sort((a, b) => a.title.localeCompare(b.title));
+      filtered.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
     } else if (sortBy === "za") {
-      filtered.sort((a, b) => b.title.localeCompare(a.title));
+      filtered.sort((a, b) => (b.title || "").localeCompare(a.title || ""));
     }
 
     return filtered;
-  }, [search, selectedTag, sortBy, dateFrom, dateTo, initialBlogs]);
+  }, [search, selectedTag, sortBy, initialBlogs]);
 
-  function clearFilters() {
-    setSearch("");
-    setSelectedTag("");
-    setSortBy("newest");
-    setDateFrom("");
-    setDateTo("");
-  }
-
-  const hasFilters = search || selectedTag || dateFrom || dateTo;
+  const hasFilters = Boolean(search.trim() || selectedTag);
 
   return (
-    <div>
-      <div className="flex flex-wrap gap-4 mb-6">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+    <div className="space-y-5">
+      <search className="panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+            style={{ color: "var(--muted-foreground)" }}
+            aria-hidden="true"
+          />
           <input
-            type="text"
+            type="search"
+            aria-label="Search blog posts"
             placeholder="Search blogs..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+            className="field-line pl-10"
           />
         </div>
-        <Button
-          onClick={() => setShowFilters(!showFilters)}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border transition-colors ${
-            showFilters || hasFilters
-              ? "bg-primary text-white border-primary"
-              : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-          }`}
-        >
-          <Filter className="w-4 h-4" />
-          Filters
-          {hasFilters && (
-            <span className="ml-1 w-5 h-5 rounded-full bg-white text-primary text-xs flex items-center justify-center font-medium">
-              {(search ? 1 : 0) + (selectedTag ? 1 : 0) + (dateFrom ? 1 : 0) + (dateTo ? 1 : 0)}
-            </span>
-          )}
-        </Button>
-        <select
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
-          className="px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-        >
-          <option value="newest">Newest First</option>
-          <option value="oldest">Oldest First</option>
-          <option value="az">A → Z</option>
-          <option value="za">Z → A</option>
-        </select>
-        {hasFilters && (
-          <Button
-            onClick={clearFilters}
-            className="flex items-center gap-2 px-4 py-2.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowFilters(!showFilters)}
+            className="btn-ghost px-3.5 py-2.5 text-xs"
           >
-            <X className="w-4 h-4" />
-            Clear
-          </Button>
-        )}
-      </div>
+            <Filter className="size-3.5" aria-hidden="true" />
+            <span>Tags</span>
+          </button>
+          <select
+            aria-label="Sort blogs"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="field-line w-auto min-w-36"
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="az">Title A–Z</option>
+            <option value="za">Title Z–A</option>
+          </select>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setSelectedTag("");
+              }}
+              className="btn-ghost px-3 py-2.5 text-xs"
+              style={{ color: "var(--field-dim)" }}
+            >
+              <X className="size-3.5" aria-hidden="true" />
+              Clear
+            </button>
+          )}
+        </div>
+      </search>
 
-      {showFilters && (
-        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Filter by Tag
-              </label>
-              <select
-                value={selectedTag}
-                onChange={(e) => setSelectedTag(e.target.value)}
-                className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-              >
-                <option value="">All Tags</option>
-                {allTags.map((tag) => (
-                  <option key={tag} value={tag}>
-                    {tag}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                From Date
-              </label>
-              <div className="relative">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="date"
-                  value={dateFrom}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                To Date
-              </label>
-              <div className="relative">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="date"
-                  value={dateTo}
-                  onChange={(e) => setDateTo(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-              </div>
-            </div>
-          </div>
+      {showFilters && allTags.length > 0 && (
+        <div className="panel flex flex-wrap items-center gap-2 p-4">
+          <button
+            type="button"
+            onClick={() => setSelectedTag("")}
+            className="cursor-pointer rounded-full border px-3 py-1 font-mono text-xs transition-colors"
+            style={{
+              borderColor: !selectedTag ? "var(--primary)" : "var(--border)",
+              background: !selectedTag
+                ? "color-mix(in oklab, var(--primary) 15%, transparent)"
+                : "transparent",
+              color: !selectedTag ? "var(--primary)" : "var(--muted-foreground)",
+            }}
+          >
+            All
+          </button>
+          {allTags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              onClick={() => setSelectedTag(selectedTag === tag ? "" : tag)}
+              className="cursor-pointer rounded-full border px-3 py-1 font-mono text-xs transition-colors"
+              style={{
+                borderColor:
+                  selectedTag === tag ? "var(--primary)" : "var(--border)",
+                background:
+                  selectedTag === tag
+                    ? "color-mix(in oklab, var(--primary) 15%, transparent)"
+                    : "transparent",
+                color:
+                  selectedTag === tag
+                    ? "var(--primary)"
+                    : "var(--muted-foreground)",
+              }}
+            >
+              {tag}
+            </button>
+          ))}
         </div>
       )}
 
       {blogs.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {blogs.map((blog) => (
-            <article
-              key={blog._id}
-              className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group"
-            >
-              <div className="relative h-48 bg-gray-100 dark:bg-gray-700">
-                {blog.imageId?.url ? (
-                  <Image
-                    src={blog.imageId.url}
-                    alt={blog.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                ) : (
-                  <div className="flex items-center justify-center h-full text-gray-400">
-                    No Image
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-              </div>
-              <div className="p-5">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 line-clamp-1 group-hover:text-primary transition-colors">
-                  {blog.title}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300 text-sm line-clamp-2 mb-4">
-                  {blog.blogshortdesc}
-                </p>
-                {blog.tags?.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {blog.tags.slice(0, 3).map((tag, index) => (
-                      <span
-                        key={index}
-                        className="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs px-2 py-1 rounded-md"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                    {blog.tags.length > 3 && (
-                      <span className="text-xs px-2 py-1 text-gray-500">
-                        +{blog.tags.length - 3}
-                      </span>
-                    )}
-                  </div>
-                )}
-                <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
-                  <Calendar className="w-3 h-3" />
-                  {new Date(blog.createdAt).toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {blogs.map((blog) => {
+            const blogId = blog.id || blog._id;
+            return (
+              <article
+                key={blogId}
+                className="panel flex flex-col overflow-hidden p-0"
+              >
+                <div
+                  className="relative h-44 border-b"
+                  style={{
+                    background: "var(--muted)",
+                    borderColor: "var(--border)",
+                  }}
+                >
+                  {blog.imageId?.url ? (
+                    <Image
+                      src={blog.imageId.url}
+                      alt={blog.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-full items-center justify-center text-xs"
+                      style={{ color: "var(--muted-foreground)" }}
+                    >
+                      No thumbnail
+                    </div>
+                  )}
                 </div>
-                <div className="flex gap-2">
-                  <Link
-                    href={`/blogs/${blog.slug}`}
-                    className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors"
+                <div className="flex flex-1 flex-col p-5">
+                  <div
+                    className="mb-2 flex items-center gap-1.5 font-mono text-[11px]"
+                    style={{ color: "var(--muted-foreground)" }}
                   >
-                    View
-                  </Link>
-                  <DeleteBlogButton id={blog._id} />
+                    <Calendar className="size-3" aria-hidden="true" />
+                    <span>
+                      {blog.createdAt
+                        ? new Date(blog.createdAt).toLocaleDateString("en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })
+                        : "Draft"}
+                    </span>
+                  </div>
+                  <h2
+                    className="line-clamp-1 font-sans text-base font-semibold"
+                    style={{ color: "var(--foreground)" }}
+                  >
+                    {blog.title}
+                  </h2>
+                  <p
+                    className="mt-1.5 mb-3 line-clamp-2 flex-1 text-sm"
+                    style={{ color: "var(--muted-foreground)" }}
+                  >
+                    {blog.blogshortdesc}
+                  </p>
+                  {blog.tags?.length > 0 && (
+                    <div className="mb-4 flex flex-wrap gap-1.5">
+                      {blog.tags.slice(0, 3).map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-md border px-2 py-0.5 font-mono text-[11px]"
+                          style={{
+                            borderColor: "var(--border)",
+                            color: "var(--muted-foreground)",
+                          }}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/dashboard/blogs/edit-blog/${blogId}`}
+                      className="btn-brand flex-1 py-2 text-xs"
+                    >
+                      <Pencil className="size-3.5" aria-hidden="true" />
+                      Edit
+                    </Link>
+                    <Link
+                      href={`/blogs/${blog.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-ghost px-3 py-2 text-xs"
+                      title="View on public site"
+                    >
+                      <ExternalLink className="size-3.5" aria-hidden="true" />
+                    </Link>
+                    <DeleteBlogButton id={blogId} />
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-20">
-          <p className="text-gray-500 dark:text-gray-400 mb-2">
-            No blogs found
+        <div className="panel py-12 text-center">
+          <p className="text-sm" style={{ color: "var(--muted-foreground)" }}>
+            No matching blog posts.
           </p>
-          {hasFilters && (
-            <Button
-              onClick={clearFilters}
-              className="text-primary hover:underline"
-            >
-              Clear filters
-            </Button>
-          )}
         </div>
       )}
     </div>

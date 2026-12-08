@@ -1,37 +1,54 @@
 "use client";
 
-import { Button } from "@headlessui/react";
-import { Trash2 } from "lucide-react";
 import { deleteProjectTab } from "@/actions/projectsAction";
-import toast from "react-hot-toast";
+import { Loader2, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 export default function DeleteProjectTabButton({ tabId, tabName }) {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   async function handleDelete() {
-    if (!confirm(`Are you sure you want to delete "${tabName}"? All projects in this category will be deleted.`)) return;
-    
+    if (
+      !confirm(
+        `Delete "${tabName}"? All projects inside this category will also be deleted.`
+      )
+    ) {
+      return;
+    }
+
     setLoading(true);
     const res = await deleteProjectTab(tabId);
     setLoading(false);
-    
-    if (res.success) {
+
+    if (res?.success) {
       toast.success(res.msg);
-      window.location.reload();
+      router.refresh();
     } else {
-      toast.error(res.msg);
+      toast.error(res?.error || res?.msg || "Delete failed");
     }
   }
 
   return (
-    <Button
+    <button
+      type="button"
       onClick={handleDelete}
       disabled={loading}
-      className="flex items-center justify-center gap-1 px-3 py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+      aria-label={`Delete category ${tabName}`}
+      className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors hover:bg-rose-500/15 disabled:opacity-50"
+      style={{
+        borderColor: "color-mix(in oklab, var(--field-dim) 35%, transparent)",
+        color: "var(--field-dim)",
+      }}
     >
-      <Trash2 className="w-4 h-4" />
-      {loading ? "..." : "Delete"}
-    </Button>
+      {loading ? (
+        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+      ) : (
+        <Trash2 className="size-3.5" aria-hidden="true" />
+      )}
+      <span>Delete</span>
+    </button>
   );
 }

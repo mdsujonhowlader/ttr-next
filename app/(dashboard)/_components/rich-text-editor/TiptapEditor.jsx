@@ -8,8 +8,12 @@ import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useState } from "react";
 import MenuBar from "./MenuBar";
 
-export default function TiptapEditor({ onContentChange, editorRef }) {
-  const [_, setForceUpdate] = useState(0);
+export default function TiptapEditor({
+  initialContent = "",
+  onContentChange,
+  editorRef,
+}) {
+  const [, setForceUpdate] = useState(0);
 
   const editor = useEditor({
     extensions: [
@@ -25,34 +29,35 @@ export default function TiptapEditor({ onContentChange, editorRef }) {
       Image,
     ],
     immediatelyRender: false,
-    content: "",
+    content: initialContent,
     editorProps: {
       attributes: {
         class:
-          "prose dark:prose-invert prose-sm sm:prose-base m-5 focus:outline-none",
+          "prose dark:prose-invert prose-sm sm:prose-base max-w-none p-4 focus:outline-none min-h-56",
       },
     },
-    onUpdate: ({ editor }) => {
-      if (onContentChange) {
-        onContentChange(editor.getHTML());
-      } else {
-        onContentChange("");
+    onUpdate: ({ editor: instance }) => {
+      if (typeof onContentChange === "function") {
+        onContentChange(instance.getHTML());
       }
-
       setForceUpdate(Date.now());
     },
   });
 
-  // Assign editor instance to ref after render, not during it.
   useEffect(() => {
     if (editorRef) editorRef.current = editor;
   }, [editor, editorRef]);
 
   return (
-    <div className="rounded-lg border border-gray-200 dark:border-gray-700">
+    <div
+      className="overflow-hidden rounded-xl border"
+      style={{
+        borderColor: "var(--border-strong)",
+        background: "color-mix(in oklab, var(--muted) 45%, var(--card))",
+      }}
+    >
       <MenuBar editor={editor} />
-      <div className="h-64 overflow-y-auto">
-        {" "}
+      <div className="max-h-80 min-h-56 overflow-y-auto">
         <EditorContent editor={editor} />
       </div>
     </div>

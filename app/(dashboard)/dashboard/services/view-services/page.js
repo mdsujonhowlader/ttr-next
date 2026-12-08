@@ -1,70 +1,95 @@
 import { getServices } from "@/actions/servicAction";
+import { ExternalLink, Pencil, Plus, Wrench } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Eye, Plus } from "lucide-react";
 import DeleteServiceButton from "./_components/DeleteServiceButton";
-
 
 export default async function ServicesPage() {
   const services = await getServices();
- 
 
   return (
-    <section className="mt-10 px-4 z-20">
-      <div className="flex justify-between items-center mb-8">
+    <section className="space-y-6">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Services
+          <span className="label-mono">Core CMS</span>
+          <h1
+            className="mt-1 font-sans text-2xl font-semibold tracking-tight"
+            style={{ color: "var(--foreground)" }}
+          >
+            Services ({services.length})
           </h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">
-            Manage your services
+          <p className="mt-1 text-sm" style={{ color: "var(--muted-foreground)" }}>
+            Manage engineering services shown on the home page and `/services`.
           </p>
         </div>
         <Link
           href="/dashboard/services/add-service"
-          className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+          className="btn-brand px-4 py-2.5 text-sm"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="size-4" aria-hidden="true" />
           Add Service
         </Link>
       </div>
 
       {services.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => (
             <div
               key={service.id}
-              className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300"
+              className="panel flex flex-col overflow-hidden p-0"
             >
-              <div className="relative h-40 bg-gray-100 dark:bg-gray-700">
+              <div
+                className="relative flex h-36 items-center justify-center border-b"
+                style={{
+                  background: "var(--muted)",
+                  borderColor: "var(--border)",
+                }}
+              >
                 {service.iconId?.url ? (
                   <Image
                     src={service.iconId.url}
                     alt={service.title}
-                    width={100}
-                    height={100}
-                    className="object-contain p-4"
+                    width={84}
+                    height={84}
+                    className="size-20 object-contain"
                   />
                 ) : (
-                  <div className="flex items-center justify-center h-full text-gray-400">
-                    No Icon
-                  </div>
+                  <Wrench
+                    className="size-8"
+                    style={{ color: "var(--muted-foreground)" }}
+                    aria-hidden="true"
+                  />
                 )}
               </div>
-              <div className="p-5">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 line-clamp-1">
+              <div className="flex flex-1 flex-col p-5">
+                <h2
+                  className="line-clamp-1 font-sans text-base font-semibold"
+                  style={{ color: "var(--foreground)" }}
+                >
                   {service.title}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300 text-sm line-clamp-2 mb-4">
+                </h2>
+                <p
+                  className="mt-1.5 mb-5 line-clamp-2 flex-1 text-sm"
+                  style={{ color: "var(--muted-foreground)" }}
+                >
                   {service.shortdescription}
                 </p>
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={`/dashboard/services/edit-service/${service.id}`}
+                    className="btn-brand flex-1 py-2 text-xs"
+                  >
+                    <Pencil className="size-3.5" aria-hidden="true" />
+                    Edit
+                  </Link>
                   <Link
                     href={`/services/${service.id}`}
-                    className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-ghost px-3 py-2 text-xs"
+                    title="View on public site"
                   >
-                    <Eye className="w-4 h-4" />
-                    View
+                    <ExternalLink className="size-3.5" aria-hidden="true" />
                   </Link>
                   <DeleteServiceButton id={service.id} />
                 </div>
@@ -73,21 +98,26 @@ export default async function ServicesPage() {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-20">
-          <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4">
-            <Plus className="w-8 h-8 text-gray-400" />
-          </div>
-          <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-            No Services Yet
-          </h3>
-          <p className="text-gray-500 dark:text-gray-400 mb-6">
-            Get started by creating your first service
+        <div className="panel flex flex-col items-center justify-center py-16 text-center">
+          <Wrench
+            className="mb-3 size-10"
+            style={{ color: "var(--muted-foreground)" }}
+            aria-hidden="true"
+          />
+          <h2
+            className="font-sans text-base font-semibold"
+            style={{ color: "var(--foreground)" }}
+          >
+            No services yet
+          </h2>
+          <p className="mt-1 mb-5 text-sm" style={{ color: "var(--muted-foreground)" }}>
+            Create your first service to populate the public website.
           </p>
           <Link
             href="/dashboard/services/add-service"
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+            className="btn-brand px-4 py-2.5 text-sm"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="size-4" aria-hidden="true" />
             Add Service
           </Link>
         </div>

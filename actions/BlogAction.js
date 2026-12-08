@@ -12,48 +12,125 @@ import { revalidatePath } from "next/cache";
 import { isAdmin } from "@/lib/auth";
 import { unauthorized, failed } from "@/lib/action-result";
 import { isValidId } from "@/lib/validate-id";
+import { sanitizeRichHtml } from "@/lib/sanitize";
+
+function revalidateBlogPaths(slugs = []) {
+  revalidatePath("/");
+  revalidatePath("/blogs");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/blogs/view-blogs");
+  for (const slug of slugs) {
+    if (slug) revalidatePath(`/blogs/${slug}`);
+  }
+}
+
+function parseTags(raw) {
+  try {
+    const parsed = JSON.parse(raw || "[]");
+    if (!Array.isArray(parsed) || !parsed.every((t) => typeof t === "string")) {
+      return null;
+    }
+    return parsed.map((t) => t.trim()).filter(Boolean);
+  } catch {
+    return null;
+  }
+}
 
 export async function createBlog(formData) {
   if (!(await isAdmin())) return unauthorized();
 
-  let tags;
-  try {
-    tags = JSON.parse(formData.get("tags") || "[]");
-  } catch {
-    return failed("Invalid tags format");
-  }
-  if (!Array.isArray(tags) || !tags.every((tag) => typeof tag === "string")) {
-    return failed("Invalid tags format");
-  }
+  const tags = parseTags(formData.get("tags"));
+  if (!tags) return failed("Invalid tags format");
 
+  const imageId = formData.get("imageId");
+  if (!isValidId(imageId)) return failed("Please select a valid blog thumbnail");
+
+  const rawSlug = String(formData.get("slug") || formData.get("title") || "");
   const data = {
     title: formData.get("title"),
-    imageId: formData.get("imageId"),
-    slug: formData.get("slug"),
+    imageId,
+    slug: generateSlug(rawSlug),
     blogshortdesc: formData.get("blogshortdesc"),
-    bloglongDescription: formData.get("bloglongDescription"),
+    bloglongDescription: sanitizeRichHtml(
+      String(formData.get("bloglongDescription") || "")
+    ),
     tags,
   };
 
   const validation = blogSchema.safeParse(data);
   if (!validation.success) {
-    const errors = validation?.error?.issues.map((issue) => ({
+    const errors = validation.error.issues.map((issue) => ({
       path: issue.path,
       message: issue.message,
     }));
-
     return { success: false, errors };
   }
+
   try {
     await connectMongo();
+    const existing = await blogModel.findOne({ slug: validation.data.slug }).lean();
+    if (existing) {
+      return failed("A blog post with this slug already exists");
+    }
+
     await blogModel.create(validation.data);
-    revalidatePath("/blogs");
-    revalidatePath("/");
-    revalidatePath("/dashboard/blogs/view-blogs");
-    return { success: true, msg: "Blog Created Successfully" };
+    revalidateBlogPaths([validation.data.slug]);
+    return { success: true, msg: "Blog created successfully" };
   } catch (err) {
-    console.error("blog failed:", err);
-    return failed("Blog add failed");
+    console.error("Blog create failed:", err);
+    return failed("Failed to create blog");
+  }
+}
+
+export async function updateBlog(id, formData) {
+  if (!(await isAdmin())) return unauthorized();
+  if (!isValidId(id)) return failed("Invalid blog id");
+
+  const tags = parseTags(formData.get("tags"));
+  if (!tags) return failed("Invalid tags format");
+
+  const imageId = formData.get("imageId");
+  if (!isValidId(imageId)) return failed("Please select a valid blog thumbnail");
+
+  const rawSlug = String(formData.get("slug") || formData.get("title") || "");
+  const data = {
+    title: formData.get("title"),
+    imageId,
+    slug: generateSlug(rawSlug),
+    blogshortdesc: formData.get("blogshortdesc"),
+    bloglongDescription: sanitizeRichHtml(
+      String(formData.get("bloglongDescription") || "")
+    ),
+    tags,
+  };
+
+  const validation = blogSchema.safeParse(data);
+  if (!validation.success) {
+    const errors = validation.error.issues.map((issue) => ({
+      path: issue.path,
+      message: issue.message,
+    }));
+    return { success: false, errors };
+  }
+
+  try {
+    await connectMongo();
+    const duplicate = await blogModel
+      .findOne({ slug: validation.data.slug, _id: { $ne: id } })
+      .lean();
+    if (duplicate) {
+      return failed("Another blog post already uses this slug");
+    }
+
+    const previous = await blogModel.findById(id).lean();
+    if (!previous) return failed("Blog not found");
+
+    await blogModel.findByIdAndUpdate(id, { $set: validation.data });
+    revalidateBlogPaths([previous.slug, validation.data.slug]);
+    return { success: true, msg: "Blog updated successfully" };
+  } catch (err) {
+    console.error("Blog update failed:", err);
+    return failed("Failed to update blog");
   }
 }
 
@@ -63,17 +140,45 @@ export async function getBlogs() {
 
     const blogData = await blogModel
       .find({})
-      .select(["_id", "title", "slug", "imageId", "tags", "blogshortdesc", "createdAt"])
+      .select([
+        "_id",
+        "title",
+        "slug",
+        "imageId",
+        "tags",
+        "blogshortdesc",
+        "createdAt",
+      ])
       .populate({
         path: "imageId",
-        select: "url",
+        select: "url filename",
         model: imageModel,
       })
+      .sort({ createdAt: -1 })
       .lean();
     return replaceMongoIdInArray(blogData);
   } catch (error) {
-    console.log(error);
+    console.error("Failed to fetch blogs:", error);
     return [];
+  }
+}
+
+export async function getBlogById(id) {
+  if (!isValidId(id)) return null;
+  try {
+    await connectMongo();
+    const blogData = await blogModel
+      .findById(id)
+      .populate({
+        path: "imageId",
+        select: "url filename",
+        model: imageModel,
+      })
+      .lean();
+    return blogData ? replaceMongoIdInObject(blogData) : null;
+  } catch (error) {
+    console.error("Failed to fetch blog by id:", error);
+    return null;
   }
 }
 
@@ -131,9 +236,7 @@ export async function deleteBlogById(id) {
     await connectMongo();
     const deleted = await blogModel.findByIdAndDelete(id);
     if (!deleted) return failed("Blog not found");
-    revalidatePath("/blogs");
-    revalidatePath("/");
-    revalidatePath("/dashboard/blogs/view-blogs");
+    revalidateBlogPaths([deleted.slug]);
     return { success: true, msg: "Blog deleted successfully" };
   } catch (error) {
     console.error("MongoDB Error:", error);

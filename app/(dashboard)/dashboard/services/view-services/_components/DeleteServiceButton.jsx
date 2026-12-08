@@ -1,36 +1,47 @@
 "use client";
 
-import { Button } from "@headlessui/react";
-import { Trash2 } from "lucide-react";
 import { deleteService } from "@/actions/servicAction";
-import toast from "react-hot-toast";
+import { Loader2, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 export default function DeleteServiceButton({ id }) {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   async function handleDelete() {
-    if (!confirm("Are you sure you want to delete this service?")) return;
-    
+    if (!confirm("Delete this service? This action cannot be undone.")) return;
+
     setLoading(true);
     const res = await deleteService(id);
     setLoading(false);
-    
-    if (res.success) {
+
+    if (res?.success) {
       toast.success(res.msg);
+      router.refresh();
     } else {
-      toast.error(res.msg);
+      toast.error(res?.error || res?.msg || "Delete failed");
     }
   }
 
   return (
-    <Button
+    <button
+      type="button"
       onClick={handleDelete}
       disabled={loading}
-      className="flex items-center justify-center gap-1 px-3 py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+      aria-label="Delete service"
+      className="flex h-10 cursor-pointer items-center justify-center rounded-lg border px-3 text-xs font-medium transition-colors hover:bg-rose-500/15 disabled:opacity-50"
+      style={{
+        borderColor: "color-mix(in oklab, var(--field-dim) 35%, transparent)",
+        color: "var(--field-dim)",
+      }}
     >
-      <Trash2 className="w-4 h-4" />
-      {loading ? "Deleting..." : "Delete"}
-    </Button>
+      {loading ? (
+        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+      ) : (
+        <Trash2 className="size-3.5" aria-hidden="true" />
+      )}
+    </button>
   );
 }

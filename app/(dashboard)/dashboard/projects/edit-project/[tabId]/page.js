@@ -1,35 +1,40 @@
-import { getProjectsByTab } from "@/actions/projectsAction";
 import { getImages } from "@/actions/galleryAction";
-import ManageTabProjects from "./_components/ManageTabProjects";
+import { getProjectsByTab } from "@/actions/projectsAction";
 import { notFound } from "next/navigation";
+import ManageTabProjects from "./_components/ManageTabProjects";
 
 function serializeTab(tab) {
   if (!tab) return null;
   return {
-    _id: tab.id || tab._id?.toString(),
+    _id: tab.id || tab._id,
     tabName: tab.tabName,
     tabSlug: tab.tabSlug,
     tabShortDes: tab.tabShortDes,
     tabIcon: tab.tabIcon
-      ? { url: tab.tabIcon.url }
+      ? {
+          _id: tab.tabIcon._id || tab.tabIcon.id || "",
+          url: tab.tabIcon.url || "",
+          filename: tab.tabIcon.filename || "Category icon",
+        }
       : null,
     projects: (tab.projects || []).map((p) => ({
       slug: p.slug,
-      projectImage: p.projectImage?.url || p.projectImage,
+      projectImageId:
+        typeof p.projectImage === "object" && p.projectImage
+          ? p.projectImage._id || p.projectImage.id || ""
+          : typeof p.projectImage === "string"
+            ? p.projectImage
+            : "",
+      projectImageUrl:
+        typeof p.projectImage === "object" && p.projectImage
+          ? p.projectImage.url || ""
+          : "",
       projectName: p.projectName,
       projectShortDesc: p.projectShortDesc,
       projectLongDesc: p.projectLongDesc || "",
       tags: p.tags || [],
     })),
   };
-}
-
-function serializeImages(images) {
-  return (images || []).map((img) => ({
-    _id: img._id?.toString(),
-    filename: img.filename,
-    url: img.url,
-  }));
 }
 
 export default async function EditProjectPage({ params }) {
@@ -40,15 +45,9 @@ export default async function EditProjectPage({ params }) {
   ]);
 
   const serializedTab = serializeTab(tab);
-
   if (!serializedTab) {
     notFound();
   }
 
-  return (
-    <ManageTabProjects
-      tab={serializedTab}
-      safeImages={serializeImages(images)}
-    />
-  );
+  return <ManageTabProjects tab={serializedTab} safeImages={images} />;
 }

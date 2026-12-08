@@ -1,8 +1,8 @@
 "use client";
-import { cn } from "@/lib/utils";
-import { Button, Field, Input, Label } from "@headlessui/react";
+
+import { ImageIcon } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import AllFileGellary from "../gallery/AllFileGellary";
 
 export default function ThumbnailUpload({
@@ -10,61 +10,51 @@ export default function ThumbnailUpload({
   selectedImage,
   setSelectedImage,
 }) {
-  const fileUploadRef = useRef(null);
   const [showGallery, setShowGallery] = useState(false);
 
-  const handleOpenGallery = (e) => {
-    e.preventDefault();
-    setShowGallery(true);
-  };
-
-  const handleImageSelect = (image) => {
-    setSelectedImage(image);
-    setShowGallery(false);
-  };
-
-  
   return (
     <>
       <AllFileGellary
         images={safeImages}
         setShowGallery={setShowGallery}
-        onSelect={handleImageSelect}
+        onSelect={(image) => {
+          setSelectedImage(image);
+          setShowGallery(false);
+        }}
         showGallery={showGallery}
       />
 
-      <Field as="div" className="flex flex-col w-full mb-5">
-        <Label className="text-sm/6 font-medium text-gray-500">
-          Service Image
-        </Label>
-        <Button
-          type="button"
-          className={cn(
-            "mt-1 block w-full rounded-lg border-none bg-black/5 px-3 py-2 text-md text-gray-600",
-            "focus:not-data-focus:outline-none data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-primary"
+      <div className="space-y-2">
+        <span className="label-mono block">Blog Thumbnail *</span>
+        <div className="flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={() => setShowGallery(true)}
+            className="btn-ghost px-4 py-2.5 text-sm"
+          >
+            <ImageIcon className="size-4" aria-hidden="true" />
+            {selectedImage ? "Change thumbnail" : "Choose from Media Library"}
+          </button>
+          {selectedImage?.url && (
+            <div
+              className="relative h-20 w-32 overflow-hidden rounded-lg border"
+              style={{ borderColor: "var(--primary)" }}
+            >
+              <Image
+                src={selectedImage.url}
+                alt={selectedImage.filename || "Selected blog thumbnail"}
+                fill
+                className="object-cover"
+              />
+            </div>
           )}
-          onClick={handleOpenGallery}
-        >
-          Choose from gallery
-        </Button>
-        {selectedImage ? (
-          <div className="mt-2 border border-primary w-1/4 rounded-lg">
-            <Image
-              src={selectedImage.url}
-              alt={selectedImage.filename}
-              width={300}
-              height={300}
-              className="w-full h-[100px] object-cover rounded-lg"
-            />
-          </div>
-        ) : null}
-        <Input
-          ref={fileUploadRef}
+        </div>
+        <input
           name="imageId"
           type="hidden"
           value={selectedImage?._id || ""}
         />
-      </Field>
+      </div>
     </>
   );
 }
