@@ -28,9 +28,20 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 
 import WhatsAppIcon from "./WhatsAppIcon";
+import { useSiteSettings } from "./SiteSettingsContext";
 import { WHATSAPP_DISPLAY, buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export default function CommandPalette() {
+  const settings = useSiteSettings();
+  const bookingUrl =
+    settings?.bookingUrl || "https://calendar.app.google/BuX1BTtuvSeTsbGN6";
+  const contactEmail = settings?.contact?.email || "info@techresolver.com";
+  const waDisplay = settings?.whatsapp?.displayNumber || WHATSAPP_DISPLAY;
+  const waUrl = buildWhatsAppUrl(
+    settings?.whatsapp?.defaultMessage,
+    settings?.whatsapp?.number
+  );
+
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -101,32 +112,26 @@ export default function CommandPalette() {
         label: "Book a 30-Minute Discovery Call",
         hint: "Google Calendar ↗",
         icon: Calendar,
-        run: () =>
-          window.open(
-            "https://calendar.app.google/BuX1BTtuvSeTsbGN6",
-            "_blank",
-            "noopener,noreferrer"
-          ),
+        run: () => window.open(bookingUrl, "_blank", "noopener,noreferrer"),
       },
       {
         id: "whatsapp-chat",
         group: "Quick Actions",
-        label: `Chat on WhatsApp (${WHATSAPP_DISPLAY})`,
+        label: `Chat on WhatsApp (${waDisplay})`,
         hint: "WhatsApp ↗",
         icon: WhatsAppIcon,
-        run: () =>
-          window.open(buildWhatsAppUrl(), "_blank", "noopener,noreferrer"),
+        run: () => window.open(waUrl, "_blank", "noopener,noreferrer"),
       },
       {
         id: "copy-email",
         group: "Quick Actions",
-        label: "Copy Company Email (info@techresolver.com)",
+        label: `Copy Company Email (${contactEmail})`,
         hint: "Clipboard",
         icon: Copy,
         run: async () => {
           try {
-            await navigator.clipboard.writeText("info@techresolver.com");
-            toast.success("Copied info@techresolver.com");
+            await navigator.clipboard.writeText(contactEmail);
+            toast.success(`Copied ${contactEmail}`);
           } catch {
             toast.error("Unable to copy email");
           }
@@ -147,11 +152,11 @@ export default function CommandPalette() {
         hint: "mailto:",
         icon: Mail,
         run: () => {
-          window.location.href = "mailto:info@techresolver.com";
+          window.location.href = `mailto:${contactEmail}`;
         },
       },
     ],
-    [router, resolvedTheme, setTheme]
+    [router, resolvedTheme, setTheme, bookingUrl, contactEmail, waDisplay, waUrl]
   );
 
   const filtered = useMemo(() => {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import WhatsAppIcon from "@/components/site/WhatsAppIcon";
+import { DEFAULT_SITE_SETTINGS } from "@/lib/site-defaults";
 import {
   DEFAULT_WHATSAPP_MESSAGE,
   WHATSAPP_DISPLAY,
@@ -12,9 +13,18 @@ import {
   buildWhatsAppUrl,
 } from "@/lib/whatsapp";
 
-export default function WhatsAppWidget() {
+export default function WhatsAppWidget({ settings = DEFAULT_SITE_SETTINGS }) {
+  const wa = settings?.whatsapp || DEFAULT_SITE_SETTINGS.whatsapp;
+  const topics =
+    Array.isArray(wa.topics) && wa.topics.length > 0
+      ? wa.topics
+      : WHATSAPP_TOPICS;
+  const defaultMsg = wa.defaultMessage || DEFAULT_WHATSAPP_MESSAGE;
+  const displayNumber = wa.displayNumber || WHATSAPP_DISPLAY;
+  const waNumber = wa.number || "";
+
   const [open, setOpen] = useState(false);
-  const [message, setMessage] = useState(DEFAULT_WHATSAPP_MESSAGE);
+  const [message, setMessage] = useState(defaultMsg);
   const [selectedTopic, setSelectedTopic] = useState("");
   const containerRef = useRef(null);
   const launcherRef = useRef(null);
@@ -72,14 +82,14 @@ export default function WhatsAppWidget() {
     ) {
       event.preventDefault();
       window.open(
-        buildWhatsAppUrl(message),
+        buildWhatsAppUrl(message, waNumber),
         "_blank",
         "noopener,noreferrer"
       );
     }
   }
 
-  const chatUrl = buildWhatsAppUrl(message);
+  const chatUrl = buildWhatsAppUrl(message, waNumber);
 
   return (
     <div
@@ -128,7 +138,7 @@ export default function WhatsAppWidget() {
                   className="truncate font-sans text-sm font-semibold"
                   style={{ color: "var(--foreground)" }}
                 >
-                  The Tech Resolver
+                  {settings?.siteName || "The Tech Resolver"}
                 </p>
                 <p
                   className="flex items-center gap-1.5 font-mono text-[0.68rem]"
@@ -173,7 +183,7 @@ export default function WhatsAppWidget() {
 
             {/* Quick-start topic chips */}
             <div className="flex flex-wrap gap-1.5">
-              {WHATSAPP_TOPICS.map((topic) => {
+              {topics.map((topic) => {
                 const active = selectedTopic === topic.label;
                 return (
                   <button
@@ -244,7 +254,7 @@ export default function WhatsAppWidget() {
                 color: "var(--muted-foreground)",
               }}
             >
-              <span>{WHATSAPP_DISPLAY}</span>
+              <span>{displayNumber}</span>
               <Link
                 href="/contacts"
                 onClick={() => setOpen(false)}

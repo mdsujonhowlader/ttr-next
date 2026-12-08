@@ -7,6 +7,7 @@ import { toast } from "react-hot-toast";
 
 import { submitContact } from "@/actions/contactAction";
 import SectionHeading from "@/components/site/SectionHeading";
+import { useSiteSettings } from "@/components/site/SiteSettingsContext";
 import SpotlightCard from "@/components/site/SpotlightCard";
 import WhatsAppIcon from "@/components/site/WhatsAppIcon";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -18,6 +19,13 @@ const perks = [
 ];
 
 export default function SmallContactSection() {
+  const settings = useSiteSettings();
+  const bookingUrl =
+    settings?.bookingUrl || "https://calendar.app.google/BuX1BTtuvSeTsbGN6";
+  const waHref = buildWhatsAppUrl(
+    settings?.whatsapp?.defaultMessage,
+    settings?.whatsapp?.number
+  );
   const formRef = useRef(null);
   const [loading, setLoading] = useState(false);
 
@@ -108,7 +116,7 @@ export default function SmallContactSection() {
             >
               <span>Prefer a live chat?</span>
               <a
-                href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
+                href={bookingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium underline underline-offset-4 transition-colors hover:text-[var(--primary)]"
@@ -118,7 +126,7 @@ export default function SmallContactSection() {
               </a>
               <span aria-hidden="true">·</span>
               <a
-                href={buildWhatsAppUrl()}
+                href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 font-medium underline underline-offset-4 transition-colors hover:text-[var(--primary)]"

@@ -12,7 +12,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useState } from "react";
 
+import { DEFAULT_SITE_SETTINGS } from "@/lib/site-defaults";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 import ThemeToggle from "./ui/ThemeToggle";
 
 const CommandPalette = dynamic(
@@ -63,46 +65,54 @@ function isRouteActive(pathname, link) {
   return pathname === link || pathname.startsWith(`${link}/`);
 }
 
-export default function Header() {
+export default function Header({ settings = DEFAULT_SITE_SETTINGS }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const bar = settings?.announcementBar || DEFAULT_SITE_SETTINGS.announcementBar;
+  const bookingUrl = settings?.bookingUrl || DEFAULT_SITE_SETTINGS.bookingUrl;
 
   return (
     <>
-      <div
-        className="border-b"
-        style={{
-          borderColor: "var(--border)",
-          background: "color-mix(in oklab, var(--muted) 55%, var(--background))",
-        }}
-      >
-        <div className="site-container flex min-h-9 flex-wrap items-center justify-center gap-x-2.5 gap-y-1 py-1.5 text-center font-mono text-[0.7rem] sm:text-xs">
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-wider"
-            style={{
-              background: "color-mix(in oklab, var(--primary) 14%, transparent)",
-              color: "var(--primary)",
-            }}
-          >
-            <Sparkles className="size-2.5" aria-hidden="true" />
-            Platform 2.0
-          </span>
-          <span className="hidden sm:inline" style={{ color: "var(--muted-foreground)" }}>
-            Enterprise software engineering, cloud systems &amp; AI automation.
-          </span>
-          <span className="sm:hidden" style={{ color: "var(--muted-foreground)" }}>
-            Enterprise software &amp; AI systems.
-          </span>
-          <Link
-            href="/blogs"
-            className="inline-flex items-center gap-1 font-medium underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--primary)] hover:decoration-[var(--primary)]"
-            style={{ color: "var(--foreground)" }}
-          >
-            Read notes
-            <ArrowUpRight className="size-3" aria-hidden="true" />
-          </Link>
+      {bar.enabled && (
+        <div
+          className="border-b"
+          style={{
+            borderColor: "var(--border)",
+            background: "color-mix(in oklab, var(--muted) 55%, var(--background))",
+          }}
+        >
+          <div className="site-container flex min-h-9 flex-wrap items-center justify-center gap-x-2.5 gap-y-1 py-1.5 text-center font-mono text-[0.7rem] sm:text-xs">
+            {bar.badge && (
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-wider"
+                style={{
+                  background: "color-mix(in oklab, var(--primary) 14%, transparent)",
+                  color: "var(--primary)",
+                }}
+              >
+                <Sparkles className="size-2.5" aria-hidden="true" />
+                {bar.badge}
+              </span>
+            )}
+            <span className="hidden sm:inline" style={{ color: "var(--muted-foreground)" }}>
+              {bar.text}
+            </span>
+            <span className="sm:hidden" style={{ color: "var(--muted-foreground)" }}>
+              {bar.mobileText || bar.text}
+            </span>
+            {bar.ctaLabel && (
+              <Link
+                href={bar.ctaHref || "/blogs"}
+                className="inline-flex items-center gap-1 font-medium underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--primary)] hover:decoration-[var(--primary)]"
+                style={{ color: "var(--foreground)" }}
+              >
+                {bar.ctaLabel}
+                <ArrowUpRight className="size-3" aria-hidden="true" />
+              </Link>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       <header
         className="sticky top-0 z-50 border-b backdrop-blur-xl"
@@ -119,14 +129,24 @@ export default function Header() {
             aria-label="The Tech Resolver home"
           >
             <span
-              className="flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-200 group-hover:border-[var(--primary)]"
+              className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border transition-colors duration-200 group-hover:border-[var(--primary)]"
               style={{
                 borderColor: "var(--border-strong)",
                 background: "var(--card)",
                 boxShadow: "var(--shadow-card)",
               }}
             >
-              <BrandMark />
+              {settings?.headerLogo ? (
+                <Image
+                  src={settings.headerLogo}
+                  alt={settings.siteName || "Logo"}
+                  width={24}
+                  height={24}
+                  className="size-6 object-contain"
+                />
+              ) : (
+                <BrandMark />
+              )}
             </span>
             <span
               className="font-sans text-sm font-semibold tracking-tight whitespace-nowrap sm:text-[0.95rem]"
@@ -202,7 +222,7 @@ export default function Header() {
             <ThemeToggle />
 
             <a
-              href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
+              href={bookingUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-brand hidden shrink-0 px-3.5 py-2 text-xs whitespace-nowrap md:inline-flex lg:px-4 lg:py-2.5 lg:text-sm"
@@ -305,7 +325,7 @@ export default function Header() {
 
                   <div className="mt-auto space-y-3 pt-8">
                     <a
-                      href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
+                      href={bookingUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-brand w-full"

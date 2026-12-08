@@ -2,6 +2,7 @@
 
 import { submitContact } from "@/actions/contactAction";
 import PageHero from "@/components/site/PageHero";
+import { useSiteSettings } from "@/components/site/SiteSettingsContext";
 import SpotlightCard from "@/components/site/SpotlightCard";
 import WhatsAppIcon from "@/components/site/WhatsAppIcon";
 import { WHATSAPP_DISPLAY, buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -26,30 +27,6 @@ import {
 import { useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 
-const details = [
-  { icon: MapPin, label: "Office", value: "Banasree Block-D, Dhaka", copyable: false },
-  {
-    icon: WhatsAppIcon,
-    label: "WhatsApp",
-    value: WHATSAPP_DISPLAY,
-    href: buildWhatsAppUrl(),
-    external: true,
-    copyable: true,
-  },
-  { icon: Phone, label: "Phone", value: "+880 1797-125469", href: "tel:+8801797125469", copyable: true },
-  { icon: Clock, label: "Work hours", value: "Everyday 09:00 — 19:00 BST", copyable: false },
-  { icon: Mail, label: "Email", value: "info@techresolver.com", href: "mailto:info@techresolver.com", copyable: true },
-];
-
-const socials = [
-  { icon: WhatsAppIcon, label: "WhatsApp", href: buildWhatsAppUrl() },
-  { icon: Facebook, label: "Facebook", href: "https://facebook.com/thetechresolver" },
-  { icon: Twitter, label: "X", href: "https://x.com" },
-  { icon: Instagram, label: "Instagram", href: "https://instagram.com" },
-  { icon: Linkedin, label: "LinkedIn", href: "https://linkedin.com" },
-  { icon: Youtube, label: "YouTube", href: "https://youtube.com" },
-];
-
 function FieldError({ id, children }) {
   if (!children) return null;
   return (
@@ -66,6 +43,54 @@ function FieldError({ id, children }) {
 }
 
 export default function ContactPage() {
+  const settings = useSiteSettings();
+  const contact = settings?.contact || {};
+  const wa = settings?.whatsapp || {};
+  const socialLinks = settings?.socials || {};
+  const waHref = buildWhatsAppUrl(wa.defaultMessage, wa.number);
+  const bookingUrl =
+    settings?.bookingUrl || "https://calendar.app.google/BuX1BTtuvSeTsbGN6";
+  const email = contact.email || "info@techresolver.com";
+  const phone = contact.phone || "+880 1797-125469";
+  const phoneHref = `tel:${String(phone).replace(/[^+\d]/g, "")}`;
+  const mapUrl =
+    contact.mapEmbedUrl ||
+    "https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d116818.17319103966!2d90.42195359999997!3d23.798396199999996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sbd!4v1751821993479!5m2!1sen!2sbd";
+
+  const details = [
+    {
+      icon: MapPin,
+      label: "Office",
+      value: contact.officeAddress || "Banasree Block-D, Dhaka",
+      copyable: false,
+    },
+    {
+      icon: WhatsAppIcon,
+      label: "WhatsApp",
+      value: wa.displayNumber || WHATSAPP_DISPLAY,
+      href: waHref,
+      external: true,
+      copyable: true,
+    },
+    { icon: Phone, label: "Phone", value: phone, href: phoneHref, copyable: true },
+    {
+      icon: Clock,
+      label: "Work hours",
+      value: contact.workHours || "Everyday 09:00 — 19:00 BST",
+      copyable: false,
+    },
+    { icon: Mail, label: "Email", value: email, href: `mailto:${email}`, copyable: true },
+  ];
+
+  const socials = [
+    { icon: WhatsAppIcon, label: "WhatsApp", href: waHref },
+    socialLinks.facebook && { icon: Facebook, label: "Facebook", href: socialLinks.facebook },
+    socialLinks.twitter && { icon: Twitter, label: "X", href: socialLinks.twitter },
+    socialLinks.instagram && { icon: Instagram, label: "Instagram", href: socialLinks.instagram },
+    socialLinks.linkedin && { icon: Linkedin, label: "LinkedIn", href: socialLinks.linkedin },
+    socialLinks.youtube && { icon: Youtube, label: "YouTube", href: socialLinks.youtube },
+  ].filter(Boolean);
+
   const formRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
@@ -116,12 +141,12 @@ export default function ContactPage() {
         description="Have an ambitious roadmap, a complex product challenge, or just want to explore working together? Send a note and we'll respond within 24 hours."
       >
         <div className="mt-9 flex flex-wrap gap-3">
-          <a href="mailto:info@techresolver.com" className="btn-brand">
+          <a href={`mailto:${email}`} className="btn-brand">
             <Mail className="size-4" aria-hidden="true" />
             Email us directly
           </a>
           <a
-            href={buildWhatsAppUrl()}
+            href={waHref}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-ghost"
@@ -130,7 +155,7 @@ export default function ContactPage() {
             Chat on WhatsApp
           </a>
           <a
-            href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
+            href={bookingUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-ghost"
@@ -371,7 +396,7 @@ export default function ContactPage() {
             }}
           >
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d116818.17319103966!2d90.42195359999997!3d23.798396199999996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sbd!4v1751821993479!5m2!1sen!2sbd"
+              src={mapUrl}
               height="380"
               style={{ border: 0 }}
               allowFullScreen=""

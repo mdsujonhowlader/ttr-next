@@ -1,17 +1,25 @@
+import { getSiteSettings } from "@/actions/siteSettingsAction";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { ArrowUpRight, Calendar } from "lucide-react";
 import Link from "next/link";
-
 import SectionHeading from "./SectionHeading";
 import WhatsAppIcon from "./WhatsAppIcon";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-export default function ContactCta({
+export default async function ContactCta({
   eyebrow = "Start a conversation",
   title = "Ready to build something category-defining?",
   description = "Tell us what you're shipping next. We'll respond within 24 hours with a clear architecture perspective, scope, and timeline.",
   href = "/contacts",
   label = "Start a project",
 }) {
+  const settings = await getSiteSettings();
+  const bookingUrl =
+    settings?.bookingUrl || "https://calendar.app.google/BuX1BTtuvSeTsbGN6";
+  const waUrl = buildWhatsAppUrl(
+    settings?.whatsapp?.defaultMessage,
+    settings?.whatsapp?.number
+  );
+
   return (
     <section className="section-block border-b-0">
       <div className="site-container">
@@ -49,7 +57,7 @@ export default function ContactCta({
                 <ArrowUpRight className="size-4" />
               </Link>
               <a
-                href="https://calendar.app.google/BuX1BTtuvSeTsbGN6"
+                href={bookingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-ghost w-full px-5 py-3 sm:w-auto"
@@ -58,7 +66,7 @@ export default function ContactCta({
                 Book a discovery call
               </a>
               <a
-                href={buildWhatsAppUrl()}
+                href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-ghost w-full px-5 py-3 sm:w-auto"

@@ -13,51 +13,58 @@ import {
 } from "lucide-react";
 
 import WhatsAppIcon from "@/components/site/WhatsAppIcon";
+import { DEFAULT_SITE_SETTINGS } from "@/lib/site-defaults";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import NewsletterForm from "./NewsletterForm";
 
-const columns = [
-  {
-    title: "Solutions",
-    links: [
-      { name: "Home", href: "/" },
-      { name: "Services", href: "/services" },
-      { name: "Projects", href: "/projects" },
-      { name: "Engineering Blog", href: "/blogs" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { name: "About us", href: "/about" },
-      { name: "Growth & Marketing", href: "/digitalmarketing" },
-      { name: "Start a project", href: "/contacts" },
-      { name: "Careers", href: "/contacts" },
-    ],
-  },
-  {
-    title: "Connect",
-    links: [
-      { name: "WhatsApp", href: buildWhatsAppUrl(), external: true },
-      { name: "GitHub", href: "https://github.com", external: true },
-      { name: "X / Twitter", href: "https://x.com", external: true },
-      { name: "LinkedIn", href: "https://linkedin.com", external: true },
-      { name: "Facebook", href: "https://facebook.com/thetechresolver", external: true },
-    ],
-  },
-];
+export default function Footer({ settings = DEFAULT_SITE_SETTINGS }) {
+  const contact = settings?.contact || DEFAULT_SITE_SETTINGS.contact;
+  const whatsapp = settings?.whatsapp || DEFAULT_SITE_SETTINGS.whatsapp;
+  const socialLinks = settings?.socials || DEFAULT_SITE_SETTINGS.socials;
+  const waHref = buildWhatsAppUrl(whatsapp.defaultMessage, whatsapp.number);
+  const phoneHref = `tel:${String(contact.phone || "").replace(/[^+\d]/g, "")}`;
 
-const socials = [
-  { icon: WhatsAppIcon, label: "WhatsApp", href: buildWhatsAppUrl() },
-  { icon: Github, label: "GitHub", href: "https://github.com" },
-  { icon: Twitter, label: "X", href: "https://x.com" },
-  { icon: Linkedin, label: "LinkedIn", href: "https://linkedin.com" },
-  { icon: Instagram, label: "Instagram", href: "https://instagram.com" },
-  { icon: Facebook, label: "Facebook", href: "https://facebook.com/thetechresolver" },
-  { icon: Youtube, label: "YouTube", href: "https://youtube.com" },
-];
+  const columns = [
+    {
+      title: "Solutions",
+      links: [
+        { name: "Home", href: "/" },
+        { name: "Services", href: "/services" },
+        { name: "Projects", href: "/projects" },
+        { name: "Engineering Blog", href: "/blogs" },
+      ],
+    },
+    {
+      title: "Company",
+      links: [
+        { name: "About us", href: "/about" },
+        { name: "Growth & Marketing", href: "/digitalmarketing" },
+        { name: "Start a project", href: "/contacts" },
+        { name: "Careers", href: "/contacts" },
+      ],
+    },
+    {
+      title: "Connect",
+      links: [
+        { name: "WhatsApp", href: waHref, external: true },
+        socialLinks.github && { name: "GitHub", href: socialLinks.github, external: true },
+        socialLinks.twitter && { name: "X / Twitter", href: socialLinks.twitter, external: true },
+        socialLinks.linkedin && { name: "LinkedIn", href: socialLinks.linkedin, external: true },
+        socialLinks.facebook && { name: "Facebook", href: socialLinks.facebook, external: true },
+      ].filter(Boolean),
+    },
+  ];
 
-export default function Footer() {
+  const socials = [
+    { icon: WhatsAppIcon, label: "WhatsApp", href: waHref },
+    socialLinks.github && { icon: Github, label: "GitHub", href: socialLinks.github },
+    socialLinks.twitter && { icon: Twitter, label: "X", href: socialLinks.twitter },
+    socialLinks.linkedin && { icon: Linkedin, label: "LinkedIn", href: socialLinks.linkedin },
+    socialLinks.instagram && { icon: Instagram, label: "Instagram", href: socialLinks.instagram },
+    socialLinks.facebook && { icon: Facebook, label: "Facebook", href: socialLinks.facebook },
+    socialLinks.youtube && { icon: Youtube, label: "YouTube", href: socialLinks.youtube },
+  ].filter(Boolean);
+
   return (
     <footer
       className="relative overflow-hidden border-t"
@@ -86,9 +93,7 @@ export default function Footer() {
               className="mt-4 max-w-xs font-sans text-sm leading-relaxed text-pretty"
               style={{ color: "var(--muted-foreground)" }}
             >
-              A software engineering company building enterprise web platforms,
-              AI automation systems, and scalable digital solutions for
-              businesses worldwide.
+              {settings?.tagline || DEFAULT_SITE_SETTINGS.tagline}
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {socials.map(({ icon: Icon, label, href }) => (
@@ -155,10 +160,10 @@ export default function Footer() {
                   style={{ color: "var(--primary)" }}
                   aria-hidden="true"
                 />
-                <span>Banasree, Dhaka · Working globally</span>
+                <span>{contact.shortLocation}</span>
               </p>
               <a
-                href="mailto:info@techresolver.com"
+                href={`mailto:${contact.email}`}
                 className="flex items-center gap-2.5 transition-colors hover:text-[var(--primary)]"
               >
                 <Mail
@@ -166,10 +171,10 @@ export default function Footer() {
                   style={{ color: "var(--primary)" }}
                   aria-hidden="true"
                 />
-                info@techresolver.com
+                {contact.email}
               </a>
               <a
-                href="tel:+8801797125469"
+                href={phoneHref}
                 className="flex items-center gap-2.5 transition-colors hover:text-[var(--primary)]"
               >
                 <Phone
@@ -177,10 +182,10 @@ export default function Footer() {
                   style={{ color: "var(--primary)" }}
                   aria-hidden="true"
                 />
-                +880 1797-125469
+                {contact.phone}
               </a>
               <a
-                href={buildWhatsAppUrl()}
+                href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2.5 transition-colors hover:text-[var(--primary)]"
@@ -211,7 +216,11 @@ export default function Footer() {
           className="site-container flex flex-col items-center justify-between gap-4 pt-5 pb-20 font-mono text-xs sm:flex-row"
           style={{ color: "var(--muted-foreground)" }}
         >
-          <p>&copy; {new Date().getFullYear()} The Tech Resolver. All rights reserved.</p>
+          <p>
+            &copy; {new Date().getFullYear()}{" "}
+            {settings?.siteName || DEFAULT_SITE_SETTINGS.siteName}. All rights
+            reserved.
+          </p>
           <div className="flex flex-wrap items-center gap-5">
             <span className="inline-flex items-center gap-2">
               <span
@@ -219,7 +228,8 @@ export default function Footer() {
                 style={{ background: "var(--primary)" }}
                 aria-hidden="true"
               />
-              Accepting Q1 2027 projects
+              {settings?.availabilityStatus ||
+                DEFAULT_SITE_SETTINGS.availabilityStatus}
             </span>
             <Link href="/contacts" className="transition-colors hover:text-[var(--primary)]">
               Contact
