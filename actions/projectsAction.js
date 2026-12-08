@@ -1,5 +1,6 @@
 "use server";
 import connectMongo from "@/lib/mongoose";
+import "@/model/image";
 import projectModel from "@/model/project";
 import { replaceMongoIdInArray, replaceMongoIdInObject } from "@/utils/data-utils";
 import { generateSlug } from "@/utils/slugUtils";
@@ -9,28 +10,42 @@ import { isAdmin } from "@/lib/auth";
 import { unauthorized, failed } from "@/lib/action-result";
 import { isValidId } from "@/lib/validate-id";
 
+function revalidateProjectRoutes(tabId, slugs = []) {
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/projects/view-projects");
+  revalidatePath("/projects");
+  if (tabId) {
+    revalidatePath(`/dashboard/projects/edit-project/${tabId}`);
+  }
+  for (const slug of slugs) {
+    if (slug) revalidatePath(`/projects/${slug}`);
+  }
+}
+
 export async function getProjectTabs() {
   try {
     await connectMongo();
     const tabs = await projectModel
       .find({})
-      .populate("tabIcon", "url")
-      .populate("projects.projectImage", "url")
+      .populate("tabIcon", "url filename")
+      .populate("projects.projectImage", "url filename")
       .lean();
     return replaceMongoIdInArray(tabs);
   } catch (error) {
-    console.log(error);
+    console.error("Error fetching project tabs:", error);
     return [];
   }
 }
 
 export async function getProjectsByTab(tabId) {
+  if (!isValidId(tabId)) return null;
   try {
     await connectMongo();
     const tab = await projectModel
       .findById(tabId)
-      .populate("tabIcon", "url")
-      .populate("projects.projectImage", "url")
+      .populate("tabIcon", "url filename")
+      .populate("projects.projectImage", "url filename")
       .lean();
     return tab ? replaceMongoIdInObject(tab) : null;
   } catch (error) {
@@ -118,10 +133,15 @@ export async function createProjectTab(formData) {
   if (!(await isAdmin())) return unauthorized();
 
   const tabName = formData.get("tabName");
+  const tabIcon = formData.get("tabIcon");
+  if (!isValidId(tabIcon)) {
+    return failed("Please select a valid category icon");
+  }
+
   const data = {
     tabName,
     tabSlug: generateSlug(typeof tabName === "string" ? tabName : ""),
-    tabIcon: formData.get("tabIcon"),
+    tabIcon,
     tabShortDes: formData.get("tabShortDes"),
   };
 
@@ -137,12 +157,58 @@ export async function createProjectTab(formData) {
       return failed("A category with this name already exists");
     }
     await projectModel.create({ ...validation.data, projects: [] });
-    revalidatePath("/dashboard/projects/view-projects");
-    revalidatePath("/projects");
+    revalidateProjectRoutes();
     return { success: true, msg: "Project category created successfully" };
   } catch (error) {
-    console.error("Error creating project:", error);
+    console.error("Error creating project category:", error);
     return failed("Failed to create category");
+  }
+}
+
+export async function updateProjectTab(tabId, formData) {
+  if (!(await isAdmin())) return unauthorized();
+  if (!isValidId(tabId)) return failed("Invalid category id");
+
+  const tabName = formData.get("tabName");
+  const tabIcon = formData.get("tabIcon");
+  if (!isValidId(tabIcon)) {
+    return failed("Please select a valid category icon");
+  }
+
+  const data = {
+    tabName,
+    tabSlug: generateSlug(typeof tabName === "string" ? tabName : ""),
+    tabIcon,
+    tabShortDes: formData.get("tabShortDes"),
+  };
+
+  const validation = projectTabSchema.safeParse(data);
+  if (!validation.success) {
+    return failed(validation.error.issues[0].message);
+  }
+
+  try {
+    await connectMongo();
+    const duplicate = await projectModel.findOne({
+      tabSlug: validation.data.tabSlug,
+      _id: { $ne: tabId },
+    });
+    if (duplicate) {
+      return failed("Another category with this name already exists");
+    }
+
+    const updated = await projectModel.findByIdAndUpdate(
+      tabId,
+      { $set: validation.data },
+      { new: true }
+    );
+    if (!updated) return failed("Category not found");
+
+    revalidateProjectRoutes(tabId);
+    return { success: true, msg: "Category updated successfully" };
+  } catch (error) {
+    console.error("Error updating project category:", error);
+    return failed("Failed to update category");
   }
 }
 
@@ -160,11 +226,19 @@ export async function addProjectToTab(tabId, formData) {
   if (typeof projectName !== "string") return failed("Project name is required");
   const baseSlug = generateSlug(projectName);
   const projectImage = formData.get("projectImage");
+  if (!isValidId(projectImage)) {
+    return failed("Please select a valid thumbnail image");
+  }
   const tagsRaw = formData.get("tags");
   const projectShortDesc = formData.get("projectShortDesc");
   const projectLongDesc = formData.get("projectLongDesc") || "";
 
-  const tags = tagsRaw ? tagsRaw.split(",").map((t) => t.trim()).filter(Boolean) : [];
+  const tags = tagsRaw
+    ? String(tagsRaw)
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean)
+    : [];
 
   try {
     await connectMongo();
@@ -197,8 +271,7 @@ export async function addProjectToTab(tabId, formData) {
     });
     if (!result) return failed("Category not found");
 
-    revalidatePath("/dashboard/projects/view-projects");
-    revalidatePath("/projects");
+    revalidateProjectRoutes(tabId, [slug]);
     return { success: true, msg: "Project added successfully", slug };
   } catch (error) {
     console.error("Error adding project:", error);
@@ -213,11 +286,20 @@ export async function updateProject(tabId, projectSlug, formData) {
   const projectName = formData.get("projectName");
   if (typeof projectName !== "string") return failed("Project name is required");
 
+  const projectImage = formData.get("projectImage");
+  if (!isValidId(projectImage)) {
+    return failed("Please select a valid thumbnail image");
+  }
+
+  const nextSlug = generateSlug(
+    String(formData.get("slug") || projectName || "")
+  );
+
   const projectData = {
     projectName,
-    slug: formData.get("slug") || generateSlug(projectName),
-    projectImage: formData.get("projectImage"),
-    tags: (formData.get("tags") || "")
+    slug: nextSlug,
+    projectImage,
+    tags: String(formData.get("tags") || "")
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean),
@@ -232,13 +314,32 @@ export async function updateProject(tabId, projectSlug, formData) {
 
   try {
     await connectMongo();
+
+    if (validation.data.slug !== projectSlug) {
+      const collision = await projectModel.findOne({
+        "projects.slug": validation.data.slug,
+      });
+      if (collision) {
+        return failed("Another project already uses this slug");
+      }
+    }
+
     const result = await projectModel.findOneAndUpdate(
       { _id: tabId, "projects.slug": projectSlug },
-      { $set: { "projects.$": validation.data } }
+      {
+        $set: {
+          "projects.$.projectName": validation.data.projectName,
+          "projects.$.slug": validation.data.slug,
+          "projects.$.projectImage": validation.data.projectImage,
+          "projects.$.tags": validation.data.tags,
+          "projects.$.projectShortDesc": validation.data.projectShortDesc,
+          "projects.$.projectLongDesc": validation.data.projectLongDesc,
+        },
+      }
     );
     if (!result) return failed("Project not found");
-    revalidatePath("/dashboard/projects/view-projects");
-    revalidatePath("/projects");
+
+    revalidateProjectRoutes(tabId, [projectSlug, validation.data.slug]);
     return { success: true, msg: "Project updated successfully" };
   } catch (error) {
     console.error("Error updating project:", error);
@@ -254,11 +355,10 @@ export async function deleteProjectTab(tabId) {
     await connectMongo();
     const deleted = await projectModel.findByIdAndDelete(tabId);
     if (!deleted) return failed("Category not found");
-    revalidatePath("/dashboard/projects/view-projects");
-    revalidatePath("/projects");
-    return { success: true, msg: "Project deleted successfully" };
+    revalidateProjectRoutes(tabId);
+    return { success: true, msg: "Category deleted successfully" };
   } catch (error) {
-    console.error("Error deleting project:", error);
+    console.error("Error deleting project category:", error);
     return failed("Delete failed");
   }
 }
@@ -275,8 +375,7 @@ export async function deleteProject(tabId, projectSlug) {
       { $pull: { projects: { slug: projectSlug } } }
     );
     if (!result.matchedCount) return failed("Project not found");
-    revalidatePath("/dashboard/projects/view-projects");
-    revalidatePath("/projects");
+    revalidateProjectRoutes(tabId, [projectSlug]);
     return { success: true, msg: "Project removed successfully" };
   } catch (error) {
     console.error("Error removing project:", error);
@@ -297,7 +396,10 @@ export async function backfillProjectSlugs() {
       for (const [i, project] of (tab.projects || []).entries()) {
         const updates = {};
         if (!project.slug) {
-          updates.slug = generateSlug(project.projectName || "project") + "-" + Date.now().toString(36).slice(-4);
+          updates.slug =
+            generateSlug(project.projectName || "project") +
+            "-" +
+            Date.now().toString(36).slice(-4);
         }
         if (!project.tags) {
           updates.tags = [];
@@ -322,8 +424,7 @@ export async function backfillProjectSlugs() {
       }
     }
 
-    revalidatePath("/projects");
-    revalidatePath("/dashboard/projects/view-projects");
+    revalidateProjectRoutes();
     return { success: true, msg: `Updated ${updated} projects` };
   } catch (error) {
     console.error("Error backfilling project data:", error);

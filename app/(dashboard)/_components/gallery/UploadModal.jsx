@@ -1,39 +1,43 @@
 "use client";
+
 import { uploadImages } from "@/actions/galleryAction";
-import { toastify } from "@/lib/toastalert";
 import {
   Dialog,
   DialogPanel,
   DialogTitle,
-  Field,
-  Input,
-  Label,
   Transition,
   TransitionChild,
 } from "@headlessui/react";
-import { Fragment, useRef, useTransition } from "react";
+import { Loader2, UploadCloud, X } from "lucide-react";
+import { Fragment, useRef, useState } from "react";
+import toast from "react-hot-toast";
+
 export default function UploadModal({ isOpen, setIsOpen, onUploadSuccess }) {
-  const [isPending, startTransition] = useTransition();
+  const [uploading, setUploading] = useState(false);
   const inputRef = useRef(null);
 
-  async function handleFormSubmit(formData) {
-    const res = await uploadImages(formData);
+  async function handleFileSelect(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    if (res.success) {
-      onUploadSuccess(res);
-      onSubmitComplete();
-    } else {
-      toastify.error("Upload failed!");
-    }
-  }
-  function onSubmitComplete() {
-    toastify.success("Upload successful!");
-    setIsOpen(false);
-  }
+    const formData = new FormData();
+    formData.append("image", file);
 
-  function handleButtonClick() {
-    if (inputRef.current) {
-      inputRef.current.click();
+    setUploading(true);
+    try {
+      const res = await uploadImages(formData);
+      if (res?.success) {
+        toast.success("Image uploaded successfully");
+        if (onUploadSuccess) await onUploadSuccess(res);
+        setIsOpen(false);
+      } else {
+        toast.error(res?.error || res?.msg || "Upload failed");
+      }
+    } catch {
+      toast.error("Upload failed");
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
     }
   }
 
@@ -42,80 +46,117 @@ export default function UploadModal({ isOpen, setIsOpen, onUploadSuccess }) {
       <Dialog
         as="div"
         className="relative z-50"
-        onClose={() => setIsOpen(false)}
+        onClose={() => !uploading && setIsOpen(false)}
       >
         <TransitionChild
           as={Fragment}
-          enter="ease-out duration-300"
+          enter="ease-out duration-200"
           enterFrom="opacity-0"
           enterTo="opacity-100"
-          leave="ease-in duration-200"
+          leave="ease-in duration-150"
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 backdrop-blur-xs" />
+          <div className="fixed inset-0 bg-black/65 backdrop-blur-xs" />
         </TransitionChild>
 
-        {/* Panel */}
-        <div className="fixed inset-0  flex items-center justify-center ">
+        <div className="fixed inset-0 flex items-center justify-center p-4">
           <TransitionChild
             as={Fragment}
-            enter="ease-out duration-300"
+            enter="ease-out duration-200"
             enterFrom="opacity-0 scale-95"
             enterTo="opacity-100 scale-100"
-            leave="ease-in duration-200"
+            leave="ease-in duration-150"
             leaveFrom="opacity-100 scale-100"
             leaveTo="opacity-0 scale-95"
           >
-            <DialogPanel className="w-full max-w-lg space-y-8 rounded-lg border border-gray-200 bg-white shadow-xl px-10 py-10 ">
-              <DialogTitle className="text-xl text-gray-500 font-bold">
-                Upload Image
-              </DialogTitle>
-              <form action={handleFormSubmit}>
-                <Field className="border-2 border-dashed border-gray-300 flex justify-center items-center flex-col gap-4 py-8 rounded-2xl">
-                  <Label className="font-semibold text-md tracking-tight">
-                    Choose a File from your Gellary
-                  </Label>
-                  <p className="text-gray-600 text-sm">JPG,PNG,JPEG</p>
-                  <Input
-                    ref={inputRef}
-                    type="file"
-                    name="image"
-                    accept="image/*"
-                    onChange={(e) => {
-                      startTransition(() => {
-                        e.target.form.requestSubmit();
-                      });
-                    }}
-                    disabled={isPending}
-                    required
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleButtonClick}
-                    disabled={isPending}
-                    className="px-3 py-1 bg-white shadow-xs border-2 cursor-pointer border-gray-200 text-black rounded-xl hover:bg-gray-100 transition duration-200 disabled:text-gray-300"
-                  >
-                    {isPending ? "File Uploading...." : "Browse File"}
-                  </button>
-                </Field>
-                {/* <Field>
-                  <Input
-                    type="file"
-                    name="image"
-                    accept="image/*"
-                    disabled={isPending}
-                    required
-                    className="bg-none border-none text-gray-500 p-2 rounded-lg cursor-pointer hover:text-gray-600 hover:underline transition-colors duration-200"
-                  />
-                </Field> */}
-              </form>
-
-              <div className="flex gap-4 ">
+            <DialogPanel
+              className="w-full max-w-lg space-y-6 rounded-2xl border p-6 shadow-2xl sm:p-8"
+              style={{
+                background: "var(--card)",
+                borderColor: "var(--border-strong)",
+                color: "var(--foreground)",
+              }}
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="label-mono">Cloudinary Upload</span>
+                  <DialogTitle className="mt-1 text-lg font-semibold">
+                    Upload Image
+                  </DialogTitle>
+                </div>
                 <button
+                  type="button"
+                  disabled={uploading}
                   onClick={() => setIsOpen(false)}
-                  className="px-4 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 transition-colors duration-300"
+                  aria-label="Close upload modal"
+                  className="flex size-9 cursor-pointer items-center justify-center rounded-lg border transition-colors hover:bg-[var(--muted)] disabled:opacity-50"
+                  style={{
+                    borderColor: "var(--border)",
+                    color: "var(--muted-foreground)",
+                  }}
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div
+                className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center"
+                style={{
+                  borderColor: "var(--border-strong)",
+                  background: "var(--muted)",
+                }}
+              >
+                <div
+                  className="flex size-12 items-center justify-center rounded-xl border"
+                  style={{
+                    borderColor: "var(--border-strong)",
+                    background: "var(--card)",
+                    color: "var(--primary)",
+                  }}
+                >
+                  {uploading ? (
+                    <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <UploadCloud className="size-5" aria-hidden="true" />
+                  )}
+                </div>
+                <div>
+                  <p className="text-sm font-medium">
+                    {uploading ? "Uploading to Cloudinary..." : "Choose an image to upload"}
+                  </p>
+                  <p
+                    className="mt-1 font-mono text-xs"
+                    style={{ color: "var(--muted-foreground)" }}
+                  >
+                    JPEG, PNG, WebP, GIF, AVIF, SVG · Max 5 MB
+                  </p>
+                </div>
+                <input
+                  ref={inputRef}
+                  type="file"
+                  name="image"
+                  accept="image/*"
+                  onChange={handleFileSelect}
+                  disabled={uploading}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => inputRef.current?.click()}
+                  disabled={uploading}
+                  className="btn-brand mt-1 px-4 py-2 text-sm disabled:opacity-60"
+                >
+                  {uploading ? "Uploading..." : "Browse file"}
+                </button>
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => setIsOpen(false)}
+                  className="btn-ghost px-4 py-2 text-sm disabled:opacity-50"
                 >
                   Cancel
                 </button>

@@ -1,13 +1,12 @@
 "use client";
+
+import { Upload } from "lucide-react";
 import { useState } from "react";
 import UploadModal from "./UploadModal";
 
 export default function UploadButton({ onUploadSuccess }) {
-  let [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
-  const handleModal = () => {
-    setIsOpen((prev) => !prev);
-  };
   return (
     <>
       <UploadModal
@@ -16,10 +15,12 @@ export default function UploadButton({ onUploadSuccess }) {
         onUploadSuccess={onUploadSuccess}
       />
       <button
-        onClick={handleModal}
-        className="inline-flex text-white bg-emerald-600  dark:bg-emerald-800/40 rounded-lg font-semibold tracking-tight hover:bg-emerald-800 hover:text-white  transition-colors duration-200 focus:outline-none px-4 py-2 dark:text-emerald-500"
+        type="button"
+        onClick={() => setIsOpen(true)}
+        className="btn-brand px-4 py-2.5 text-sm"
       >
-        Upload New File
+        <Upload className="size-4" aria-hidden="true" />
+        <span>Upload image</span>
       </button>
     </>
   );

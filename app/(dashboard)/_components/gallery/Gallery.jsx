@@ -1,16 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
-import { Copy, Trash2, ExternalLink, Check } from "lucide-react";
-import { Button } from "@headlessui/react";
-import toast from "react-hot-toast";
 import { deleteImageAction } from "@/actions/galleryAction";
+import { Check, Copy, ExternalLink, ImageIcon, Loader2, Trash2 } from "lucide-react";
+import Image from "next/image";
+import { useState } from "react";
+import toast from "react-hot-toast";
 
 function formatBytes(bytes) {
-  if (!bytes) return "0 B";
+  if (!bytes || bytes <= 0) return "—";
   const sizes = ["B", "KB", "MB", "GB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(1024));
+  const i = Math.min(
+    Math.floor(Math.log(bytes) / Math.log(1024)),
+    sizes.length - 1
+  );
   return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${sizes[i]}`;
 }
 
@@ -26,95 +28,122 @@ export default function Gallery({ images, viewMode = "grid", onRefresh }) {
   }
 
   async function handleDelete(id) {
-    if (!confirm("Are you sure you want to delete this file?")) return;
+    if (!confirm("Delete this image from Cloudinary and the library?")) return;
     setDeletingId(id);
     try {
-      await deleteImageAction(id);
-      toast.success("File deleted successfully");
-      if (onRefresh) onRefresh();
-    } catch (error) {
+      const res = await deleteImageAction(id);
+      if (!res?.success) {
+        toast.error(res?.error || res?.msg || "Failed to delete file");
+      } else {
+        toast.success("File deleted successfully");
+        if (onRefresh) await onRefresh();
+      }
+    } catch {
       toast.error("Failed to delete file");
+    } finally {
+      setDeletingId(null);
     }
-    setDeletingId(null);
   }
 
   if (!images || images.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20">
-        <div className="w-20 h-20 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4">
-          <Image 
-            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z' /%3E%3C/svg%3E"
-            width={40}
-            height={40}
-            alt="No images"
-            className="opacity-50"
-          />
+      <div className="panel flex flex-col items-center justify-center py-16 text-center">
+        <div
+          className="mb-4 flex size-14 items-center justify-center rounded-2xl border"
+          style={{
+            borderColor: "var(--border-strong)",
+            background: "var(--muted)",
+            color: "var(--muted-foreground)",
+          }}
+        >
+          <ImageIcon className="size-6" aria-hidden="true" />
         </div>
-        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-          No Files Yet
-        </h3>
-        <p className="text-gray-500 dark:text-gray-400">
-          Upload files to see them here
+        <h2
+          className="font-sans text-base font-semibold"
+          style={{ color: "var(--foreground)" }}
+        >
+          No files found
+        </h2>
+        <p className="mt-1 text-sm" style={{ color: "var(--muted-foreground)" }}>
+          Upload images to use them across services, projects, blogs, and settings.
         </p>
       </div>
     );
   }
 
+  const renderActions = (image) => (
+    <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/60 opacity-0 backdrop-blur-[2px] transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+      <button
+        type="button"
+        onClick={() => copyUrl(image.url, image._id)}
+        aria-label={`Copy URL for ${image.filename}`}
+        className="flex size-9 cursor-pointer items-center justify-center rounded-lg bg-white/15 text-white transition-colors hover:bg-white/25"
+      >
+        {copiedId === image._id ? (
+          <Check className="size-4 text-emerald-400" aria-hidden="true" />
+        ) : (
+          <Copy className="size-4" aria-hidden="true" />
+        )}
+      </button>
+      <a
+        href={image.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Open ${image.filename} in new tab`}
+        className="flex size-9 items-center justify-center rounded-lg bg-white/15 text-white transition-colors hover:bg-white/25"
+      >
+        <ExternalLink className="size-4" aria-hidden="true" />
+      </a>
+      <button
+        type="button"
+        onClick={() => handleDelete(image._id)}
+        disabled={deletingId === image._id}
+        aria-label={`Delete ${image.filename}`}
+        className="flex size-9 cursor-pointer items-center justify-center rounded-lg bg-rose-500/85 text-white transition-colors hover:bg-rose-600 disabled:opacity-50"
+      >
+        {deletingId === image._id ? (
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <Trash2 className="size-4" aria-hidden="true" />
+        )}
+      </button>
+    </div>
+  );
+
   if (viewMode === "masonry") {
     return (
-      <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
+      <div className="columns-1 gap-4 space-y-4 sm:columns-2 lg:columns-3 xl:columns-4">
         {images.map((image) => (
           <div
             key={image._id}
-            className="break-inside-avoid bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all group"
+            className="group break-inside-avoid overflow-hidden rounded-xl border transition-colors"
+            style={{
+              background: "var(--card)",
+              borderColor: "var(--border)",
+            }}
           >
-            <div className="relative">
+            <div className="relative" style={{ background: "var(--muted)" }}>
               <Image
                 src={image.url}
                 alt={image.filename}
                 width={400}
                 height={300}
-                className="w-full object-cover"
+                className="h-auto w-full object-cover"
               />
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                <Button
-                  onClick={() => copyUrl(image.url, image._id)}
-                  disabled={copiedId === image._id}
-                  className="p-2 bg-white/20 hover:bg-white/30 rounded-lg backdrop-blur-sm disabled:opacity-50"
-                >
-                  {copiedId === image._id ? (
-                    <Check className="w-5 h-5 text-green-400" />
-                  ) : (
-                    <Copy className="w-5 h-5 text-white" />
-                  )}
-                </Button>
-                <a
-                  href={image.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 bg-white/20 hover:bg-white/30 rounded-lg backdrop-blur-sm"
-                >
-                  <ExternalLink className="w-5 h-5 text-white" />
-                </a>
-                <Button
-                  onClick={() => handleDelete(image._id)}
-                  disabled={deletingId === image._id}
-                  className="p-2 bg-red-500/80 hover:bg-red-600 rounded-lg backdrop-blur-sm disabled:opacity-50"
-                >
-                  {deletingId === image._id ? (
-                    <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <Trash2 className="w-5 h-5 text-white" />
-                  )}
-                </Button>
-              </div>
+              {renderActions(image)}
             </div>
             <div className="p-3">
-              <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+              <p
+                className="truncate text-sm font-medium"
+                style={{ color: "var(--foreground)" }}
+              >
                 {image.filename}
               </p>
-              <div className="flex items-center justify-between mt-2 text-xs text-gray-500">
-                <span>{image.format?.toUpperCase()}</span>
+              <div
+                className="mt-1.5 flex items-center justify-between font-mono text-[11px]"
+                style={{ color: "var(--muted-foreground)" }}
+              >
+                <span>{image.format ? image.format.toUpperCase() : "IMG"}</span>
                 <span>{formatBytes(image.bytes)}</span>
               </div>
             </div>
@@ -125,58 +154,41 @@ export default function Gallery({ images, viewMode = "grid", onRefresh }) {
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       {images.map((image) => (
         <div
           key={image._id}
-          className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all group"
+          className="group overflow-hidden rounded-xl border transition-colors"
+          style={{
+            background: "var(--card)",
+            borderColor: "var(--border)",
+          }}
         >
-          <div className="relative aspect-square bg-gray-100 dark:bg-gray-700">
+          <div
+            className="relative aspect-square"
+            style={{ background: "var(--muted)" }}
+          >
             <Image
               src={image.url}
               alt={image.filename}
               fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-              <Button
-                onClick={() => copyUrl(image.url, image._id)}
-                disabled={copiedId === image._id}
-                className="p-2 bg-white/20 hover:bg-white/30 rounded-lg backdrop-blur-sm disabled:opacity-50"
-              >
-                {copiedId === image._id ? (
-                  <Check className="w-5 h-5 text-green-400" />
-                ) : (
-                  <Copy className="w-5 h-5 text-white" />
-                )}
-              </Button>
-              <a
-                href={image.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 bg-white/20 hover:bg-white/30 rounded-lg backdrop-blur-sm"
-              >
-                <ExternalLink className="w-5 h-5 text-white" />
-              </a>
-              <Button
-                onClick={() => handleDelete(image._id)}
-                disabled={deletingId === image._id}
-                className="p-2 bg-red-500/80 hover:bg-red-600 rounded-lg backdrop-blur-sm disabled:opacity-50"
-              >
-                {deletingId === image._id ? (
-                  <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <Trash2 className="w-5 h-5 text-white" />
-                )}
-              </Button>
-            </div>
+            {renderActions(image)}
           </div>
           <div className="p-3">
-            <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+            <p
+              className="truncate text-sm font-medium"
+              style={{ color: "var(--foreground)" }}
+            >
               {image.filename}
             </p>
-            <div className="flex items-center justify-between mt-1 text-xs text-gray-500">
-              <span>{image.format?.toUpperCase()}</span>
+            <div
+              className="mt-1 flex items-center justify-between font-mono text-[11px]"
+              style={{ color: "var(--muted-foreground)" }}
+            >
+              <span>{image.format ? image.format.toUpperCase() : "IMG"}</span>
               <span>{formatBytes(image.bytes)}</span>
             </div>
           </div>

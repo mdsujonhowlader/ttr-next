@@ -1,11 +1,10 @@
 "use client";
 
 import { getImages } from "@/actions/galleryAction";
-import { Button } from "@headlessui/react";
-import { useState, useMemo } from "react";
+import { Grid3X3, LayoutGrid, Search } from "lucide-react";
+import { useMemo, useState } from "react";
 import Gallery from "./Gallery";
 import UploadButton from "./UploadButton";
-import { Search, Filter, Grid3X3, LayoutGrid } from "lucide-react";
 
 export default function GalleryWrapper({ initialImages = [] }) {
   const [images, setImages] = useState(initialImages);
@@ -15,36 +14,35 @@ export default function GalleryWrapper({ initialImages = [] }) {
 
   async function refreshImages() {
     const fetchedImages = await getImages();
-    const serialized = (fetchedImages || []).map((img) => ({
-      _id: img._id?.toString(),
-      filename: img.filename,
-      url: img.url,
-      format: img.format,
-      width: img.width,
-      height: img.height,
-      bytes: img.bytes,
-      createdAt: img.createdAt?.toString(),
-    }));
-    
-    setImages(serialized);
+    setImages(fetchedImages || []);
   }
 
   const filteredImages = useMemo(() => {
     let filtered = [...images];
 
-    if (search) {
-      const s = search.toLowerCase();
-      filtered = filtered.filter((img) => 
+    if (search.trim()) {
+      const s = search.trim().toLowerCase();
+      filtered = filtered.filter((img) =>
         img.filename?.toLowerCase().includes(s)
       );
     }
 
     if (sortBy === "newest") {
-      filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      filtered.sort(
+        (a, b) =>
+          (new Date(b.createdAt).getTime() || 0) -
+          (new Date(a.createdAt).getTime() || 0)
+      );
     } else if (sortBy === "oldest") {
-      filtered.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      filtered.sort(
+        (a, b) =>
+          (new Date(a.createdAt).getTime() || 0) -
+          (new Date(b.createdAt).getTime() || 0)
+      );
     } else if (sortBy === "name") {
-      filtered.sort((a, b) => a.filename.localeCompare(b.filename));
+      filtered.sort((a, b) =>
+        (a.filename || "").localeCompare(b.filename || "")
+      );
     } else if (sortBy === "size") {
       filtered.sort((a, b) => (b.bytes || 0) - (a.bytes || 0));
     }
@@ -54,58 +52,97 @@ export default function GalleryWrapper({ initialImages = [] }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          <span className="label-mono">Media & Assets</span>
+          <h1
+            className="mt-1 font-sans text-2xl font-semibold tracking-tight"
+            style={{ color: "var(--foreground)" }}
+          >
             Media Library
           </h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">
-            {images.length} file{images.length !== 1 ? "s" : ""} uploaded
+          <p className="mt-1 text-sm" style={{ color: "var(--muted-foreground)" }}>
+            {images.length} file{images.length !== 1 ? "s" : ""} stored in Cloudinary
           </p>
         </div>
         <UploadButton onUploadSuccess={refreshImages} />
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4">
+      <search className="panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+            style={{ color: "var(--muted-foreground)" }}
+            aria-hidden="true"
+          />
           <input
-            type="text"
-            placeholder="Search files..."
+            type="search"
+            aria-label="Search uploaded files"
+            placeholder="Search files by name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+            className="field-line pl-10"
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           <select
+            aria-label="Sort files"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            className="field-line w-auto min-w-36"
           >
-            <option value="newest">Newest First</option>
-            <option value="oldest">Oldest First</option>
-            <option value="name">Name A-Z</option>
-            <option value="size">File Size</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="name">Name A–Z</option>
+            <option value="size">File size</option>
           </select>
-          <div className="flex bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+          <div
+            className="flex overflow-hidden rounded-lg border"
+            style={{ borderColor: "var(--border-strong)" }}
+          >
             <button
+              type="button"
               onClick={() => setViewMode("grid")}
-              className={`p-2.5 ${viewMode === "grid" ? "bg-primary text-white" : "text-gray-500 hover:bg-gray-50"}`}
+              aria-label="Grid view"
+              aria-pressed={viewMode === "grid"}
+              className="flex size-11 cursor-pointer items-center justify-center transition-colors"
+              style={{
+                background:
+                  viewMode === "grid" ? "var(--primary)" : "var(--card)",
+                color:
+                  viewMode === "grid"
+                    ? "var(--primary-foreground)"
+                    : "var(--muted-foreground)",
+              }}
             >
-              <Grid3X3 className="w-5 h-5" />
+              <Grid3X3 className="size-4" aria-hidden="true" />
             </button>
             <button
+              type="button"
               onClick={() => setViewMode("masonry")}
-              className={`p-2.5 ${viewMode === "masonry" ? "bg-primary text-white" : "text-gray-500 hover:bg-gray-50"}`}
+              aria-label="Masonry view"
+              aria-pressed={viewMode === "masonry"}
+              className="flex size-11 cursor-pointer items-center justify-center transition-colors"
+              style={{
+                background:
+                  viewMode === "masonry" ? "var(--primary)" : "var(--card)",
+                color:
+                  viewMode === "masonry"
+                    ? "var(--primary-foreground)"
+                    : "var(--muted-foreground)",
+              }}
             >
-              <LayoutGrid className="w-5 h-5" />
+              <LayoutGrid className="size-4" aria-hidden="true" />
             </button>
           </div>
         </div>
-      </div>
+      </search>
 
-      <Gallery images={filteredImages} viewMode={viewMode} onRefresh={refreshImages} />
+      <Gallery
+        images={filteredImages}
+        viewMode={viewMode}
+        onRefresh={refreshImages}
+      />
     </div>
   );
 }
