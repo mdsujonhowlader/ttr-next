@@ -9,9 +9,15 @@ const SubscriberSchema = new Schema(
       lowercase: true,
       trim: true,
     },
+    status: {
+      type: String,
+      enum: ["active", "unsubscribed"],
+      default: "active",
+    },
   },
   { timestamps: true, versionKey: false }
 );
 
-const SubscriberModel = models.Subscriber ?? model("Subscriber", SubscriberSchema);
+const SubscriberModel =
+  models.Subscriber ?? model("Subscriber", SubscriberSchema);
 export default SubscriberModel;

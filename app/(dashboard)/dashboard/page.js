@@ -1,222 +1,253 @@
 import { getDashboardStats } from "@/actions/dashboardAction";
-import Link from "next/link";
-import { 
-  Briefcase, 
-  FileImage, 
-  Folder, 
-  Newspaper, 
-  Users,
-  TrendingUp,
+import {
+  Activity,
+  ArrowUpRight,
+  Award,
+  Boxes,
   Eye,
-  Plus,
-  MousePointerClick
+  FileImage,
+  FileText,
+  FolderKanban,
+  HelpCircle,
+  Inbox,
+  Mail,
+  MessageSquareQuote,
+  Newspaper,
+  Settings,
+  TrendingUp,
+  Wrench,
 } from "lucide-react";
+import Link from "next/link";
 
 export default async function DashboardPage() {
   const stats = await getDashboardStats();
 
-  const cards = [
+  const kpis = [
     {
-      title: "Total Visitors",
+      label: "Total Visitors",
       value: stats.visitors,
-      icon: Users,
-      href: "/dashboard/settings",
-      color: "bg-cyan-500",
-      bgColor: "bg-cyan-50 dark:bg-cyan-900/20",
+      sub: `${stats.visitorsToday} today · ${stats.visitorsWeek} this week`,
+      href: "/dashboard/analytics",
+      icon: Eye,
+      accent: "var(--primary)",
     },
     {
-      title: "Today's Visitors",
-      value: stats.visitorsToday,
-      icon: MousePointerClick,
-      href: "/dashboard/settings",
-      color: "bg-emerald-500",
-      bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
+      label: "Contact Inquiries",
+      value: stats.contacts,
+      sub: `${stats.unreadContacts} unread`,
+      href: "/dashboard/contacts",
+      icon: Inbox,
+      accent: "var(--field-crest)",
     },
     {
-      title: "This Week",
-      value: stats.visitorsWeek,
-      icon: TrendingUp,
-      href: "/dashboard/settings",
-      color: "bg-violet-500",
-      bgColor: "bg-violet-50 dark:bg-violet-900/20",
+      label: "Newsletter Audience",
+      value: stats.subscribers,
+      sub: "Active email subscribers",
+      href: "/dashboard/subscribers",
+      icon: Mail,
+      accent: "var(--field-mid)",
     },
     {
-      title: "Services",
-      value: stats.services,
-      icon: Briefcase,
-      href: "/dashboard/services/view-services",
-      color: "bg-blue-500",
-      bgColor: "bg-blue-50 dark:bg-blue-900/20",
-    },
-    {
-      title: "Projects",
+      label: "Projects",
       value: stats.projects,
-      icon: Folder,
-      href: "/dashboard/projects",
-      color: "bg-purple-500",
-      bgColor: "bg-purple-50 dark:bg-purple-900/20",
+      sub: `Across ${stats.projectCategories} categories`,
+      href: "/dashboard/projects/view-projects",
+      icon: FolderKanban,
+      accent: "var(--primary)",
     },
     {
-      title: "Blogs",
+      label: "Services",
+      value: stats.services,
+      sub: "Active capabilities",
+      href: "/dashboard/services/view-services",
+      icon: Wrench,
+      accent: "var(--field-crest)",
+    },
+    {
+      label: "Blog Articles",
       value: stats.blogs,
-      icon: Newspaper,
+      sub: "Published posts",
       href: "/dashboard/blogs/view-blogs",
-      color: "bg-green-500",
-      bgColor: "bg-green-50 dark:bg-green-900/20",
+      icon: Newspaper,
+      accent: "var(--field-mid)",
     },
     {
-      title: "Images",
+      label: "Media Assets",
       value: stats.images,
-      icon: FileImage,
+      sub: "Cloudinary library",
       href: "/dashboard/upload-files",
-      color: "bg-orange-500",
-      bgColor: "bg-orange-50 dark:bg-orange-900/20",
+      icon: FileImage,
+      accent: "var(--primary)",
+    },
+    {
+      label: "7-Day Traffic",
+      value: stats.visitorsWeek,
+      sub: "View analytics breakdown",
+      href: "/dashboard/analytics",
+      icon: TrendingUp,
+      accent: "var(--field-crest)",
+    },
+  ];
+
+  const modules = [
+    {
+      title: "Page Content",
+      desc: "Hero, stats, process, founders & marketing copy",
+      href: "/dashboard/site-content",
+      icon: FileText,
+    },
+    {
+      title: "Site Settings & WhatsApp",
+      desc: "Branding, SEO, announcement bar, contact info & WhatsApp",
+      href: "/dashboard/settings",
+      icon: Settings,
+    },
+    {
+      title: "Products Showcase",
+      desc: "Manage home page product categories & cards",
+      href: "/dashboard/products",
+      icon: Boxes,
+    },
+    {
+      title: "Client Reviews",
+      desc: "Manage testimonials & star ratings",
+      href: "/dashboard/reviews",
+      icon: MessageSquareQuote,
+    },
+    {
+      title: "FAQs",
+      desc: "Manage home page Q&A accordion",
+      href: "/dashboard/faqs",
+      icon: HelpCircle,
+    },
+    {
+      title: "Partner Logos & Tech Stack",
+      desc: "Marquee logos and engineering tools grid",
+      href: "/dashboard/brands",
+      icon: Award,
     },
   ];
 
   return (
-    <div className="p-6 space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-          Dashboard
-        </h1>
-        <p className="text-gray-500 dark:text-gray-400 mt-1">
-          Welcome back! Here is your overview.
-        </p>
+    <div className="space-y-8">
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <span className="label-mono">Command Center</span>
+          <h1
+            className="mt-1 font-sans text-2xl font-semibold tracking-tight sm:text-3xl"
+            style={{ color: "var(--foreground)" }}
+          >
+            Dashboard Overview
+          </h1>
+          <p className="mt-1 text-sm" style={{ color: "var(--muted-foreground)" }}>
+            Every section of The Tech Resolver public website is manageable from here.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/dashboard/site-content" className="btn-ghost px-3.5 py-2 text-xs">
+            <Activity className="size-3.5" />
+            Edit Page Content
+          </Link>
+          <Link href="/dashboard/settings" className="btn-brand px-4 py-2 text-xs">
+            <Settings className="size-3.5" />
+            Site Settings
+          </Link>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-        {cards.map((card) => (
-          <Link
-            key={card.title}
-            href={card.href}
-            className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow"
-          >
-            <div className="flex items-center justify-between">
+      {/* KPI Grid */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {kpis.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              className="panel group flex flex-col justify-between gap-4 transition-colors hover:border-[var(--primary)]"
+            >
+              <div className="flex items-center justify-between">
+                <span className="label-mono">{item.label}</span>
+                <span
+                  className="flex size-9 items-center justify-center rounded-lg border"
+                  style={{
+                    borderColor: `color-mix(in oklab, ${item.accent} 30%, transparent)`,
+                    background: `color-mix(in oklab, ${item.accent} 12%, transparent)`,
+                    color: item.accent,
+                  }}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+              </div>
               <div>
-                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                  {card.title}
+                <p
+                  className="font-sans text-3xl font-semibold tracking-tight tabular-nums"
+                  style={{ color: "var(--foreground)" }}
+                >
+                  {item.value.toLocaleString()}
                 </p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">
-                  {card.value}
+                <p
+                  className="mt-1 font-mono text-[11px]"
+                  style={{ color: "var(--muted-foreground)" }}
+                >
+                  {item.sub}
                 </p>
               </div>
-              <div className={`p-3 rounded-lg ${card.bgColor}`}>
-                <card.icon className={`w-6 h-6 ${card.color} text-white`} />
-              </div>
-            </div>
-          </Link>
-        ))}
+            </Link>
+          );
+        })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-              Quick Actions
-            </h2>
-            <TrendingUp className="w-5 h-5 text-gray-400" />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <Link
-              href="/dashboard/services/add-service"
-              className="flex items-center gap-3 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors"
-            >
-              <Briefcase className="w-5 h-5 text-blue-600" />
-              <span className="text-sm font-medium text-gray-900 dark:text-white">
-                Add Service
-              </span>
-            </Link>
-            <Link
-              href="/dashboard/blogs/create-blog"
-              className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors"
-            >
-              <Newspaper className="w-5 h-5 text-green-600" />
-              <span className="text-sm font-medium text-gray-900 dark:text-white">
-                Create Blog
-              </span>
-            </Link>
-            <Link
-              href="/dashboard/upload-files"
-              className="flex items-center gap-3 p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg hover:bg-orange-100 dark:hover:bg-orange-900/30 transition-colors"
-            >
-              <FileImage className="w-5 h-5 text-orange-600" />
-              <span className="text-sm font-medium text-gray-900 dark:text-white">
-                Upload Files
-              </span>
-            </Link>
-            <Link
-              href="/dashboard/projects"
-              className="flex items-center gap-3 p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors"
-            >
-              <Folder className="w-5 h-5 text-purple-600" />
-              <span className="text-sm font-medium text-gray-900 dark:text-white">
-                Manage Projects
-              </span>
-            </Link>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-              Recent Activity
-            </h2>
-            <Eye className="w-5 h-5 text-gray-400" />
-          </div>
-          <div className="space-y-4">
-            <div className="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-              <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
-                <Briefcase className="w-5 h-5 text-blue-600" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium text-gray-900 dark:text-white">
-                  {stats.services} Services
-                </p>
-                <p className="text-xs text-gray-500">Total services offered</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-              <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center">
-                <Folder className="w-5 h-5 text-purple-600" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium text-gray-900 dark:text-white">
-                  {stats.projects} Projects
-                </p>
-                <p className="text-xs text-gray-500">Portfolio projects</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-              <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center">
-                <Newspaper className="w-5 h-5 text-green-600" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium text-gray-900 dark:text-white">
-                  {stats.blogs} Blog Posts
-                </p>
-                <p className="text-xs text-gray-500">Total published articles</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-gradient-to-r from-primary to-primary/80 rounded-xl p-6 text-white">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-bold">Ready to grow your business?</h2>
-            <p className="text-white/80 mt-1">
-              Add more services, projects, and content to attract clients.
-            </p>
-          </div>
-          <Link
-            href="/dashboard/services/add-service"
-            className="flex items-center gap-2 px-4 py-2 bg-white text-primary rounded-lg hover:bg-white/90 transition-colors font-medium"
+      {/* Full CMS Shortcuts */}
+      <div className="space-y-4">
+        <div>
+          <span className="label-mono">Manage Website Modules</span>
+          <h2
+            className="mt-1 font-sans text-lg font-semibold"
+            style={{ color: "var(--foreground)" }}
           >
-            <Plus className="w-4 h-4" />
-            Add New Content
-          </Link>
+            Quick Access
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {modules.map((mod) => {
+            const Icon = mod.icon;
+            return (
+              <Link
+                key={mod.href}
+                href={mod.href}
+                className="panel group flex items-start justify-between gap-4 transition-colors hover:border-[var(--primary)]"
+              >
+                <div className="flex items-start gap-3.5">
+                  <span
+                    className="flex size-10 shrink-0 items-center justify-center rounded-xl border"
+                    style={{
+                      borderColor: "var(--border-strong)",
+                      background: "var(--muted)",
+                      color: "var(--primary)",
+                    }}
+                  >
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="font-sans text-sm font-semibold">
+                      {mod.title}
+                    </h3>
+                    <p
+                      className="mt-1 text-xs leading-relaxed"
+                      style={{ color: "var(--muted-foreground)" }}
+                    >
+                      {mod.desc}
+                    </p>
+                  </div>
+                </div>
+                <ArrowUpRight
+                  className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  style={{ color: "var(--muted-foreground)" }}
+                />
+              </Link>
+            );
+          })}
         </div>
       </div>
     </div>

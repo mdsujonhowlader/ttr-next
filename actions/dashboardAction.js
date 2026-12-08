@@ -1,13 +1,13 @@
 "use server";
+import { isAdmin } from "@/lib/auth";
 import connectMongo from "@/lib/mongoose";
-import serviceModel from "@/model/service";
-import projectModel from "@/model/project";
 import blogModel from "@/model/blogs";
-import imageModel from "@/model/image";
 import Contact from "@/model/contact";
+import imageModel from "@/model/image";
+import projectModel from "@/model/project";
+import serviceModel from "@/model/service";
 import Subscriber from "@/model/subscriber";
 import Visitor from "@/model/visitor";
-import { isAdmin } from "@/lib/auth";
 
 const EMPTY_STATS = {
   services: 0,
@@ -16,6 +16,7 @@ const EMPTY_STATS = {
   blogs: 0,
   images: 0,
   contacts: 0,
+  unreadContacts: 0,
   subscribers: 0,
   visitors: 0,
   visitorsToday: 0,
@@ -40,6 +41,7 @@ export async function getDashboardStats() {
       blogsCount,
       imagesCount,
       contactsCount,
+      unreadContactsCount,
       subscribersCount,
       totalVisitors,
       todayVisitors,
@@ -58,6 +60,9 @@ export async function getDashboardStats() {
       blogModel.countDocuments(),
       imageModel.countDocuments(),
       Contact.countDocuments(),
+      Contact.countDocuments({
+        $or: [{ status: "new" }, { status: { $exists: false } }],
+      }),
       Subscriber.countDocuments(),
       Visitor.countDocuments(),
       Visitor.countDocuments({ visitedAt: { $gte: today } }),
@@ -71,6 +76,7 @@ export async function getDashboardStats() {
       blogs: blogsCount,
       images: imagesCount,
       contacts: contactsCount,
+      unreadContacts: unreadContactsCount,
       subscribers: subscribersCount,
       visitors: totalVisitors,
       visitorsToday: todayVisitors,
@@ -79,5 +85,56 @@ export async function getDashboardStats() {
   } catch (error) {
     console.error("Dashboard stats error:", error);
     return EMPTY_STATS;
+  }
+}
+
+export async function getAnalyticsSummary() {
+  if (!(await isAdmin())) {
+    return { topPages: [], dailyTrend: [], recentVisits: [] };
+  }
+  try {
+    await connectMongo();
+
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+
+    const [topPages, dailyTrend, recentVisits] = await Promise.all([
+      Visitor.aggregate([
+        { $group: { _id: { $ifNull: ["$page", "/"] }, visits: { $sum: 1 } } },
+        { $sort: { visits: -1 } },
+        { $limit: 10 },
+      ]),
+      Visitor.aggregate([
+        { $match: { visitedAt: { $gte: weekAgo } } },
+        {
+          $group: {
+            _id: {
+              $dateToString: { format: "%Y-%m-%d", date: "$visitedAt" },
+            },
+            visits: { $sum: 1 },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ]),
+      Visitor.find({})
+        .sort({ visitedAt: -1 })
+        .limit(20)
+        .lean(),
+    ]);
+
+    return {
+      topPages: topPages.map((p) => ({ page: p._id, visits: p.visits })),
+      dailyTrend: dailyTrend.map((d) => ({ day: d._id, visits: d.visits })),
+      recentVisits: recentVisits.map((v) => ({
+        id: v._id.toString(),
+        page: v.page || "/",
+        ip: v.ip || "unknown",
+        userAgent: v.userAgent || "",
+        visitedAt: v.visitedAt ? new Date(v.visitedAt).toISOString() : "",
+      })),
+    };
+  } catch (error) {
+    console.error("Analytics summary error:", error);
+    return { topPages: [], dailyTrend: [], recentVisits: [] };
   }
 }

@@ -4,8 +4,8 @@ const VisitorSchema = new Schema(
   {
     ip: { type: String, required: true },
     userAgent: { type: String },
-    page: { type: String },
-    visitedAt: { type: Date, default: Date.now },
+    page: { type: String, index: true },
+    visitedAt: { type: Date, default: Date.now, index: true },
   },
   { timestamps: true, versionKey: false }
 );
